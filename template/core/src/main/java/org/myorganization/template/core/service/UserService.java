@@ -1,6 +1,5 @@
 package org.myorganization.template.core.service;
 
-import org.myorganization.template.core.repository.LikePatterns;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.HashSet;
@@ -9,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import org.myorganization.template.core.audit.Auditable;
+import org.myorganization.template.core.helper.LikePatterns;
 import org.myorganization.template.core.repository.ProfileRepository;
 import org.myorganization.template.core.repository.RefreshTokenRepository;
 import org.myorganization.template.core.repository.ReportRepository;
@@ -17,10 +17,12 @@ import org.myorganization.template.core.repository.UserRepository;
 import org.myorganization.template.core.security.GrantAuthorityChecker;
 import org.myorganization.template.domain.criteria.UserCriteria;
 import org.myorganization.template.domain.dto.UserDTO;
+import org.myorganization.template.domain.entity.BaseEntity_;
 import org.myorganization.template.domain.entity.Profile;
 import org.myorganization.template.domain.entity.Report;
 import org.myorganization.template.domain.entity.User;
 import org.myorganization.template.domain.entity.User2Report;
+import org.myorganization.template.domain.entity.User_;
 import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.domain.enums.OperationType;
 import org.myorganization.template.domain.exception.DuplicateEntityException;
@@ -80,7 +82,7 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
         requireGrantWhenAssigningProfile(dto.profileId());
 
         if (userRepository.existsByUsername(dto.username())) {
-            throw new DuplicateEntityException("User", "username", dto.username());
+            throw new DuplicateEntityException("User", User_.USERNAME, dto.username());
         }
 
         User user = new User();
@@ -322,34 +324,34 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
 
         if (criteria.username() != null && !criteria.username().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get("username"), criteria.username()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(User_.USERNAME), criteria.username()));
         }
 
         if (criteria.firstName() != null && !criteria.firstName().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get("firstName"), criteria.firstName()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(User_.FIRST_NAME), criteria.firstName()));
         }
 
         if (criteria.lastName() != null && !criteria.lastName().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get("lastName"), criteria.lastName()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(User_.LAST_NAME), criteria.lastName()));
         }
 
         if (criteria.email() != null && !criteria.email().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get("email"), criteria.email()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(User_.EMAIL), criteria.email()));
         }
 
         if (criteria.profileId() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get("profile").get("id"), criteria.profileId()));
+                    cb.equal(root.get(User_.PROFILE).get(BaseEntity_.ID), criteria.profileId()));
         }
 
         if (criteria.locked() != null) {
             spec = spec.and((root, query, cb) -> {
                 OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-                Expression<Boolean> administratorLock = root.get("locked");
-                Expression<OffsetDateTime> lockedUntil = root.get("lockedUntil");
+                Expression<Boolean> administratorLock = root.get(User_.LOCKED);
+                Expression<OffsetDateTime> lockedUntil = root.get(User_.LOCKED_UNTIL);
 
                 if (Boolean.TRUE.equals(criteria.locked())) {
                     return cb.or(

@@ -1,14 +1,15 @@
 package org.myorganization.template.core.service;
 
-import org.myorganization.template.core.repository.LikePatterns;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 
+import org.myorganization.template.core.helper.LikePatterns;
 import org.myorganization.template.core.repository.AuditLogRepository;
 import org.myorganization.template.domain.criteria.AuditCriteria;
 import org.myorganization.template.domain.dto.AuditLogDTO;
 import org.myorganization.template.domain.dto.AuditLogEntry;
 import org.myorganization.template.domain.entity.AuditLog;
+import org.myorganization.template.domain.entity.AuditLog_;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -99,27 +100,27 @@ public class AuditService extends AbstractCriteriaService<AuditLog, AuditLogDTO,
 
         if (criteria.fromDate() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.greaterThanOrEqualTo(root.get("timestamp"), criteria.fromDate()));
+                    cb.greaterThanOrEqualTo(root.get(AuditLog_.TIMESTAMP), criteria.fromDate()));
         }
 
         if (criteria.toDate() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.lessThan(root.get("timestamp"), criteria.toDate()));
+                    cb.lessThan(root.get(AuditLog_.TIMESTAMP), criteria.toDate()));
         }
 
         if (criteria.username() != null && !criteria.username().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get("username"), criteria.username()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(AuditLog_.USERNAME), criteria.username()));
         }
 
         if (criteria.operationType() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get("operationType"), criteria.operationType()));
+                    cb.equal(root.get(AuditLog_.OPERATION_TYPE), criteria.operationType()));
         }
 
         if (criteria.section() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get("section"), criteria.section()));
+                    cb.equal(root.get(AuditLog_.SECTION), criteria.section()));
         }
 
         return spec;

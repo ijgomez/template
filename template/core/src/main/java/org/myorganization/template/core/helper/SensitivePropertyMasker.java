@@ -1,4 +1,4 @@
-package org.myorganization.template.core.service;
+package org.myorganization.template.core.helper;
 
 import java.util.LinkedHashMap;
 import java.util.List;

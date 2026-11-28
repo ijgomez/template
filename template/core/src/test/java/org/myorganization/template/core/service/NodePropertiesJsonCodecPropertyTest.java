@@ -3,6 +3,8 @@ package org.myorganization.template.core.service;
 import java.util.Map;
 import java.util.Optional;
 
+import org.myorganization.template.core.helper.NodePropertiesJsonCodec;
+
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;

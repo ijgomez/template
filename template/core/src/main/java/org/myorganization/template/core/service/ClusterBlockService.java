@@ -1,6 +1,6 @@
 package org.myorganization.template.core.service;
 
-import org.myorganization.template.core.repository.LikePatterns;
+import org.myorganization.template.core.helper.LikePatterns;
 import org.myorganization.template.core.repository.ClusterBlockRepository;
 import org.myorganization.template.domain.criteria.ClusterBlockCriteria;
 import org.myorganization.template.domain.dto.ClusterBlockDTO;

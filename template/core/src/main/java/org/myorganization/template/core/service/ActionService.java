@@ -1,13 +1,14 @@
 package org.myorganization.template.core.service;
 
-import org.myorganization.template.core.repository.LikePatterns;
 import org.myorganization.template.domain.enums.OperationType;
 import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.core.audit.Auditable;
+import org.myorganization.template.core.helper.LikePatterns;
 import org.myorganization.template.core.repository.ActionRepository;
 import org.myorganization.template.domain.criteria.ActionCriteria;
 import org.myorganization.template.domain.dto.ActionDTO;
 import org.myorganization.template.domain.entity.Action;
+import org.myorganization.template.domain.entity.Action_;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.MethodNotAllowedException;
 import org.springframework.data.jpa.domain.Specification;
@@ -92,17 +93,17 @@ public class ActionService extends AbstractCriteriaService<Action, ActionDTO, Ac
 
         if (criteria.code() != null && !criteria.code().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get("code"), criteria.code()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(Action_.CODE), criteria.code()));
         }
 
         if (criteria.name() != null && !criteria.name().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get("name"), criteria.name()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(Action_.NAME), criteria.name()));
         }
 
         if (criteria.type() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get("type"), criteria.type()));
+                    cb.equal(root.get(Action_.TYPE), criteria.type()));
         }
 
         return spec;

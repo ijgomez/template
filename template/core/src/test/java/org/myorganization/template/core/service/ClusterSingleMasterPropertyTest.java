@@ -9,6 +9,8 @@ import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
+
+import org.myorganization.template.core.node.NodeEnvironmentProbe;
 import org.myorganization.template.core.repository.ClusterBlockRepository;
 import org.myorganization.template.core.repository.ClusterNodeRepository;
 import org.myorganization.template.domain.entity.ClusterNode;

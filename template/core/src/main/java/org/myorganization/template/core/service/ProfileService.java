@@ -1,9 +1,10 @@
 package org.myorganization.template.core.service;
 
-import org.myorganization.template.core.repository.LikePatterns;
 import org.myorganization.template.domain.enums.OperationType;
 import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.core.audit.Auditable;
+import org.myorganization.template.core.helper.LikePatterns;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -19,6 +20,7 @@ import org.myorganization.template.domain.dto.ProfileRefDTO;
 import org.myorganization.template.domain.entity.Action;
 import org.myorganization.template.domain.entity.Profile;
 import org.myorganization.template.domain.entity.Profile2Action;
+import org.myorganization.template.domain.entity.Profile_;
 import org.myorganization.template.domain.exception.DuplicateEntityException;
 import org.myorganization.template.domain.exception.EntityInUseException;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
@@ -65,7 +67,7 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
         requireGrantWhenGranting(dto.actionIds());
 
         if (profileRepository.existsByName(dto.name())) {
-            throw new DuplicateEntityException(ENTITY_NAME, "name", dto.name());
+            throw new DuplicateEntityException(ENTITY_NAME, Profile_.NAME, dto.name());
         }
 
         Profile profile = new Profile();
@@ -120,7 +122,7 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
 
         // Check name uniqueness only if the name has changed
         if (!profile.getName().equals(dto.name()) && profileRepository.existsByName(dto.name())) {
-            throw new DuplicateEntityException(ENTITY_NAME, "name", dto.name());
+            throw new DuplicateEntityException(ENTITY_NAME, Profile_.NAME, dto.name());
         }
 
         profile.setName(dto.name());
@@ -168,7 +170,7 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
      */
     @Transactional(readOnly = true)
     public List<ProfileRefDTO> findAllReferences() {
-        return profileRepository.findAll(Sort.by(Sort.Direction.ASC, "name")).stream()
+        return profileRepository.findAll(Sort.by(Sort.Direction.ASC, Profile_.NAME)).stream()
                 .map(profile -> new ProfileRefDTO(profile.getId(), profile.getName()))
                 .toList();
     }
@@ -230,7 +232,7 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
     protected Specification<Profile> buildSpecification(ProfileCriteria criteria) {
         Specification<Profile> spec = (root, query, cb) -> cb.conjunction();
         if (criteria != null && criteria.name() != null && !criteria.name().isBlank()) {
-            spec = spec.and((root, query, cb) -> LikePatterns.containsIgnoreCase(cb, root.get("name"), criteria.name()));
+            spec = spec.and((root, query, cb) -> LikePatterns.containsIgnoreCase(cb, root.get(Profile_.NAME), criteria.name()));
         }
         return spec;
     }

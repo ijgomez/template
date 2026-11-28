@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.myorganization.template.core.helper.SensitivePropertyMasker;
 
 class SensitivePropertyMaskerEmbeddedSecretsTest {
 

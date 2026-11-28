@@ -1,6 +1,6 @@
 package org.myorganization.template.core.service;
 
-import org.myorganization.template.core.repository.LikePatterns;
+import org.myorganization.template.core.helper.LikePatterns;
 import org.myorganization.template.core.repository.InterfaceLogRepository;
 import org.myorganization.template.core.repository.InterfaceRepository;
 import org.myorganization.template.domain.criteria.InterfaceCriteria;
@@ -9,6 +9,8 @@ import org.myorganization.template.domain.dto.InterfaceDTO;
 import org.myorganization.template.domain.dto.InterfaceLogDTO;
 import org.myorganization.template.domain.entity.Interface;
 import org.myorganization.template.domain.entity.InterfaceLog;
+import org.myorganization.template.domain.entity.InterfaceLog_;
+import org.myorganization.template.domain.entity.Interface_;
 import org.myorganization.template.domain.enums.InterfaceLogStatus;
 import org.myorganization.template.domain.enums.InterfaceOperationType;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
@@ -184,16 +186,16 @@ public class InterfaceService {
 
         if (criteria.name() != null && !criteria.name().isBlank()) {
             String name = criteria.name().trim();
-            spec = spec.and((root, query, cb) -> LikePatterns.containsIgnoreCase(cb, root.get("name"), name));
+            spec = spec.and((root, query, cb) -> LikePatterns.containsIgnoreCase(cb, root.get(Interface_.NAME), name));
         }
 
         if (criteria.protocol() != null && !criteria.protocol().isBlank()) {
             String protocol = criteria.protocol().trim();
-            spec = spec.and((root, query, cb) -> LikePatterns.containsIgnoreCase(cb, root.get("protocol"), protocol));
+            spec = spec.and((root, query, cb) -> LikePatterns.containsIgnoreCase(cb, root.get(Interface_.PROTOCOL), protocol));
         }
 
         if (criteria.status() != null) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), criteria.status()));
+            spec = spec.and((root, query, cb) -> cb.equal(root.get(Interface_.STATUS), criteria.status()));
         }
 
         return spec;
@@ -204,27 +206,27 @@ public class InterfaceService {
 
         if (criteria.fromDate() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.greaterThanOrEqualTo(root.get("timestamp"), criteria.fromDate()));
+                    cb.greaterThanOrEqualTo(root.get(InterfaceLog_.TIMESTAMP), criteria.fromDate()));
         }
 
         if (criteria.toDate() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.lessThan(root.get("timestamp"), criteria.toDate()));
+                    cb.lessThan(root.get(InterfaceLog_.TIMESTAMP), criteria.toDate()));
         }
 
         if (criteria.operationType() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get("operationType"), criteria.operationType()));
+                    cb.equal(root.get(InterfaceLog_.OPERATION_TYPE), criteria.operationType()));
         }
 
         if (criteria.interfaceName() != null && !criteria.interfaceName().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get("interfaceName"), criteria.interfaceName()));
+                    cb.equal(root.get(InterfaceLog_.INTERFACE_NAME), criteria.interfaceName()));
         }
 
         if (criteria.status() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get("status"), criteria.status()));
+                    cb.equal(root.get(InterfaceLog_.STATUS), criteria.status()));
         }
 
         return spec;

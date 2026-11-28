@@ -3,6 +3,7 @@ package org.myorganization.template.core.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import org.myorganization.template.core.helper.LikePatterns;
 
 class LikePatternsTest {
 

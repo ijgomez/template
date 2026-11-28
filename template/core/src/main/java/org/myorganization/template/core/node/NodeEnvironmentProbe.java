@@ -1,6 +1,8 @@
-package org.myorganization.template.core.service;
+package org.myorganization.template.core.node;
 
 import java.util.Map;
+
+import org.myorganization.template.core.service.ClusterService;
 
 /**
  * Reads environment information of the local node (processors, filesystem space,

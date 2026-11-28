@@ -1,4 +1,4 @@
-package org.myorganization.template.core.service;
+package org.myorganization.template.core.node;
 
 import java.io.File;
 import java.io.IOException;

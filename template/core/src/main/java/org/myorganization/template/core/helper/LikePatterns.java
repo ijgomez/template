@@ -1,4 +1,4 @@
-package org.myorganization.template.core.repository;
+package org.myorganization.template.core.helper;
 
 import java.util.Locale;
 

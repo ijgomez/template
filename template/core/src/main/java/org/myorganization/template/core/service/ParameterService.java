@@ -1,9 +1,10 @@
 package org.myorganization.template.core.service;
 
-import org.myorganization.template.core.repository.LikePatterns;
 import org.myorganization.template.domain.enums.OperationType;
 import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.core.audit.Auditable;
+import org.myorganization.template.core.helper.LikePatterns;
+
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
@@ -13,6 +14,7 @@ import org.myorganization.template.core.repository.ParameterRepository;
 import org.myorganization.template.domain.criteria.ParameterCriteria;
 import org.myorganization.template.domain.dto.ParameterDTO;
 import org.myorganization.template.domain.entity.Parameter;
+import org.myorganization.template.domain.entity.Parameter_;
 import org.myorganization.template.domain.enums.ParameterType;
 import org.myorganization.template.domain.exception.DuplicateEntityException;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
@@ -55,7 +57,7 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
     public ParameterDTO create(ParameterDTO dto) {
         String normalizedCode = normalizeCode(dto.code());
         if (parameterRepository.existsByCode(normalizedCode)) {
-            throw new DuplicateEntityException(ENTITY_NAME, "code", normalizedCode);
+            throw new DuplicateEntityException(ENTITY_NAME, Parameter_.CODE, normalizedCode);
         }
 
         validateTypeValueCompatibility(dto.type(), dto.value());
@@ -103,7 +105,7 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
 
         String normalizedCode = normalizeCode(dto.code());
         if (!entity.getCode().equals(normalizedCode) && parameterRepository.existsByCode(normalizedCode)) {
-            throw new DuplicateEntityException(ENTITY_NAME, "code", normalizedCode);
+            throw new DuplicateEntityException(ENTITY_NAME, Parameter_.CODE, normalizedCode);
         }
 
         validateTypeValueCompatibility(dto.type(), dto.value());
@@ -217,17 +219,17 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
 
         if (criteria.code() != null && !criteria.code().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get("code"), criteria.code()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(Parameter_.CODE), criteria.code()));
         }
 
         if (criteria.description() != null && !criteria.description().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get("description"), criteria.description()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(Parameter_.DESCRIPTION), criteria.description()));
         }
 
         if (criteria.type() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get("type"), criteria.type()));
+                    cb.equal(root.get(Parameter_.TYPE), criteria.type()));
         }
 
         return spec;
