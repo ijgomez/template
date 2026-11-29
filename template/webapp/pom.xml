@@ -37,6 +37,12 @@
             <artifactId>template-ws</artifactId>
 			<version>2.0.0-SNAPSHOT</version>
         </dependency>
+        <!-- Lombok: compile-time boilerplate reduction (constructor generation) -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
 
         <!--
             Módulos declarados explícitamente para que el reporte JaCoCo agregado

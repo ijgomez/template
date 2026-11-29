@@ -13,19 +13,18 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import lombok.RequiredArgsConstructor;
+
 /**
  * Loads users from the database for Spring Security's authentication providers.
  * <p>
  * Authorities are derived from the action codes granted to the user's profile.
  */
 @Service
+@RequiredArgsConstructor
 public class TemplateUserDetailsService implements UserDetailsService {
 
     private final UserRepository userRepository;
-
-    public TemplateUserDetailsService(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
 
     @Override
     @Transactional(readOnly = true)
