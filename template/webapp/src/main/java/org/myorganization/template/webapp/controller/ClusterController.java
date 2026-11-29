@@ -1,16 +1,19 @@
 package org.myorganization.template.webapp.controller;
 
-import java.util.Set;
 import java.util.List;
+import java.util.Set;
 
+import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.ClusterJobService;
 import org.myorganization.template.core.service.ClusterService;
 import org.myorganization.template.domain.criteria.ClusterBlockCriteria;
 import org.myorganization.template.domain.dto.ClusterBlockDTO;
-import org.myorganization.template.domain.entity.ClusterBlock_;
 import org.myorganization.template.domain.dto.ClusterJobDTO;
 import org.myorganization.template.domain.dto.ClusterNodeDTO;
 import org.myorganization.template.domain.dto.ClusterTaskDTO;
+import org.myorganization.template.domain.entity.BaseEntity_;
+import org.myorganization.template.domain.entity.ClusterBlock_;
+import org.myorganization.template.webapp.dto.SetMasterRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -26,6 +29,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import lombok.RequiredArgsConstructor;
+
 /**
  * REST controller for cluster administration.
  * <p>
@@ -35,19 +40,15 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/administration/cluster")
+@RequiredArgsConstructor
 public class ClusterController {
 
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
-            ClusterBlock_.ID, ClusterBlock_.NAME, ClusterBlock_.START_DATE, ClusterBlock_.AVG_TIME,
+    		BaseEntity_.ID, ClusterBlock_.NAME, ClusterBlock_.START_DATE, ClusterBlock_.AVG_TIME,
             ClusterBlock_.MIN_TIME, ClusterBlock_.MAX_TIME, ClusterBlock_.TOTAL);
 
     private final ClusterService clusterService;
     private final ClusterJobService clusterJobService;
-
-    public ClusterController(ClusterService clusterService, ClusterJobService clusterJobService) {
-        this.clusterService = clusterService;
-        this.clusterJobService = clusterJobService;
-    }
 
     // =====================================================================
     // Node endpoints

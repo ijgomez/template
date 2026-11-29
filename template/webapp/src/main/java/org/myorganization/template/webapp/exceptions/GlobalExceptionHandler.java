@@ -1,4 +1,4 @@
-package org.myorganization.template.webapp.controller;
+package org.myorganization.template.webapp.exceptions;
 
 import java.time.Instant;
 import java.util.stream.Collectors;
@@ -243,7 +243,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      * @return a response with the standardized error body
      */
     @Override
-    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
+	public ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
                                                             HttpStatusCode statusCode, WebRequest request) {
         HttpStatus status = HttpStatus.resolve(statusCode.value());
         if (status == null) {

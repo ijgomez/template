@@ -18,6 +18,8 @@ import org.myorganization.template.domain.dto.ClusterTaskDTO;
 import org.myorganization.template.domain.enums.NodeStatus;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.MethodNotAllowedException;
+import org.myorganization.template.webapp.dto.SetMasterRequest;
+import org.myorganization.template.webapp.exceptions.GlobalExceptionHandler;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;

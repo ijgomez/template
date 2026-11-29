@@ -1,15 +1,17 @@
 package org.myorganization.template.webapp.controller;
 
-import java.util.Set;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.ReportService;
 import org.myorganization.template.core.service.UserService;
 import org.myorganization.template.domain.dto.ReportDTO;
-import org.myorganization.template.domain.entity.Report_;
 import org.myorganization.template.domain.dto.ReportFilterDTO;
 import org.myorganization.template.domain.dto.UserDTO;
+import org.myorganization.template.domain.entity.BaseEntity_;
+import org.myorganization.template.domain.entity.Report_;
 import org.myorganization.template.domain.enums.ExportFormat;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +30,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import lombok.RequiredArgsConstructor;
+
 /**
  * REST controller for report operations.
  * <p>
@@ -37,18 +41,14 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/reports")
+@RequiredArgsConstructor
 public class ReportController {
 
     private static final Set<String> ALLOWED_SORT_FIELDS =
-            Set.of(Report_.ID, Report_.NAME, Report_.DESCRIPTION, Report_.CREATED_AT, Report_.LAST_MODIFIED_AT);
+            Set.of(BaseEntity_.ID, Report_.NAME, Report_.DESCRIPTION, BaseEntity_.CREATED_AT, BaseEntity_.LAST_MODIFIED_AT);
 
     private final ReportService reportService;
     private final UserService userService;
-
-    public ReportController(ReportService reportService, UserService userService) {
-        this.reportService = reportService;
-        this.userService = userService;
-    }
 
     /**
      * Lists reports assigned to the authenticated user.

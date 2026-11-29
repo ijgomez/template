@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 /**
  * REST controller for authentication operations.
@@ -26,28 +27,21 @@ import jakarta.validation.Valid;
  */
 @RestController
 @RequestMapping("/api/v1/auth")
+@RequiredArgsConstructor
 public class AuthController {
 
     private final AuthService authService;
+    @Value("${auth.cookie.name:refresh-token}")
     private final String cookieName;
+    @Value("${auth.cookie.path:/template/api/v1/auth}")
     private final String cookiePath;
+    @Value("${auth.cookie.max-age-seconds:604800}")
     private final long cookieMaxAge;
+    @Value("${auth.cookie.secure:true}")
     private final boolean cookieSecure;
+    @Value("${auth.cookie.same-site:Strict}")
     private final String cookieSameSite;
 
-    public AuthController(AuthService authService,
-                          @Value("${auth.cookie.name:refresh-token}") String cookieName,
-                          @Value("${auth.cookie.path:/template/api/v1/auth}") String cookiePath,
-                          @Value("${auth.cookie.max-age-seconds:604800}") long cookieMaxAge,
-                          @Value("${auth.cookie.secure:true}") boolean cookieSecure,
-                          @Value("${auth.cookie.same-site:Strict}") String cookieSameSite) {
-        this.authService = authService;
-        this.cookieName = cookieName;
-        this.cookiePath = cookiePath;
-        this.cookieMaxAge = cookieMaxAge;
-        this.cookieSecure = cookieSecure;
-        this.cookieSameSite = cookieSameSite;
-    }
 
     /**
      * Authenticates a user and returns the access token in the response body.

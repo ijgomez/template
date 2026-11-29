@@ -1,11 +1,15 @@
 package org.myorganization.template.webapp.controller;
 
+import java.util.List;
 import java.util.Set;
+
+import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.ProfileService;
 import org.myorganization.template.domain.criteria.ProfileCriteria;
 import org.myorganization.template.domain.dto.ProfileDTO;
-import org.myorganization.template.domain.entity.Profile_;
 import org.myorganization.template.domain.dto.ProfileRefDTO;
+import org.myorganization.template.domain.entity.BaseEntity_;
+import org.myorganization.template.domain.entity.Profile_;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -21,8 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
-
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 /**
  * REST controller for profile management.
@@ -32,16 +35,13 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/v1/administration/security/profiles")
+@RequiredArgsConstructor
 public class ProfileController {
 
     private static final Set<String> ALLOWED_SORT_FIELDS =
-            Set.of(Profile_.ID, Profile_.NAME, Profile_.DESCRIPTION, Profile_.CREATED_AT, Profile_.LAST_MODIFIED_AT);
+            Set.of(BaseEntity_.ID, Profile_.NAME, Profile_.DESCRIPTION, BaseEntity_.CREATED_AT, BaseEntity_.LAST_MODIFIED_AT);
 
     private final ProfileService profileService;
-
-    public ProfileController(ProfileService profileService) {
-        this.profileService = profileService;
-    }
 
     /**
      * Returns a lightweight list of all profiles (id and name only) for selectors.

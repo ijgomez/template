@@ -4,16 +4,18 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Set;
 
+import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.InterfaceService;
 import org.myorganization.template.domain.criteria.InterfaceCriteria;
 import org.myorganization.template.domain.criteria.InterfaceLogCriteria;
 import org.myorganization.template.domain.dto.InterfaceDTO;
-import org.myorganization.template.domain.entity.Interface_;
-import org.myorganization.template.domain.entity.InterfaceLog_;
 import org.myorganization.template.domain.dto.InterfaceLogDTO;
+import org.myorganization.template.domain.entity.BaseEntity_;
+import org.myorganization.template.domain.entity.InterfaceLog_;
+import org.myorganization.template.domain.entity.Interface_;
 import org.myorganization.template.domain.enums.InterfaceLogStatus;
-import org.myorganization.template.domain.enums.InterfaceStatus;
 import org.myorganization.template.domain.enums.InterfaceOperationType;
+import org.myorganization.template.domain.enums.InterfaceStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -24,6 +26,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import lombok.RequiredArgsConstructor;
+
 /**
  * REST controller implementation for interface monitoring (read-only).
  * <p>
@@ -33,13 +37,14 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/interfaces")
+@RequiredArgsConstructor
 public class InterfaceControllerImpl implements InterfaceController {
 
     /** Fields on {@code Interface} that clients may use to sort the configuration listing (SEC-10). */
     private static final Set<String> ALLOWED_SORT_FIELDS =
-            Set.of(Interface_.ID, Interface_.NAME, Interface_.DESCRIPTION, Interface_.URL, Interface_.PROTOCOL,
-                    Interface_.STATUS, Interface_.CHECK_FREQUENCY, Interface_.CREATED_AT,
-                    Interface_.LAST_MODIFIED_AT);
+            Set.of(BaseEntity_.ID, Interface_.NAME, Interface_.DESCRIPTION, Interface_.URL, Interface_.PROTOCOL,
+                    Interface_.STATUS, Interface_.CHECK_FREQUENCY, BaseEntity_.CREATED_AT,
+                    BaseEntity_.LAST_MODIFIED_AT);
 
     /** Fields on {@code InterfaceLog} that clients may use to sort the monitor listing (SEC-10). */
     private static final Set<String> ALLOWED_LOG_SORT_FIELDS =
@@ -49,9 +54,6 @@ public class InterfaceControllerImpl implements InterfaceController {
 
     private final InterfaceService interfaceService;
 
-    public InterfaceControllerImpl(InterfaceService interfaceService) {
-        this.interfaceService = interfaceService;
-    }
 
     // ─── Configuration ───────────────────────────────────────────────────────────
 

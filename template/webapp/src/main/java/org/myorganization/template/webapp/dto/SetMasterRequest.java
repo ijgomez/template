@@ -1,4 +1,4 @@
-package org.myorganization.template.webapp.controller;
+package org.myorganization.template.webapp.dto;
 
 /**
  * Request body for the PATCH endpoint that updates the master flag of a cluster node.

@@ -1,9 +1,12 @@
 package org.myorganization.template.webapp.controller;
 
 import java.util.Set;
+
+import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.ParameterService;
 import org.myorganization.template.domain.criteria.ParameterCriteria;
 import org.myorganization.template.domain.dto.ParameterDTO;
+import org.myorganization.template.domain.entity.BaseEntity_;
 import org.myorganization.template.domain.entity.Parameter_;
 import org.myorganization.template.domain.enums.ParameterType;
 import org.springframework.data.domain.Page;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 /**
  * REST controller for system parameter management.
@@ -30,17 +34,14 @@ import jakarta.validation.Valid;
  */
 @RestController
 @RequestMapping("/api/v1/administration/parameters")
+@RequiredArgsConstructor
 public class ParameterController {
 
     private static final Set<String> ALLOWED_SORT_FIELDS =
-            Set.of(Parameter_.ID, Parameter_.CODE, Parameter_.DESCRIPTION, Parameter_.TYPE,
-                    Parameter_.CREATED_AT, Parameter_.LAST_MODIFIED_AT);
+            Set.of(BaseEntity_.ID, Parameter_.CODE, Parameter_.DESCRIPTION, Parameter_.TYPE,
+                    BaseEntity_.CREATED_AT, BaseEntity_.LAST_MODIFIED_AT);
 
     private final ParameterService parameterService;
-
-    public ParameterController(ParameterService parameterService) {
-        this.parameterService = parameterService;
-    }
 
     /**
      * Lists parameters with pagination and optional filters.

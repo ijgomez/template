@@ -1,4 +1,4 @@
-package org.myorganization.template.webapp.controller;
+package org.myorganization.template.core.helper;
 
 import java.util.List;
 import java.util.Map;
@@ -17,7 +17,7 @@ import org.springframework.data.domain.Sort;
  * throwing {@code PropertyReferenceException} when a client orders by an arbitrary
  * or non-exposed column, returning a controlled 400 instead of an uncontrolled 500.
  */
-final class SortWhitelist {
+public final class SortWhitelist {
 
     private SortWhitelist() {
     }
@@ -32,7 +32,7 @@ final class SortWhitelist {
      * @return a pageable with the requested sorting, or an unsorted pageable when no sort is given
      * @throws ValidationException if the requested sort property is not in the allowlist
      */
-    static Pageable buildPageable(int page, int size, String sort, Set<String> allowedProperties) {
+    public static Pageable buildPageable(int page, int size, String sort, Set<String> allowedProperties) {
         if (sort == null || sort.isBlank()) {
             return PageRequest.of(page, size);
         }
@@ -58,7 +58,7 @@ final class SortWhitelist {
      * @return the same pageable when every sort property is allowed
      * @throws ValidationException if a requested sort property is not in the allowlist
      */
-    static Pageable restrict(Pageable pageable, Set<String> allowedProperties) {
+    public static Pageable restrict(Pageable pageable, Set<String> allowedProperties) {
         return restrict(pageable, allowedProperties, Map.of());
     }
 
@@ -73,7 +73,7 @@ final class SortWhitelist {
      * @return a pageable whose sort uses only allowed entity properties
      * @throws ValidationException if a requested sort property is neither allowed nor an alias
      */
-    static Pageable restrict(Pageable pageable, Set<String> allowedProperties, Map<String, String> aliases) {
+    public static Pageable restrict(Pageable pageable, Set<String> allowedProperties, Map<String, String> aliases) {
         if (pageable.isUnpaged() || pageable.getSort().isUnsorted()) {
             return pageable;
         }

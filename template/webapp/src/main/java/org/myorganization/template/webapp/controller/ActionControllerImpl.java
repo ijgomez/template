@@ -2,10 +2,12 @@ package org.myorganization.template.webapp.controller;
 
 import java.util.Set;
 
+import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.ActionService;
 import org.myorganization.template.domain.criteria.ActionCriteria;
 import org.myorganization.template.domain.dto.ActionDTO;
 import org.myorganization.template.domain.entity.Action_;
+import org.myorganization.template.domain.entity.BaseEntity_;
 import org.myorganization.template.domain.enums.ActionType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 /**
  * REST controller implementation for action (permission) management.
@@ -32,18 +35,15 @@ import jakarta.validation.Valid;
  */
 @RestController
 @RequestMapping("/api/v1/administration/security/actions")
+@RequiredArgsConstructor
 public class ActionControllerImpl implements ActionController {
 
     /** Fields on {@code Action} that clients may use to sort the listing (SEC-10). */
     private static final Set<String> ALLOWED_SORT_FIELDS =
-            Set.of(Action_.ID, Action_.CODE, Action_.NAME, Action_.TYPE, Action_.DESCRIPTION,
-                    Action_.CREATED_AT, Action_.LAST_MODIFIED_AT);
+            Set.of(BaseEntity_.ID, Action_.CODE, Action_.NAME, Action_.TYPE, Action_.DESCRIPTION,
+                    BaseEntity_.CREATED_AT, BaseEntity_.LAST_MODIFIED_AT);
 
     private final ActionService actionService;
-
-    public ActionControllerImpl(ActionService actionService) {
-        this.actionService = actionService;
-    }
 
     @Override
     @GetMapping

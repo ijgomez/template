@@ -1,8 +1,9 @@
 package org.myorganization.template.webapp.controller;
 
-import java.util.Set;
 import java.time.OffsetDateTime;
+import java.util.Set;
 
+import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.AuditService;
 import org.myorganization.template.domain.criteria.AuditCriteria;
 import org.myorganization.template.domain.dto.AuditLogDTO;
@@ -18,6 +19,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import lombok.RequiredArgsConstructor;
+
 /**
  * REST controller for audit log consultation (read-only).
  * <p>
@@ -27,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/administration/audit")
+@RequiredArgsConstructor
 public class AuditController {
 
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
@@ -34,10 +38,6 @@ public class AuditController {
             AuditLog_.SECTION, AuditLog_.ENTITY_ID, AuditLog_.ENTITY_NAME);
 
     private final AuditService auditService;
-
-    public AuditController(AuditService auditService) {
-        this.auditService = auditService;
-    }
 
     /**
      * Lists audit log entries with pagination and optional filters.

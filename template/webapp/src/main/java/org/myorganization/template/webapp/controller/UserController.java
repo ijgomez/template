@@ -1,11 +1,14 @@
 package org.myorganization.template.webapp.controller;
 
 import java.util.Set;
+
+import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.UserService;
 import org.myorganization.template.domain.criteria.UserCriteria;
 import org.myorganization.template.domain.dto.UserDTO;
-import org.myorganization.template.domain.entity.User_;
+import org.myorganization.template.domain.entity.BaseEntity_;
 import org.myorganization.template.domain.entity.Profile_;
+import org.myorganization.template.domain.entity.User_;
 import org.myorganization.template.domain.validation.ValidationGroups;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import jakarta.validation.groups.Default;
+import lombok.RequiredArgsConstructor;
 
 /**
  * REST controller for user management operations.
@@ -36,20 +40,18 @@ import jakarta.validation.groups.Default;
  */
 @RestController
 @RequestMapping("/api/v1/administration/security/users")
+@RequiredArgsConstructor
 public class UserController {
 
     private static final String PROFILE_NAME_PATH = User_.PROFILE + "." + Profile_.NAME;
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
-            User_.ID, User_.USERNAME, User_.FIRST_NAME, User_.LAST_NAME, User_.EMAIL, User_.LAST_ACCESS,
-            User_.CREATED_AT, User_.LAST_MODIFIED_AT, PROFILE_NAME_PATH);
+    		BaseEntity_.ID, User_.USERNAME, User_.FIRST_NAME, User_.LAST_NAME, User_.EMAIL, User_.LAST_ACCESS,
+            BaseEntity_.CREATED_AT, BaseEntity_.LAST_MODIFIED_AT, PROFILE_NAME_PATH);
     /** UI sort key that is not an entity property. */
     private static final java.util.Map<String, String> SORT_ALIASES = java.util.Map.of("profileName", PROFILE_NAME_PATH);
 
     private final UserService userService;
 
-    public UserController(UserService userService) {
-        this.userService = userService;
-    }
 
     /**
      * Lists users with pagination and optional filters.
