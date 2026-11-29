@@ -1,7 +1,6 @@
 package org.myorganization.template.domain.dto;
 
 import java.time.OffsetDateTime;
-import java.util.List;
 
 import org.myorganization.template.domain.validation.ValidationGroups;
 
@@ -21,7 +20,6 @@ import jakarta.validation.constraints.Size;
  * @param lastAccess      timestamp of last access
  * @param profileId       associated profile identifier
  * @param profileName     associated profile name
- * @param reportIds       list of associated report identifiers
  * @param createdAt       creation timestamp
  * @param lastModifiedAt  last modification timestamp
  * @param locked          whether the account is currently blocked (administrator block or
@@ -47,7 +45,6 @@ public record UserDTO(
         OffsetDateTime lastAccess,
         Long profileId,
         String profileName,
-        List<Long> reportIds,
         OffsetDateTime createdAt,
         OffsetDateTime lastModifiedAt,
         Boolean locked

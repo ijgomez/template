@@ -2,17 +2,21 @@ package org.myorganization.template.core.service;
 
 import org.myorganization.template.domain.enums.OperationType;
 import org.myorganization.template.domain.enums.AuditSection;
+import org.myorganization.template.core.audit.AuditDetailContext;
 import org.myorganization.template.core.audit.Auditable;
 import org.myorganization.template.core.helper.LikePatterns;
 
 import java.util.HashSet;
+import java.util.TreeSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.myorganization.template.core.repository.ActionRepository;
 import org.myorganization.template.core.repository.Profile2ActionRepository;
+import org.myorganization.template.core.repository.Profile2ReportRepository;
 import org.myorganization.template.core.repository.ProfileRepository;
+import org.myorganization.template.core.repository.ReportRepository;
 import org.myorganization.template.core.security.GrantAuthorityChecker;
 import org.myorganization.template.domain.criteria.ProfileCriteria;
 import org.myorganization.template.domain.dto.ProfileDTO;
@@ -20,6 +24,8 @@ import org.myorganization.template.domain.dto.ProfileRefDTO;
 import org.myorganization.template.domain.entity.Action;
 import org.myorganization.template.domain.entity.Profile;
 import org.myorganization.template.domain.entity.Profile2Action;
+import org.myorganization.template.domain.entity.Profile2Report;
+import org.myorganization.template.domain.entity.Report;
 import org.myorganization.template.domain.entity.Profile_;
 import org.myorganization.template.domain.exception.DuplicateEntityException;
 import org.myorganization.template.domain.exception.EntityInUseException;
@@ -41,14 +47,20 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
     private final ProfileRepository profileRepository;
     private final Profile2ActionRepository profile2ActionRepository;
     private final ActionRepository actionRepository;
+    private final Profile2ReportRepository profile2ReportRepository;
+    private final ReportRepository reportRepository;
 
     public ProfileService(ProfileRepository profileRepository,
             Profile2ActionRepository profile2ActionRepository,
-            ActionRepository actionRepository) {
+            ActionRepository actionRepository,
+            Profile2ReportRepository profile2ReportRepository,
+            ReportRepository reportRepository) {
         super(profileRepository);
         this.profileRepository = profileRepository;
         this.profile2ActionRepository = profile2ActionRepository;
         this.actionRepository = actionRepository;
+        this.profile2ReportRepository = profile2ReportRepository;
+        this.reportRepository = reportRepository;
     }
 
     /**
@@ -64,7 +76,9 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
     @Auditable(operationType = OperationType.CREATE, section = AuditSection.SECURITY, entityName = "Profile")
     public ProfileDTO create(ProfileDTO dto) {
         validateNoDuplicateActions(dto.actionIds());
+        validateNoDuplicateReports(dto.reportIds());
         requireGrantWhenGranting(dto.actionIds());
+        requireGrantWhenGrantingReports(dto.reportIds());
 
         if (profileRepository.existsByName(dto.name())) {
             throw new DuplicateEntityException(ENTITY_NAME, Profile_.NAME, dto.name());
@@ -76,8 +90,9 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
         Profile savedProfile = profileRepository.save(profile);
 
         saveProfileActions(savedProfile, dto.actionIds());
+        saveProfileReports(savedProfile, dto.reportIds());
 
-        return toDTO(savedProfile, dto.actionIds());
+        return toDTO(savedProfile, dto.actionIds(), dto.reportIds());
     }
 
     /**
@@ -96,7 +111,7 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
                 .map(p2a -> p2a.getId().getActionId())
                 .toList();
 
-        return toDTO(profile, actionIds);
+        return toDTO(profile, actionIds, reportIdsOf(id));
     }
 
     /**
@@ -114,11 +129,15 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
     @Auditable(operationType = OperationType.UPDATE, section = AuditSection.SECURITY, entityName = "Profile")
     public ProfileDTO update(Long id, ProfileDTO dto) {
         validateNoDuplicateActions(dto.actionIds());
+        validateNoDuplicateReports(dto.reportIds());
+        AuditDetailContext.clear();
 
         Profile profile = profileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(ENTITY_NAME, id));
 
         requireGrantIfActionsChange(id, dto.actionIds());
+        Set<Long> previousReportIds = currentReportIds(id);
+        requireGrantIfReportsChange(previousReportIds, dto.reportIds());
 
         // Check name uniqueness only if the name has changed
         if (!profile.getName().equals(dto.name()) && profileRepository.existsByName(dto.name())) {
@@ -134,7 +153,14 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
         profile2ActionRepository.flush();
         saveProfileActions(savedProfile, dto.actionIds());
 
-        return toDTO(savedProfile, dto.actionIds());
+        // Replace report associations
+        profile2ReportRepository.deleteByIdProfileId(id);
+        profile2ReportRepository.flush();
+        saveProfileReports(savedProfile, dto.reportIds());
+
+        AuditDetailContext.set(buildReportsAuditDetail(previousReportIds, dto.reportIds()));
+
+        return toDTO(savedProfile, dto.actionIds(), dto.reportIds());
     }
 
     /**
@@ -156,6 +182,7 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
         }
 
         profile2ActionRepository.deleteByIdProfileId(id);
+        profile2ReportRepository.deleteByIdProfileId(id);
         profileRepository.delete(profile);
     }
 
@@ -216,6 +243,69 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
                 .collect(Collectors.toSet());
     }
 
+    private void validateNoDuplicateReports(List<Long> reportIds) {
+        if (reportIds == null || reportIds.isEmpty()) {
+            return;
+        }
+        Set<Long> uniqueIds = new HashSet<>(reportIds);
+        if (uniqueIds.size() != reportIds.size()) {
+            throw new ValidationException("The report list contains duplicates");
+        }
+    }
+
+    /** Creating a profile with reports requires {@code PROFILE_GRANT}. */
+    private void requireGrantWhenGrantingReports(List<Long> reportIds) {
+        if (reportIds != null && !reportIds.isEmpty()) {
+            GrantAuthorityChecker.checkGrant(GrantAuthorityChecker.PROFILE_GRANT);
+        }
+    }
+
+    /**
+     * Granting or revoking reports requires {@code PROFILE_GRANT} only when the
+     * requested set differs from the current one.
+     */
+    private void requireGrantIfReportsChange(Set<Long> currentReportIds, List<Long> reportIds) {
+        Set<Long> requested = reportIds == null ? Set.of() : new HashSet<>(reportIds);
+        if (!requested.equals(currentReportIds)) {
+            GrantAuthorityChecker.checkGrant(GrantAuthorityChecker.PROFILE_GRANT);
+        }
+    }
+
+    private Set<Long> currentReportIds(Long profileId) {
+        return profile2ReportRepository.findByIdProfileId(profileId).stream()
+                .map(p2r -> p2r.getId().getReportId())
+                .collect(Collectors.toSet());
+    }
+
+    private List<Long> reportIdsOf(Long profileId) {
+        return profile2ReportRepository.findByIdProfileId(profileId).stream()
+                .map(p2r -> p2r.getId().getReportId())
+                .toList();
+    }
+
+    private void saveProfileReports(Profile profile, List<Long> reportIds) {
+        if (reportIds == null || reportIds.isEmpty()) {
+            return;
+        }
+        for (Long reportId : reportIds) {
+            Report report = reportRepository.findById(reportId)
+                    .orElseThrow(() -> new EntityNotFoundException("Report", reportId));
+            profile2ReportRepository.save(new Profile2Report(profile, report));
+        }
+    }
+
+    private String buildReportsAuditDetail(Set<Long> previous, List<Long> requestedIds) {
+        Set<Long> requested = requestedIds == null ? Set.of() : new HashSet<>(requestedIds);
+        Set<Long> added = new TreeSet<>(requested);
+        added.removeAll(previous);
+        Set<Long> removed = new TreeSet<>(previous);
+        removed.removeAll(requested);
+        if (added.isEmpty() && removed.isEmpty()) {
+            return null;
+        }
+        return "Reports added: " + added + "; removed: " + removed;
+    }
+
     private void saveProfileActions(Profile profile, List<Long> actionIds) {
         if (actionIds == null || actionIds.isEmpty()) {
             return;
@@ -249,15 +339,16 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
         List<Long> actionIds = profile2ActionRepository.findByIdProfileId(profile.getId()).stream()
                 .map(p2a -> p2a.getId().getActionId())
                 .toList();
-        return toDTO(profile, actionIds);
+        return toDTO(profile, actionIds, reportIdsOf(profile.getId()));
     }
 
-    private ProfileDTO toDTO(Profile profile, List<Long> actionIds) {
+    private ProfileDTO toDTO(Profile profile, List<Long> actionIds, List<Long> reportIds) {
         return new ProfileDTO(
                 profile.getId(),
                 profile.getName(),
                 profile.getDescription(),
                 actionIds != null ? actionIds : List.of(),
+                reportIds != null ? reportIds : List.of(),
                 profile.getCreatedAt(),
                 profile.getLastModifiedAt());
     }

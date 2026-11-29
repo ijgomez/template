@@ -16,7 +16,7 @@ Las entidades se agrupan según el módulo funcional al que pertenecen:
 |-----------------|------------------------------------------------------------------|
 | Seguridad       | Usuario, Perfil, Acción, Token de refresco                       |
 | Administración  | Parámetro, Registro de auditoría                                 |
-| Informes        | Informe, Asignación usuario–informe                              |
+| Informes        | Informe, Asignación perfil–informe                              |
 | Interfaces      | Interfaz, Registro de interfaz                                   |
 | Cluster         | Nodo, Tarea, Trabajo (asignación), Bloqueo                       |
 
@@ -36,7 +36,6 @@ Identidad autorizada para acceder a la aplicación. Contiene los datos de autent
 | Email              | Correo de contacto                                |
 | Último acceso      | Fecha y hora del último inicio de sesión          |
 | Perfil             | Perfil de seguridad asignado (relación N:1)       |
-| Informes           | Informes asignados al usuario (relación N:M)      |
 
 ### Perfil
 
@@ -47,6 +46,7 @@ Agrupación de acciones (permisos) que se asigna a los usuarios. Un usuario tien
 | Nombre             | Nombre del perfil, único                          |
 | Descripción        | Texto descriptivo                                 |
 | Acciones           | Acciones asociadas al perfil (relación N:M)       |
+| Informes           | Informes asociados al perfil (relación N:M)       |
 | Usuarios           | Usuarios que tienen asignado el perfil            |
 
 ### Acción
@@ -97,13 +97,13 @@ Entrada inmutable (solo inserción) que registra las operaciones sensibles reali
 
 ### Informe
 
-Informe que puede asignarse a los usuarios para su ejecución y exportación.
+Informe que puede asociarse a los perfiles; los usuarios ven y ejecutan los informes de su perfil.
 
 | Atributo funcional | Descripción                                       |
 |--------------------|---------------------------------------------------|
 | Nombre             | Nombre del informe                                |
 | Descripción        | Texto descriptivo                                 |
-| Usuarios           | Usuarios a los que está asignado (relación N:M)   |
+| Perfiles           | Perfiles a los que está asociado (relación N:M)   |
 
 ### Interfaz
 
@@ -152,8 +152,8 @@ erDiagram
 USER }o--|| PROFILE : "tiene"
 PROFILE ||--o{ PROFILE2ACTION : "agrupa"
 ACTION  ||--o{ PROFILE2ACTION : "asignada"
-USER    ||--o{ USER2REPORT : "asignado"
-REPORT  ||--o{ USER2REPORT : "asignado"
+PROFILE ||--o{ PROFILE2REPORT : "incluye"
+REPORT  ||--o{ PROFILE2REPORT : "asociado"
 USER    ||--o{ REFRESH_TOKEN : "posee"
 CLUSTER_NODE ||--o{ CLUSTER_JOB : "ejecuta"
 CLUSTER_TASK ||--o{ CLUSTER_JOB : "asignada"
@@ -162,7 +162,7 @@ CLUSTER_TASK ||--o{ CLUSTER_BLOCK : "bloquea"
 
 Las relaciones N:M se materializan mediante entidades intermedias:
 
-- **Usuario ↔ Informe**: a través de la asignación usuario–informe (`user2report`).
+- **Perfil ↔ Informe**: a través de la asignación perfil–informe (`profile2report`). Sustituye a la antigua asignación usuario–informe (`user2report`), eliminada.
 - **Perfil ↔ Acción**: a través de la asignación perfil–acción (`profile2action`).
 
 ---

@@ -1,11 +1,11 @@
 # Perfiles (Gestión de perfiles)
 
-Documentación funcional y técnica de la pantalla de gestión de perfiles, dentro del módulo de Administración > Seguridad. Permite consultar, filtrar, crear, editar y eliminar los perfiles de la aplicación, así como asociarles las acciones a las que tienen acceso.
+Documentación funcional y técnica de la pantalla de gestión de perfiles, dentro del módulo de Administración > Seguridad. Permite consultar, filtrar, crear, editar y eliminar los perfiles de la aplicación, así como asociarles las acciones a las que tienen acceso y los informes que pueden ver y ejecutar los usuarios que tengan ese perfil.
 
 - **Ruta frontend:** `/administration/security/profiles`
 - **Componentes:** `ProfileListComponent` (listado) y `ProfileFormComponent` (detalle / alta / edición)
 - **Endpoint backend base:** `/api/v1/administration/security/profiles` (`ProfileController`)
-- **Acceso:** el módulo exige `PROFILE_READ` y la escritura requiere `PROFILE_WRITE`; además, conceder o modificar las acciones de un perfil requiere `PROFILE_GRANT`, y `GET /references` se permite a usuarios con cualquiera de `USER_READ`, `USER_WRITE`, `PROFILE_READ` o `PROFILE_WRITE`
+- **Acceso:** el módulo exige `PROFILE_READ` y la escritura requiere `PROFILE_WRITE`; además, conceder o modificar las acciones o los informes de un perfil requiere `PROFILE_GRANT`, y `GET /references` se permite a usuarios con cualquiera de `USER_READ`, `USER_WRITE`, `PROFILE_READ` o `PROFILE_WRITE`
 
 ---
 
@@ -82,15 +82,33 @@ Identificadores locales de este documento: `RF-PRO-*` (requisitos funcionales) y
 - AC7.2: El fichero descargado sigue el patrón `profiles_YYYY-MM-DD.csv`.
 - AC7.3: Si no hay filas que cumplan los filtros, se notifica que no hay datos que exportar.
 
-#### RF-PRO-8: Segregación de funciones en la concesión de acciones
+#### RF-PRO-8: Segregación de funciones en la concesión de acciones e informes
 
-**Descripción:** conceder o modificar las acciones asociadas a un perfil debe estar segregado de la mera administración del perfil. Un usuario con `PROFILE_WRITE` pero sin `PROFILE_GRANT` no debe poder crear un perfil con acciones ni alterar el conjunto de acciones de un perfil existente.
+**Descripción:** conceder o modificar las acciones y los informes asociados a un perfil debe estar segregado de la mera administración del perfil. Un usuario con `PROFILE_WRITE` pero sin `PROFILE_GRANT` no debe poder crear un perfil con acciones o informes ni alterar el conjunto de acciones o de informes de un perfil existente.
 
 **Criterios de aceptación:**
 - AC8.1: Un alta (`POST`) con una lista de acciones no vacía exige `PROFILE_GRANT` además de `PROFILE_WRITE`.
 - AC8.2: Una edición (`PUT`) que cambia el conjunto de acciones del perfil exige `PROFILE_GRANT` además de `PROFILE_WRITE`.
 - AC8.3: Una edición que solo modifica el nombre o la descripción (sin alterar el conjunto de acciones) no requiere `PROFILE_GRANT`.
 - AC8.4: Cuando falta la autoridad de concesión, el backend responde 403 Forbidden y no persiste ningún cambio.
+- AC8.5: Un alta (`POST`) con una lista de informes (`reportIds`) no vacía exige `PROFILE_GRANT` además de `PROFILE_WRITE`.
+- AC8.6: Una edición (`PUT`) que cambia el conjunto de informes del perfil exige `PROFILE_GRANT` además de `PROFILE_WRITE`; si el conjunto no cambia no se exige por este motivo.
+- AC8.7: Cuando falta la autoridad de concesión al cambiar los informes, el backend responde 403 Forbidden y conserva las asociaciones de informes previas.
+
+#### RF-PRO-9: Asociación de informes a un perfil
+
+**Descripción:** un usuario con permiso de escritura y de concesión debe poder asociar uno o varios informes a un perfil, tanto en el alta como en la edición. Un usuario autenticado ve y ejecuta los informes de su perfil; la asociación directa usuario–informe ya no existe.
+
+**Criterios de aceptación:**
+- AC9.1: El formulario del perfil muestra la sección *Informes asignados* (`profile-reports`), junto a la de acciones, con un selector multi-selección de informes.
+- AC9.2: Al guardar, `reportIds` se envía junto con `actionIds` y los informes seleccionados se persisten con el perfil.
+- AC9.3: Al abrir el perfil en edición o detalle se muestran exactamente los informes asociados.
+- AC9.4: En edición la lista de informes se reemplaza completa, no se fusiona; una lista vacía deja el perfil sin informes.
+- AC9.5: Los identificadores de informe duplicados se rechazan en backend con 400 Bad Request (`The report list contains duplicates`).
+- AC9.6: Los identificadores de informe inexistentes se rechazan en backend con 404 Not Found.
+- AC9.7: En modo detalle, o si el usuario carece de `PROFILE_GRANT`, el selector se muestra en solo lectura (sin botones de añadir ni quitar).
+- AC9.8: Eliminar un perfil sin usuarios elimina también sus asociaciones de informes; un perfil con usuarios no se puede eliminar y conserva sus asociaciones.
+- AC9.9: Los informes visibles de un usuario se resuelven en cada petición a partir de su perfil, sin requerir un nuevo inicio de sesión tras un cambio.
 
 ### 1.2. Requisitos no funcionales
 
@@ -99,7 +117,7 @@ Identificadores locales de este documento: `RF-PRO-*` (requisitos funcionales) y
 - **RNF-PRO-3 (Integridad de permisos):** un perfil no puede contener acciones duplicadas y cada acción debe existir en el catálogo.
 - **RNF-PRO-4 (Idioma):** todos los textos de la pantalla son traducibles (ES / EN) mediante el grupo i18n `profiles.*`.
 - **RNF-PRO-5 (Feedback):** toda operación (crear, editar, eliminar, exportar, paginar) informa al usuario mediante notificaciones de progreso, éxito o error.
-- **RNF-PRO-6 (Concesión segregada):** conceder o modificar las acciones de un perfil requiere `PROFILE_GRANT`, verificado en la capa de servicio, evitando la elevación de privilegios por parte de un administrador con `PROFILE_WRITE`.
+- **RNF-PRO-6 (Concesión segregada):** conceder o modificar las acciones o los informes de un perfil requiere `PROFILE_GRANT`, verificado en la capa de servicio, evitando la elevación de privilegios por parte de un administrador con `PROFILE_WRITE`.
 
 ---
 
@@ -113,6 +131,7 @@ Ofrecer a los administradores una pantalla para gestionar los perfiles de permis
 - Ver el detalle de un perfil con sus acciones asignadas.
 - Crear, editar y eliminar perfiles.
 - Asociar una lista de acciones a cada perfil.
+- Asociar una lista de informes a cada perfil.
 - Exportar el listado filtrado a CSV.
 
 ### 2.2. Vistas de la pantalla
@@ -163,6 +182,7 @@ La estructura visual base de esta pantalla se define en [layout.md](../../../03-
 | Nombre * | [texto]                                               |
 | Descripción | [textarea]                                         |
 | Acciones asignadas | [multiselect]                               |
+| Informes asignados | [multiselect]                               |
 +------------------------------------------------------------------+
 | [Guardar] [Cancelar]                                             |
 +------------------------------------------------------------------+
@@ -178,6 +198,7 @@ La estructura visual base de esta pantalla se define en [layout.md](../../../03-
 | Nombre | [ADMIN]                                                 |
 | Descripción | [Perfil de administración]                         |
 | Acciones asignadas | [12]                                        |
+| Informes asignados | [3]                                         |
 | Auditoría: Creado 2026-09-01 | Última modificación 2026-09-15    |
 +------------------------------------------------------------------+
 ```
@@ -227,6 +248,7 @@ En perfiles, el `List screen` soporta filtrado por nombre, el `Form screen` inte
 | Botón Editar          | `btn-edit`             |
 | Botón Eliminar        | `btn-delete`           |
 | Botón Exportar CSV    | `btn-export`           |
+| Selector de informes del formulario | `profile-reports` (con `-btn-add`, `-modal`, `-modal-row-${id}`, `-modal-accept`, `-item-${id}`) |
 
 ### 2.5. Formulario de perfil
 
@@ -237,6 +259,7 @@ En perfiles, el `List screen` soporta filtrado por nombre, el `Form screen` inte
 | Nombre             | Sí          | Requerido en alta y edición                                          |
 | Descripción        | No          | Texto libre opcional                                                 |
 | Acciones asignadas | No          | Multi-selección de acciones a través de `TpActionSelectedComponent` |
+| Informes asignados | No          | Multi-selección de informes a través de `TpReportSelectedListComponent` (`data-testid` `profile-reports`); solo lectura sin `PROFILE_GRANT` |
 
 **Información de auditoría** (solo en modo detalle, solo lectura): fecha de creación y última modificación.
 
@@ -248,6 +271,7 @@ En perfiles, el `List screen` soporta filtrado por nombre, el `Form screen` inte
 | Unicidad    | Doble validación: el frontend avisa en el formulario si el nombre ya existe (error `profiles.errors.nameExists` y guardado deshabilitado) y el backend rechaza duplicados con `409 Conflict`, tanto en alta como en edición |
 | Descripción | Opcional                                  |
 | Acciones    | Deben ser únicas y existir en el catálogo |
+| Informes    | Deben ser únicos y existir en el catálogo de informes |
 
 ### 2.7. Diagramas
 
@@ -288,11 +312,14 @@ flowchart TD
 | Frontend | `ProfileService`             | Llamadas CRUD y carga de referencias de acciones asociadas.                     |
 | Frontend | `TpDataTableComponent`       | Tabla reutilizable para ordenación, paginación y selección.                     |
 | Frontend | `TpActionSelectedComponent` | Selección multi-acción del perfil en el formulario.                             |
+| Frontend | `TpReportSelectedListComponent` | Selección multi-informe del perfil en el formulario (catálogo vía `ReportService`). |
 | Frontend | `AuthService`                | Comprobación de permisos del usuario antes de acceder al módulo.                |
 | Backend  | `ProfileController`          | Exposición de endpoints CRUD y de referencias de perfiles.                      |
 | Backend  | `ProfileService`             | Lógica de negocio, validaciones y persistencia del perfil.                      |
 | Domain   | `Profile`                    | Entidad principal del rol de usuario y asociación con acciones.                 |
 | Domain   | `Action`                     | Entidad de permisos que se vincula al perfil mediante relación muchos a muchos. |
+| Domain   | `Profile2Report`             | Relación N:M entre perfiles e informes (tabla `profile2report`).                |
+| Core     | `Profile2ReportRepository`   | Acceso a las asociaciones perfil–informe (`findByIdProfileId`, `deleteByIdProfileId`). |
 | Security | `SecurityConfig`             | Reglas de autorización y protección de rutas del módulo de perfiles.            |
 
 ### 3.2. Modelos de datos
@@ -306,6 +333,7 @@ interface Profile {
   description: string | null;
   actions?: Action[];
   actionIds?: number[];
+  reportIds?: number[];
   createdAt?: string | null;
   lastModifiedAt?: string | null;
 }
@@ -323,6 +351,7 @@ public record ProfileDTO(
     String name,
     String description,
     List<Long> actionIds,
+    List<Long> reportIds,
     OffsetDateTime createdAt,
     OffsetDateTime lastModifiedAt
 ) {}
@@ -350,6 +379,9 @@ public class Profile extends BaseEntity {
         inverseJoinColumns = @JoinColumn(name = "action_fk")
     )
     private List<Action> actions = new ArrayList<>();
+
+    @OneToMany(mappedBy = "profile")
+    private List<Profile2Report> profileReports = new ArrayList<>();
 }
 ```
 
@@ -370,6 +402,7 @@ Ruta base: `/api/v1/administration/security/profiles`.
 Datos de referencia consumidos por el formulario:
 
 - Acciones: `GET /api/v1/administration/security/actions` (o la referencia equivalente de acciones del sistema)
+- Informes: `GET /api/v1/reports/all` y `GET /api/v1/reports/search` (permitidos con `REPORT_READ`, `PROFILE_READ` o `PROFILE_WRITE`)
 
 ### 3.4. Validaciones
 
@@ -378,6 +411,7 @@ Datos de referencia consumidos por el formulario:
 - Unicidad del `name` en backend: `ProfileService` rechaza el nombre duplicado con `DuplicateEntityException` en creación y en edición (cuando el nombre cambia), que `GlobalExceptionHandler` traduce a `409 Conflict`. Esta validación es la que garantiza la integridad; la del frontend solo anticipa el error.
 - La descripción es opcional, pero si se informa debe cumplir la longitud y el formato requerido por el backend.
 - La relación con acciones debe referenciar IDs válidos que existan en el catálogo de permisos.
+- `reportIds` no admite duplicados (`ValidationException`, 400) ni informes inexistentes (`EntityNotFoundException`, 404); nulo o vacío deja el perfil sin informes.
 - La operación de borrado se rechaza si el perfil está asociado a usuarios activos o si el backend detecta un uso en curso (`EntityInUseException`).
 
 ### 3.5. Exportación
@@ -401,13 +435,14 @@ Datos de referencia consumidos por el formulario:
 - Las acciones de crear, editar y eliminar solo se muestran si el usuario posee la acción `PROFILE_WRITE` (`canWrite`).
 - Cuando se intenta borrar un perfil con usuarios asociados, el backend lanza una excepción de tipo `EntityInUseException` y la operación se rechaza.
 - La duplicación de acciones dentro de un perfil se valida en backend para evitar inconsistencias de permisos.
+- La concesión de informes sigue la misma regla que la de acciones: `ProfileService` exige `PROFILE_GRANT` en el alta si `reportIds` no está vacío y en la edición si el conjunto solicitado difiere del actual. Los cambios de informes se auditan (`@Auditable`, sección `SECURITY`) con los identificadores añadidos y retirados.
 
 ### 3.8. Reglas de comportamiento relevantes
 
 - En creación y edición, el formulario admite nombre, descripción y selección de acciones.
 - En detalle, el formulario pasa a modo de solo lectura y muestra la auditoría.
-- Al guardar, el payload se envía como `{ id, name, description, actionIds }`.
-- En edición, la lista de acciones se reemplaza completa, no se fusiona.
+- Al guardar, el payload se envía como `{ id, name, description, actionIds, reportIds }`.
+- En edición, las listas de acciones y de informes se reemplazan completas, no se fusionan.
 - Tras crear o actualizar con éxito, la aplicación vuelve al listado y lo recarga.
 - La eliminación es irreversible y siempre requiere confirmación explícita del usuario.
 
@@ -421,7 +456,7 @@ La suite actual incluye pruebas del servicio y del controlador que cubren el CRU
 
 | Ubicación                                                                                                | Alcance                                                                                                                        |
 |----------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
-| `template/core/src/test/java/org/myorganization/template/core/service/ProfileServiceTest.java`           | Alta, consulta, búsqueda por criterios, actualización, borrado, validación de acciones duplicadas, gestión de perfiles en uso y segregación de funciones (`PROFILE_GRANT`) |
+| `template/core/src/test/java/org/myorganization/template/core/service/ProfileServiceTest.java`           | Alta, consulta, búsqueda por criterios, actualización, borrado, validación de acciones duplicadas, gestión de perfiles en uso y segregación de funciones (`PROFILE_GRANT`) y gestión de `reportIds` (alta, edición, consulta, borrado, duplicados, inexistentes) |
 | `template/core/src/test/java/org/myorganization/template/core/security/GrantAuthorityCheckerTest.java`   | Comportamiento del verificador de autoridad de concesión (`GrantAuthorityChecker`)                                                                             |
 | `template/webapp/src/test/java/org/myorganization/template/webapp/controller/ProfileControllerTest.java` | Respuestas HTTP de los endpoints, filtros y propagación de excepciones del servicio                                                                            |
 | `template/webapp/src/test/java/org/myorganization/template/webapp/integration/GrantSecurityIntegrationTest.java` | Integración: 403 al conceder acciones sin `PROFILE_GRANT` y 201 con la autoridad (SEC-07)                                                               |
@@ -448,10 +483,11 @@ Ubicación: `dashboard/e2e/tests/administration/profiles.spec.ts` (Page Object e
 | Editar perfil     | Seleccionar un perfil y modificar sus datos           | El backend responde 200 y el cambio se refleja en el listado                         |
 | Eliminar perfil   | Seleccionar un perfil y confirmar el borrado          | El backend responde 204 y el perfil deja de aparecer al buscarlo                     |
 | Exportar CSV      | Pulsar el botón de exportar                           | El navegador descarga el fichero `profiles_YYYY-MM-DD.csv`                           |
+| Informes del perfil | Asignar, reemplazar y mostrar informes en el formulario de perfil; validaciones y solo lectura (`TC-PRO-12` a `TC-PRO-16`) | El backend responde 201/200 con `reportIds`; duplicados 400; inexistentes 404; sin `PROFILE_GRANT` 403 |
 | Segregación (`PROFILE_GRANT`) | Con un token con `PROFILE_WRITE` pero sin `PROFILE_GRANT`, conceder o modificar las acciones de un perfil | El alta con acciones y el cambio de acciones responden 403; editar sin tocar las acciones responde 200; con `PROFILE_GRANT` el alta responde 201 |
 
 - Cada test inicia sesión con un usuario administrador (acciones `PROFILE_READ` y `PROFILE_WRITE`) y navega directamente a `/administration/security/profiles`.
-- La suite de segregación de funciones (`TC-PRO-10`) trabaja por API con tokens de distintos perfiles (con y sin la autoridad `PROFILE_GRANT`) en lugar de la UI de administración.
+- La suite de segregación de funciones (`TC-PRO-10`, `TC-PRO-15`) trabaja por API con tokens de distintos perfiles (con y sin la autoridad `PROFILE_GRANT`) en lugar de la UI de administración.
 - Los casos de creación y edición insertan un registro en el backend por ejecución; el caso de eliminación borra el perfil que él mismo crea.
 - La exportación a CSV depende de que existan filas que cumplan los filtros activos; en caso contrario se notifica que no hay datos que exportar.
 
@@ -596,6 +632,64 @@ Precondición del ciclo: usuario con `PROFILE_READ` y `PROFILE_WRITE`. Datos de 
 | 2 | Por API, `POST /api/v1/administration/security/profiles` con el mismo nombre                   | 409 Conflict; no se crea el perfil                                                                                  |
 | 3 | En la UI, editar `e2e_profile_{{UNIQUE}}` sin cambiar el nombre                                | No se muestra error de unicidad y `btn-save` permanece habilitado                                                   |
 | 4 | Por API, `PUT` sobre otro perfil existente con el nombre `e2e_profile_{{UNIQUE}}`              | 409 Conflict; el nombre del otro perfil no cambia                                                                   |
+
+#### TC-PRO-12 · Alta de perfil con informes asignados
+
+- **Versión:** 1.0 · **Prioridad:** Alta · **Tipo:** Funcional, E2E · **Traza:** RF-PRO-9 (AC9.1–AC9.3) · **Independiente:** Sí · **Dependencias:** ninguna
+- **Setup:** login con `{{ADMIN_USER}}` (con `PROFILE_WRITE` y `PROFILE_GRANT`); existen al menos dos informes en el catálogo (`GET /api/v1/reports/all`).
+- **Teardown:** eliminar el perfil `e2e_profile_{{UNIQUE}}`.
+
+| # | Acción                                                                                                                        | Resultado esperado                                                         |
+|---|-------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| 1 | Pulsar `btn-create`, informar el nombre `e2e_profile_{{UNIQUE}}` y, en *Informes asignados* (`profile-reports`), marcar los dos primeros informes y aceptar | La sección está junto a la de acciones y los dos informes quedan añadidos |
+| 2 | Guardar                                                                                                                       | El backend responde 201; se vuelve al listado                              |
+| 3 | Buscar `e2e_profile_{{UNIQUE}}`, seleccionarlo y pulsar `btn-edit`                                                            | El formulario muestra exactamente los dos informes asignados               |
+
+#### TC-PRO-13 · Edición de perfil: reemplazo de informes
+
+- **Versión:** 1.0 · **Prioridad:** Alta · **Tipo:** Funcional, E2E · **Traza:** RF-PRO-9 (AC9.2–AC9.4) · **Independiente:** Sí (crea su propio perfil) · **Dependencias:** ninguna
+- **Setup:** login con `{{ADMIN_USER}}`; crear `e2e_profile_{{UNIQUE}}` con un informe asignado.
+- **Teardown:** eliminar `e2e_profile_{{UNIQUE}}`.
+
+| # | Acción                                                                                  | Resultado esperado                                                          |
+|---|-----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| 1 | Seleccionar el perfil y pulsar `btn-edit`                                               | El formulario muestra el informe asignado                                   |
+| 2 | Añadir un segundo informe y guardar                                                     | 200 OK; al reabrir en edición se muestran exactamente los dos informes      |
+| 3 | Reabrir, quitar todos los informes y guardar                                            | 200 OK; el perfil queda sin informes y el selector aparece vacío            |
+
+#### TC-PRO-14 · Validación de `reportIds` en backend
+
+- **Versión:** 1.0 · **Prioridad:** Media · **Tipo:** Negativo, API · **Traza:** RF-PRO-9 (AC9.5–AC9.6) · **Independiente:** Sí · **Dependencias:** ninguna
+- **Setup:** vía API con `{{ADMIN_USER}}` (con `PROFILE_GRANT`); obtener el id de un informe existente.
+- **Teardown:** ninguno (ninguna petición del caso debe crear el perfil).
+
+| # | Acción                                                                                                           | Resultado esperado                                              |
+|---|------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
+| 1 | `POST /api/v1/administration/security/profiles` con nombre nuevo y `reportIds` con el mismo id repetido           | 400 Bad Request (`The report list contains duplicates`)         |
+| 2 | `POST /api/v1/administration/security/profiles` con nombre nuevo y `reportIds` con un id inexistente              | 404 Not Found; no se crea el perfil                             |
+
+#### TC-PRO-15 · Segregación de funciones en la concesión de informes (`PROFILE_GRANT`)
+
+- **Versión:** 1.0 · **Prioridad:** Alta · **Tipo:** Seguridad, API · **Traza:** RF-PRO-8 (AC8.5–AC8.7), RNF-PRO-6 · **Independiente:** Sí · **Dependencias:** requiere tokens con distintos permisos
+- **Setup:** vía API. Preparar: (a) token con `PROFILE_WRITE` sin `PROFILE_GRANT`; (b) token con `PROFILE_WRITE` y `PROFILE_GRANT`. Obtener el id de un informe y crear con (b) un perfil `e2e_profile_{{UNIQUE}}` sin informes.
+- **Teardown:** eliminar los perfiles creados.
+
+| # | Acción                                                                                                          | Resultado esperado                                                       |
+|---|-----------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
+| 1 | Con token (a), `POST /api/v1/administration/security/profiles` con nombre nuevo y `reportIds` con un informe     | 403 Forbidden; no se crea el perfil                                      |
+| 2 | Con token (a), `PUT` sobre `e2e_profile_{{UNIQUE}}` cambiando `reportIds`                                       | 403 Forbidden; las asociaciones de informes no cambian                   |
+| 3 | Con token (a), `PUT` sobre el mismo perfil cambiando solo la descripción (mismos `reportIds`)                    | 200 OK                                                                   |
+| 4 | Con token (b), `PUT` sobre el mismo perfil con `reportIds` de un informe                                        | 200 OK; el perfil devuelve ese informe en `reportIds`                    |
+
+#### TC-PRO-16 · Selector de informes en solo lectura
+
+- **Versión:** 1.0 · **Prioridad:** Media · **Tipo:** Funcional, E2E · **Traza:** RF-PRO-9 (AC9.7) · **Independiente:** Sí · **Dependencias:** perfil con al menos un informe asignado (p. ej. `ADMIN` con los informes semilla)
+- **Setup:** login con `{{ADMIN_USER}}`.
+- **Teardown:** logout.
+
+| # | Acción                                           | Resultado esperado                                                                                         |
+|---|--------------------------------------------------|------------------------------------------------------------------------------------------------------------|
+| 1 | Doble clic sobre el perfil `ADMIN`               | Detalle en solo lectura; `profile-reports` lista los informes asignados sin botones de añadir ni quitar |
 
 ---
 

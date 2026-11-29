@@ -103,6 +103,100 @@ test.describe.serial('Profiles management', () => {
   });
 });
 
+test.describe.serial('Profiles reports assignment', () => {
+  const suffix = Date.now().toString().slice(-8);
+  let adminToken: string;
+  const profileIds: number[] = [];
+
+  test.beforeAll(async ({ playwright }) => {
+    const request = await playwright.request.newContext();
+    adminToken = await apiLogin(request, testUsers.valid.username, testUsers.valid.password);
+    await request.dispose();
+  });
+
+  test.afterAll(async ({ playwright }) => {
+    const request = await playwright.request.newContext();
+    for (const profileId of profileIds) {
+      await apiDeleteProfile(request, adminToken, profileId);
+    }
+    await request.dispose();
+  });
+
+  test.beforeEach(async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    await loginPage.goto();
+    await loginPage.loginAndWaitForDashboard(testUsers.valid.username, testUsers.valid.password);
+  });
+
+  test('TC-PRO-12 should assign one or more reports to a profile', async ({ page, request }) => {
+    // Arrange
+    const profilesPage = new ProfilesPage(page);
+    await profilesPage.goto();
+    const newProfile = buildNewProfile();
+
+    // Act
+    await profilesPage.openCreateForm();
+    await profilesPage.createProfile({ ...newProfile, reportIndexes: [0, 1] });
+    await profilesPage.searchByName(newProfile.name);
+    await profilesPage.openEditForm(newProfile.name);
+
+    // Assert
+    await expect(profilesPage.selectedReportItems()).toHaveCount(2);
+    await expect(profilesPage.selectedReportItems().first()).toBeVisible();
+    await expect(profilesPage.selectedReportItems().nth(1)).toBeVisible();
+
+    // Cleanup: se elimina por API para no dejar datos residuales
+    const list = await request.get(`${API_URL}${PROFILES_PATH}`, {
+      headers: authHeaders(adminToken),
+      params: { name: newProfile.name, page: 0, size: 10 },
+    });
+    const body = (await list.json()) as { content?: { id: number; name: string }[] };
+    const created = body.content?.find((profile) => profile.name === newProfile.name);
+    if (created) {
+      profileIds.push(created.id);
+    }
+  });
+
+  test('TC-PRO-13 should replace and remove the reports of a profile', async ({ request }) => {
+    // Arrange: perfil con el informe 1
+    const profileId = await apiCreateProfile(request, adminToken, `e2e_prof_rep_${suffix}`, ['PROFILE_READ'], [1]);
+    profileIds.push(profileId);
+    const created = await apiGetProfile(request, adminToken, profileId);
+    expect(created.reportIds).toEqual([1]);
+
+    // Act: se vacía la lista de informes
+    const response = await request.put(`${API_URL}${PROFILES_PATH}/${profileId}`, {
+      headers: authHeaders(adminToken),
+      data: {
+        id: profileId,
+        name: created.name,
+        description: created.description,
+        actionIds: created.actionIds,
+        reportIds: [],
+      },
+    });
+
+    // Assert
+    expect(response.status()).toBe(200);
+    const updated = await apiGetProfile(request, adminToken, profileId);
+    expect(updated.reportIds).toEqual([]);
+  });
+
+  test('TC-PRO-14 should reject duplicate or unknown reports in a profile', async ({ request }) => {
+    // Arrange
+    const actionIds = await apiFindActionIds(request, adminToken, ['PROFILE_READ']);
+    const send = (reportIds: number[]) =>
+      request.post(`${API_URL}${PROFILES_PATH}`, {
+        headers: authHeaders(adminToken),
+        data: { id: null, name: `e2e_prof_bad_${suffix}`, description: null, actionIds, reportIds },
+      });
+
+    // Act + Assert
+    expect((await send([1, 1])).status()).toBe(400);
+    expect((await send([999999999])).status()).toBe(404);
+  });
+});
+
 test.describe.serial('Profiles segregation of duties', () => {
   const suffix = Date.now().toString().slice(-8);
   const password = 'Test1234!';
@@ -222,5 +316,23 @@ test.describe.serial('Profiles segregation of duties', () => {
     // Assert: el perfil se ha creado con la acción indicada
     const created = await apiGetProfile(request, adminToken, createdProfileId);
     expect(created.actionIds).toEqual([otherActionId]);
+  });
+
+  test('TC-PRO-15 should forbid changing the reports of a profile without PROFILE_GRANT', async ({ request }) => {
+    // Arrange: mismas acciones, pero se añade un informe
+    // Act
+    const response = await request.put(`${API_URL}${PROFILES_PATH}/${writerProfileId}`, {
+      headers: authHeaders(writerToken),
+      data: {
+        id: writerProfileId,
+        name: writerProfileNameValue,
+        description: writerProfileDescription,
+        actionIds: writerProfileActionIds,
+        reportIds: [1],
+      },
+    });
+
+    // Assert
+    expect(response.status()).toBe(403);
   });
 });

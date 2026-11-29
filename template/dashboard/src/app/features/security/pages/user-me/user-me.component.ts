@@ -1,11 +1,11 @@
 import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Router } from '@angular/router';
-import { forkJoin } from 'rxjs';
 
 import { AuthService } from '../../../../core/services/auth.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { ReportService } from '../../../../core/services/report.service';
+import { Report } from '../../../../core/models/report.model';
 import { UserDTO } from '../../../../core/models/user.model';
 import { UserFormComponent } from '../user-form/user-form.component';
 import { UserMeService } from '../../services/user-me.service';
@@ -33,9 +33,12 @@ export class UserMeComponent implements OnInit {
   readonly saving = signal(false);
   readonly mode = signal<'view' | 'edit'>('view');
   readonly profileUser = signal<UserDTO>(this.emptyUser());
+  /** Reports visible to the current user (GET /api/v1/reports), independent of UserDTO. */
+  readonly visibleReports = signal<Report[]>([]);
 
   ngOnInit(): void {
     this.loadProfileContext();
+    this.loadVisibleReports();
   }
 
   onEdit(): void {
@@ -78,14 +81,18 @@ export class UserMeComponent implements OnInit {
     });
   }
 
+  private loadVisibleReports(): void {
+    this.reportService.findUserReports().subscribe({
+      next: (reports) => this.visibleReports.set(reports),
+      error: () => this.visibleReports.set([]),
+    });
+  }
+
   private loadProfileContext(): void {
-    forkJoin({
-      profile: this.userMeService.getProfile(),
-      reports: this.reportService.findUserReports(),
-    }).subscribe({
-      next: ({ profile, reports }) => {
+    this.userMeService.getProfile().subscribe({
+      next: (profile) => {
         this.patchEditableFields(profile);
-        this.profileUser.set(this.toUserDto(profile, reports.map((r) => r.id)));
+        this.profileUser.set(this.toUserDto(profile));
         this.loading.set(false);
       },
       error: () => {
@@ -106,7 +113,7 @@ export class UserMeComponent implements OnInit {
     }));
   }
 
-  private toUserDto(profile: UserProfile, reportIds: number[]): UserDTO {
+  private toUserDto(profile: UserProfile): UserDTO {
     return {
       id: null,
       username: profile.username,
@@ -116,7 +123,6 @@ export class UserMeComponent implements OnInit {
       email: profile.email ?? null,
       profileId: null,
       profileName: this.authService.getCurrentUser()?.profile,
-      reportIds,
       lastAccess: profile.lastAccess,
       createdAt: null,
       lastModifiedAt: null,
@@ -134,7 +140,6 @@ export class UserMeComponent implements OnInit {
       email: null,
       profileId: null,
       profileName: undefined,
-      reportIds: [],
       lastAccess: null,
       createdAt: null,
       lastModifiedAt: null,

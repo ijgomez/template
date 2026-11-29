@@ -19,7 +19,6 @@ function buildUser(overrides: Partial<UserDTO> = {}): UserDTO {
     lastName: 'Doe',
     email: 'jdoe@example.com',
     profileId: 10,
-    reportIds: [1, 2],
     lastAccess: null,
     createdAt: null,
     lastModifiedAt: null,
@@ -119,6 +118,12 @@ describe('UserFormComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should not render the reports section nor include reportIds in the user', () => {
+    setup('edit', buildUser());
+    expect(fixture.nativeElement.querySelector('[data-testid="user-reports"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('tp-report-selected-list')).toBeNull();
+    expect('reportIds' in component.formUser()).toBe(false);
+  });
   it('should copy the input user into the internal form state', () => {
     const user = buildUser({ username: 'alice', email: 'alice@example.com' });
     setup('edit', user);

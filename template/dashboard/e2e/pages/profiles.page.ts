@@ -28,6 +28,10 @@ export class ProfilesPage {
   readonly saveButton: Locator;
   readonly cancelButton: Locator;
   readonly confirmDeleteButton: Locator;
+  readonly selectedReports: Locator;
+  readonly selectedReportsAddButton: Locator;
+  readonly selectedReportsModal: Locator;
+  readonly selectedReportsModalAccept: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -51,6 +55,10 @@ export class ProfilesPage {
     this.saveButton = page.getByTestId('btn-save');
     this.cancelButton = page.getByTestId('btn-cancel');
     this.confirmDeleteButton = page.getByTestId('btn-confirm-delete');
+    this.selectedReports = page.getByTestId('profile-reports');
+    this.selectedReportsAddButton = page.getByTestId('profile-reports-btn-add');
+    this.selectedReportsModal = page.getByTestId('profile-reports-modal');
+    this.selectedReportsModalAccept = page.getByTestId('profile-reports-modal-accept');
   }
 
   rowByName(name: string): Locator {
@@ -134,10 +142,17 @@ export class ProfilesPage {
     await this.form.waitFor({ state: 'visible' });
   }
 
-  async createProfile(data: { name: string; description?: string }): Promise<void> {
+  async createProfile(data: {
+    name: string;
+    description?: string;
+    reportIndexes?: number[];
+  }): Promise<void> {
     await this.inputName.fill(data.name);
     if (data.description) {
       await this.inputDescription.fill(data.description);
+    }
+    if (data.reportIndexes && data.reportIndexes.length > 0) {
+      await this.assignReports(data.reportIndexes);
     }
 
     const createResponse = this.page.waitForResponse(
@@ -149,6 +164,42 @@ export class ProfilesPage {
 
     await this.saveButton.click();
     await createResponse;
+  }
+
+  /**
+   * Abre el modal de selección de informes y marca las filas por índice.
+   */
+  async assignReports(reportIndexes: number[]): Promise<void> {
+    await this.selectedReportsAddButton.click();
+    await this.selectedReportsModal.waitFor({ state: 'visible' });
+    const rows = this.page.locator('[data-testid^="profile-reports-modal-row-"]');
+    for (const reportIndex of [...new Set(reportIndexes)]) {
+      const row = rows.nth(reportIndex);
+      await row.waitFor({ state: 'visible' });
+      await row.click();
+    }
+    await this.selectedReportsModalAccept.click();
+    await this.selectedReportsModal.waitFor({ state: 'hidden' });
+  }
+
+  /**
+   * Abre el modal de informes y marca la fila del informe con el id indicado.
+   */
+  async assignReportById(reportId: number): Promise<void> {
+    await this.selectedReportsAddButton.click();
+    await this.selectedReportsModal.waitFor({ state: 'visible' });
+    const row = this.page.getByTestId(`profile-reports-modal-row-${reportId}`);
+    await row.waitFor({ state: 'visible' });
+    await row.click();
+    await this.selectedReportsModalAccept.click();
+    await this.selectedReportsModal.waitFor({ state: 'hidden' });
+  }
+
+  /**
+   * Elementos de informe actualmente asignados al perfil en el formulario.
+   */
+  selectedReportItems(): Locator {
+    return this.page.locator('[data-testid^="profile-reports-item-"]');
   }
 
   async openEditForm(name: string): Promise<void> {

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261125-create-profile2report-table" author="template" labels="v2.0.0">
+
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="${schemaName}" tableName="profile2report"/>
+            </not>
+        </preConditions>
+
+        <comment>Creación de la tabla intermedia perfil-informe</comment>
+
+        <createTable schemaName="${schemaName}" tablespace="${tablespaceData}" tableName="profile2report">
+            <column name="profile_fk" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="report_fk" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint schemaName="${schemaName}" tablespace="${tablespaceIndex}" tableName="profile2report"
+                             columnNames="profile_fk, report_fk"
+                             constraintName="profile2report_profile_fk_report_fk_UK"/>
+
+        <addForeignKeyConstraint baseTableSchemaName="${schemaName}" referencedTableSchemaName="${schemaName}"
+                                 baseTableName="profile2report" baseColumnNames="profile_fk"
+                                 referencedTableName="profile" referencedColumnNames="id"
+                                 constraintName="profile2report_profile_FK"/>
+
+        <addForeignKeyConstraint baseTableSchemaName="${schemaName}" referencedTableSchemaName="${schemaName}"
+                                 baseTableName="profile2report" baseColumnNames="report_fk"
+                                 referencedTableName="report" referencedColumnNames="id"
+                                 constraintName="profile2report_report_FK"/>
+
+        <rollback>
+            <dropTable schemaName="${schemaName}" tableName="profile2report"/>
+        </rollback>
+
+    </changeSet>
+
+</databaseChangeLog>

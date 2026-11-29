@@ -127,6 +127,15 @@ describe('ProfileService', () => {
     });
   });
 
+  describe('reportIds payload', () => {
+    it('should send reportIds in the create body', () => {
+      const payload = { ...mockProfile, actionIds: [1], reportIds: [10, 11] };
+      service.create(payload).subscribe();
+      const req = httpMock.expectOne(baseUrl);
+      expect(req.request.body.reportIds).toEqual([10, 11]);
+      req.flush(payload);
+    });
+  });
   describe('update', () => {
     it('should PUT the profile to the id-specific URL', () => {
       service.update(1, mockProfile).subscribe((p) => {

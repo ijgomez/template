@@ -12,7 +12,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Represents a report that can be assigned to users for execution and export.
+ * Represents a report that can be assigned to profiles for execution and export.
  */
 @Entity
 @Table(name = "report")
@@ -27,5 +27,5 @@ public class Report extends BaseEntity {
     private String description;
 
     @OneToMany(mappedBy = "report")
-    private List<User2Report> userReports = new ArrayList<>();
+    private List<Profile2Report> profileReports = new ArrayList<>();
 }

@@ -91,8 +91,8 @@ class ProfileControllerTest {
 
     @Test
     void create_shouldReturn201WithCreatedProfile() {
-        ProfileDTO input = new ProfileDTO(null, "NewProfile", "Description", List.of(1L, 2L), null, null);
-        ProfileDTO created = new ProfileDTO(1L, "NewProfile", "Description", List.of(1L, 2L),
+        ProfileDTO input = new ProfileDTO(null, "NewProfile", "Description", List.of(1L, 2L), List.of(), null, null);
+        ProfileDTO created = new ProfileDTO(1L, "NewProfile", "Description", List.of(1L, 2L), List.of(),
                 OffsetDateTime.now(), OffsetDateTime.now());
         when(profileService.create(input)).thenReturn(created);
 
@@ -107,7 +107,7 @@ class ProfileControllerTest {
 
     @Test
     void create_withDuplicateName_shouldThrowDuplicateEntityException() {
-        ProfileDTO input = new ProfileDTO(null, "Admin", "Duplicate", List.of(), null, null);
+        ProfileDTO input = new ProfileDTO(null, "Admin", "Duplicate", List.of(), List.of(), null, null);
         when(profileService.create(input)).thenThrow(new DuplicateEntityException("Profile", "name", "Admin"));
 
         assertThatThrownBy(() -> profileController.create(input))
@@ -116,7 +116,7 @@ class ProfileControllerTest {
 
     @Test
     void create_withDuplicateActions_shouldThrowValidationException() {
-        ProfileDTO input = new ProfileDTO(null, "Test", "Desc", List.of(1L, 1L), null, null);
+        ProfileDTO input = new ProfileDTO(null, "Test", "Desc", List.of(1L, 1L), List.of(), null, null);
         when(profileService.create(input))
                 .thenThrow(new ValidationException("The action list contains duplicates"));
 
@@ -148,8 +148,8 @@ class ProfileControllerTest {
 
     @Test
     void update_shouldReturnUpdatedProfile() {
-        ProfileDTO input = new ProfileDTO(1L, "UpdatedProfile", "New desc", List.of(1L, 3L), null, null);
-        ProfileDTO updated = new ProfileDTO(1L, "UpdatedProfile", "New desc", List.of(1L, 3L),
+        ProfileDTO input = new ProfileDTO(1L, "UpdatedProfile", "New desc", List.of(1L, 3L), List.of(), null, null);
+        ProfileDTO updated = new ProfileDTO(1L, "UpdatedProfile", "New desc", List.of(1L, 3L), List.of(),
                 OffsetDateTime.now(), OffsetDateTime.now());
         when(profileService.update(1L, input)).thenReturn(updated);
 
@@ -163,7 +163,7 @@ class ProfileControllerTest {
 
     @Test
     void update_notFound_shouldThrowEntityNotFoundException() {
-        ProfileDTO input = new ProfileDTO(99L, "Ghost", null, List.of(), null, null);
+        ProfileDTO input = new ProfileDTO(99L, "Ghost", null, List.of(), List.of(), null, null);
         when(profileService.update(99L, input)).thenThrow(new EntityNotFoundException("Profile", 99L));
 
         assertThatThrownBy(() -> profileController.update(99L, input))
@@ -197,7 +197,7 @@ class ProfileControllerTest {
     }
 
     private ProfileDTO sampleProfile(Long id) {
-        return new ProfileDTO(id, "Admin", "Administrator profile", List.of(1L, 2L, 3L),
+        return new ProfileDTO(id, "Admin", "Administrator profile", List.of(1L, 2L, 3L), List.of(),
                 OffsetDateTime.now(), OffsetDateTime.now());
     }
 

@@ -52,6 +52,8 @@ public class SecurityConfig {
 
     private static final String AUTH_PATH = API_BASE_PATH + "/auth" + ALL_SUFFIX;
     private static final String REPORTS_ALL_PATH = API_BASE_PATH + "/reports" + ALL_SUFFIX;
+    private static final String REPORTS_CATALOG_ALL_PATH = API_BASE_PATH + "/reports/all";
+    private static final String REPORTS_CATALOG_SEARCH_PATH = API_BASE_PATH + "/reports/search";
     private static final String API_ALL_PATH = API_BASE_PATH + ALL_SUFFIX;
     private static final String INTERFACES_PATH = API_BASE_PATH + "/interfaces";
     private static final String INTERFACES_ALL_PATH = INTERFACES_PATH + ALL_SUFFIX;
@@ -232,7 +234,13 @@ public class SecurityConfig {
                         // Cluster blocks: read only (CUD already denied above)
                         .requestMatchers(HttpMethod.GET, CLUSTER_BLOCKS_ALL_PATH).hasAuthority(AUTHORITY_CLUSTER_LOCK_READ)
 
-                        // Reports: reading the module/catalog requires REPORT_READ,
+                        // Reports catalog (/all, /search): also consumed by the profile form to assign
+                        // reports to a profile, so PROFILE_READ / PROFILE_WRITE are accepted too.
+                        // These rules must precede the generic reports GET rule.
+                        .requestMatchers(HttpMethod.GET, REPORTS_CATALOG_ALL_PATH, REPORTS_CATALOG_SEARCH_PATH)
+                        .hasAnyAuthority(AUTHORITY_REPORT_READ, AUTHORITY_PROFILE_READ, AUTHORITY_PROFILE_WRITE)
+
+                        // Reports: reading the user's reports and filters requires REPORT_READ,
                         // executing/exporting requires REPORT_EXECUTE (SEC-08).
                         .requestMatchers(HttpMethod.GET, REPORTS_ALL_PATH).hasAuthority(AUTHORITY_REPORT_READ)
                         .requestMatchers(HttpMethod.POST, REPORTS_ALL_PATH).hasAuthority(AUTHORITY_REPORT_EXECUTE)

@@ -283,30 +283,6 @@ test.describe.serial('Users management', () => {
     expect(downloaded).toBe(false);
   });
 
-  test('TC-USR-11 should assign one or more reports to a user', async ({ page }) => {
-    const usersPage = await openUsersPage(page);
-
-    const newUser = buildNewUser();
-    createdUsernames.push(newUser.username);
-    await usersPage.openCreateForm();
-    await usersPage.createUser({
-      username: newUser.username,
-      password: newUser.password,
-      email: newUser.email,
-      firstName: newUser.firstName,
-      lastName: newUser.lastName,
-      reportIndexes: [0, 1],
-    });
-
-    await usersPage.searchByUsername(newUser.username);
-    await usersPage.openEditForm(newUser.username);
-
-    const reportItems = page.locator('[data-testid^="user-reports-item-"]');
-    await expect(reportItems).toHaveCount(2);
-    await expect(reportItems.first()).toBeVisible();
-    await expect(reportItems.nth(1)).toBeVisible();
-  });
-
   test('TC-USR-12 should lock and unlock a user account', async ({ page, request }) => {
     // Arrange: crear un usuario propio para operar sobre un registro aislado
     const newUser = await seedUser(request);
@@ -497,7 +473,7 @@ test.describe.serial('Users authorization', () => {
     // Act
     const response = await request.post(`${API_URL}${USERS_PATH}`, {
       headers: authHeaders(token),
-      data: { id: null, username: `e2e_forbidden_${suffix}`, password, reportIds: [] },
+      data: { id: null, username: `e2e_forbidden_${suffix}`, password },
     });
 
     // Assert
@@ -568,7 +544,6 @@ test.describe.serial('Users segregation of duties', () => {
         lastName: 'Denied',
         email: `e2e_denied_${suffix}@example.com`,
         profileId: secondProfileId,
-        reportIds: [],
       },
     });
 
@@ -588,7 +563,6 @@ test.describe.serial('Users segregation of duties', () => {
         lastName: 'Changed',
         email: `${targetUser}@example.com`,
         profileId: secondProfileId,
-        reportIds: [],
       },
     });
 
@@ -608,7 +582,6 @@ test.describe.serial('Users segregation of duties', () => {
         lastName: 'Edited',
         email: `${targetUser}@example.com`,
         profileId: writerProfileId,
-        reportIds: [],
       },
     });
 
@@ -632,7 +605,6 @@ test.describe.serial('Users segregation of duties', () => {
         lastName: 'Granted',
         email: `${grantedUser}@example.com`,
         profileId: secondProfileId,
-        reportIds: [],
       },
     });
 

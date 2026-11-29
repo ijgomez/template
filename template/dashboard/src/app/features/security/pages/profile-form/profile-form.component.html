@@ -150,6 +150,21 @@
       testId="profile-actions">
     </tp-action-selected>
 
+    <div class="mb-3"></div>
+
+    <!-- Informes asignados -->
+    <tp-report-selected-list
+      [ngModel]="selectedReportIds()"
+      (ngModelChange)="selectedReportIds.set($event)"
+      name="reportIds"
+      [title]="'profiles.form.sectionReports' | translate"
+      [filterPlaceholder]="'profiles.form.filterReports' | translate"
+      [disabled]="!canEditReports()"
+      [showAdd]="canEditReports()"
+      [showRemove]="canEditReports()"
+      testId="profile-reports">
+    </tp-report-selected-list>
+
     <!-- Botones de acción (solo en modo edición/creación) -->
     @if (!isReadonly()) {
       <div class="col-12 d-flex justify-content-end gap-2 mt-2">

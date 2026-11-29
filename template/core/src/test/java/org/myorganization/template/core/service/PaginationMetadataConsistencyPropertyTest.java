@@ -1,6 +1,5 @@
 package org.myorganization.template.core.service;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -13,8 +12,6 @@ import net.jqwik.api.Provide;
 import org.mockito.Mockito;
 import org.myorganization.template.core.repository.ProfileRepository;
 import org.myorganization.template.core.repository.RefreshTokenRepository;
-import org.myorganization.template.core.repository.ReportRepository;
-import org.myorganization.template.core.repository.User2ReportRepository;
 import org.myorganization.template.core.repository.UserRepository;
 import org.myorganization.template.domain.criteria.UserCriteria;
 import org.myorganization.template.domain.dto.UserDTO;
@@ -45,14 +42,12 @@ class PaginationMetadataConsistencyPropertyTest {
 
     private final UserRepository userRepository = Mockito.mock(UserRepository.class);
     private final ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
-    private final ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
-    private final User2ReportRepository user2ReportRepository = Mockito.mock(User2ReportRepository.class);
     private final RefreshTokenRepository refreshTokenRepository = Mockito.mock(RefreshTokenRepository.class);
     private final PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
 
     private final UserService userService = new UserService(
-            userRepository, profileRepository, reportRepository,
-            user2ReportRepository, refreshTokenRepository, passwordEncoder);
+            userRepository, profileRepository,
+            refreshTokenRepository, passwordEncoder);
 
     /**
      * Property: totalPages == Math.ceil(totalElements / size) for any pagination scenario.
@@ -152,7 +147,6 @@ class PaginationMetadataConsistencyPropertyTest {
                     u.setFirstName("First" + i);
                     u.setLastName("Last" + i);
                     u.setEmail("user" + i + "@test.com");
-                    u.setUserReports(Collections.emptyList());
                     return u;
                 })
                 .toList();

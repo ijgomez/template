@@ -1,11 +1,11 @@
 # Informes
 
-Documentación funcional y técnica del módulo de Informes. Permite a los usuarios autorizados ejecutar los informes asignados, con filtros dinámicos por informe, paginación servidor y exportación en múltiples formatos. Además, proporciona un componente reutilizable de selección multiple para asignar informes a usuarios desde mantenimientos.
+Documentación funcional y técnica del módulo de Informes. Permite a los usuarios autorizados ejecutar los informes asignados, con filtros dinámicos por informe, paginación servidor y exportación en múltiples formatos. Los informes se asocian a los perfiles (tabla `profile2report`) y cada usuario ve y ejecuta los de su perfil. Además, proporciona un componente reutilizable de selección multiple para asignar informes a un perfil desde su mantenimiento.
 
 - **Ruta principal (ejecución):** `/reports/:id` (carga `ReportListComponent`).
-- **Componente reutilizable:** `TpReportSelectedListComponent` (`<tp-report-selected-list>`), usado en formularios de mantenimiento de usuarios.
+- **Componente reutilizable:** `TpReportSelectedListComponent` (`<tp-report-selected-list>`), usado en el formulario de mantenimiento de perfiles.
 - **Endpoint backend base:** `/api/v1/reports` (`ReportController`).
-- **Acceso:** requiere sesión. El módulo y el catálogo (menú, `GET /api/v1/reports/**`) exigen `REPORT_READ`; ejecutar o exportar (`POST /api/v1/reports/**`) requiere además `REPORT_EXECUTE`. La visibilidad de cada informe en el menú y las operaciones `/{id}/filters`, `execute` y `export` validan que el usuario tenga el informe asignado vía `user2report`.
+- **Acceso:** requiere sesión. El módulo y el catálogo (menú, `GET /api/v1/reports/**`) exigen `REPORT_READ`; ejecutar o exportar (`POST /api/v1/reports/**`) requiere además `REPORT_EXECUTE`. La visibilidad de cada informe en el menú y las operaciones `/{id}/filters`, `execute` y `export` validan que el informe esté asociado al perfil del usuario vía `profile2report`.
 
 ---
 
@@ -24,7 +24,7 @@ Identificadores locales: `RF-RPT-*` (funcionales) y `RNF-RPT-*` (no funcionales)
 - AC1.1: La cabecera muestra `report.name` y `report.description`.
 - AC1.2: Se renderiza una barra de filtros con un control por filtro, según `type`: `TEXT`, `NUMBER`, `DATE`, `SELECT`.
 - AC1.3: La tabla de resultados y la barra de exportación aparecen vacías hasta que el usuario pulse *Ejecutar*.
-- AC1.4: Si el usuario no tiene el informe asignado en `user2report`, `findByUser` no lo devuelve y el componente queda con `report = null` (sin cabecera, sin ejecución).
+- AC1.4: Si el informe no está asociado al perfil del usuario en `profile2report` (o el usuario no tiene perfil), `findByUser` no lo devuelve y el componente queda con `report = null` (sin cabecera, sin ejecución).
 
 #### RF-RPT-2: Filtros dinámicos y obligatorios
 
@@ -68,7 +68,7 @@ Identificadores locales: `RF-RPT-*` (funcionales) y `RNF-RPT-*` (no funcionales)
 
 #### RF-RPT-5: Selección multiple de informes (componente CVA)
 
-**Descripción:** `<tp-report-selected-list>` gestiona una lista de informes asignados (por ejemplo, en el formulario de usuario) y permite añadirlos mediante un modal paginado servidor.
+**Descripción:** `<tp-report-selected-list>` gestiona una lista de informes asignados (por ejemplo, en el formulario de perfil) y permite añadirlos mediante un modal paginado servidor.
 
 **Criterios de aceptación:**
 
@@ -82,20 +82,20 @@ Identificadores locales: `RF-RPT-*` (funcionales) y `RNF-RPT-*` (no funcionales)
 
 #### RF-RPT-6: Control de acceso por usuario en el catálogo y los filtros
 
-**Descripción:** la lectura del módulo de informes se separa de su ejecución. El acceso al catálogo (`/all`, `/search`) y a la definición de filtros (`/{id}/filters`), la visibilidad en el menú lateral y la ejecución/exportación quedan restringidos al usuario autenticado y a los informes que tenga asignados.
+**Descripción:** la lectura del módulo de informes se separa de su ejecución. El acceso al catálogo (`/all`, `/search`) y a la definición de filtros (`/{id}/filters`), la visibilidad en el menú lateral y la ejecución/exportación quedan restringidos al usuario autenticado y a los informes asociados a su perfil.
 
 **Criterios de aceptación:**
 
 - AC6.1: El acceso al módulo y al catálogo (`GET /api/v1/reports/**`) exige la autoridad `REPORT_READ`; ejecutar o exportar (`POST /api/v1/reports/**`) exige `REPORT_EXECUTE`.
-- AC6.2: `GET /api/v1/reports` devuelve únicamente los informes asignados al usuario (`user2report`).
-- AC6.3: `GET /api/v1/reports/{id}/filters` valida la asignación del informe al usuario y responde `403 Forbidden` (`AccessDeniedException`) si no está asignado.
-- AC6.4: El menú lateral solo muestra los informes asignados al usuario; la sección requiere `REPORT_READ`.
+- AC6.2: `GET /api/v1/reports` devuelve únicamente los informes asociados al perfil del usuario (`profile2report`); si el usuario no tiene perfil o su perfil no tiene informes, devuelve una lista vacía.
+- AC6.3: `GET /api/v1/reports/{id}/filters`, `execute` y `export` validan que el informe pertenezca al perfil del usuario y responden `403 Forbidden` (`AccessDeniedException`) si no pertenece o el usuario no tiene perfil; un informe inexistente responde `404 Not Found`.
+- AC6.4: El menú lateral solo muestra los informes del perfil del usuario; la sección requiere `REPORT_READ`. Un cambio en los informes del perfil, o en el perfil del usuario, se aplica en la siguiente petición sin nuevo inicio de sesión.
 
 ### 1.2. Requisitos no funcionales
 
 - **RNF-RPT-1 (Autorización):**
   - `GET /api/v1/reports/**` requiere autoridad `REPORT_READ` y `POST /api/v1/reports/**` requiere `REPORT_EXECUTE` (definidas en `SecurityConfig.java`).
-  - `execute`, `export` y `getFilters` validan además la asignación vía `user2report` → `AccessDeniedException` si no existe.
+  - `execute`, `export` y `getFilters` validan además la pertenencia al perfil del usuario vía `profile2report` → `AccessDeniedException` si no existe.
 - **RNF-RPT-2 (Integridad de filtros):** doble validación (HTML5 required en formulario + `validateMandatoryFilters` backend) antes de consultar datos.
 - **RNF-RPT-3 (Paginación servidor):** resultados, búsqueda modal y ejecuciones usan siempre `Pageable`; no se emula paginación en cliente.
 - **RNF-RPT-4 (i18n):** textos de la pantalla bajo claves `reports.*`, `common.*` y `selected-reports.*`.
@@ -105,7 +105,7 @@ Identificadores locales: `RF-RPT-*` (funcionales) y `RNF-RPT-*` (no funcionales)
   - CSV UTF-8 sin BOM; campos con `,`, `"` o `\n` se entrecomillan y doblan comillas internas.
   - TXT UTF-8 con cabecera y separador `---`.
   - PDF y XLSX reservados para integraciones reales (placeholder con `ReportExportException`).
-- **RNF-RPT-8 (Mínimo privilegio):** la lectura del catálogo se separa de la ejecución mediante la acción `REPORT_READ`, de modo que un usuario con permiso de ejecución no pueda enumerar informes ni definiciones de filtros que no le han sido asignados (SEC-08).
+- **RNF-RPT-8 (Mínimo privilegio):** la lectura del catálogo se separa de la ejecución mediante la acción `REPORT_READ`, de modo que un usuario con permiso de ejecución no pueda enumerar informes ni definiciones de filtros que no pertenecen a su perfil (SEC-08).
 
 ---
 
@@ -113,7 +113,7 @@ Identificadores locales: `RF-RPT-*` (funcionales) y `RNF-RPT-*` (no funcionales)
 
 ### 2.1. Objetivo
 
-Pantalla paramétrica común para ejecutar cualquier informe y exportarlo en varios formatos, más un componente reutilizable CVA para asignar informes en mantenimientos.
+Pantalla paramétrica común para ejecutar cualquier informe y exportarlo en varios formatos, más un componente reutilizable CVA para asignar informes a un perfil en su mantenimiento.
 
 ### 2.2. Vistas de la pantalla
 
@@ -200,14 +200,14 @@ sequenceDiagram
     participant B as Backend ReportController / ReportService
 
     U->>F: Navega a /reports/42
-    F->>B: GET /api/v1/reports          (por usuario)
+    F->>B: GET /api/v1/reports          (por perfil del usuario)
     B-->>F: [{id:42,name:"Actividad mensual",...}]
     F->>B: GET /api/v1/reports/42/filters
     B-->>F: [ {name:"user", type:"TEXT", required:false}, ... ]
 
     U->>F: Rellena filtros + pulsa Ejecutar
     F->>B: POST /api/v1/reports/42/execute?page=0&size=10  body: {filters}
-    B->>B: validateUserAccess(userId, 42) via user2report
+    B->>B: validateUserAccess(userId, 42) via profile2report
     B->>B: validateMandatoryFilters(42, filters)
     B-->>F: Page<Map> → ReportResult {columns, rows, totalElements, totalPages,...}
     F->>F: Muestra tabla + barra exportación
@@ -232,9 +232,9 @@ sequenceDiagram
 | Frontend | `ReportService` (TS)                         | Cliente HTTP para `/reports`, filtros y exportación.                             |
 | Backend  | `ReportController`                           | Exposición de endpoints `/api/v1/reports` para listado, ejecución y exportación. |
 | Backend  | `ReportService`                              | Listado, asignación, ejecución y exportación de informes.                        |
-| Backend  | `ReportRepository` y `User2ReportRepository` | Acceso a datos para informes y relaciones usuario–informe.                       |
+| Backend  | `ReportRepository` y `Profile2ReportRepository` | Acceso a datos para informes y relaciones perfil–informe.                     |
 | Domain   | `Report`                                     | Entidad principal con metadatos del informe.                                     |
-| Domain   | `User2Report`                                | Relación N:M entre usuarios e informes.                                          |
+| Domain   | `Profile2Report`                             | Relación N:M entre perfiles e informes (tabla `profile2report`).                 |
 | Security | `SecurityConfig`                             | `GET /api/v1/reports/**` requiere `REPORT_READ`; `POST` requiere `REPORT_EXECUTE`. |
 
 ### 3.2. Modelos de datos
@@ -292,13 +292,13 @@ public enum ExportFormat { PDF, XLSX, CSV, TXT }
 public class Report extends BaseEntity {
     @Column(nullable = false) private String name;
     private String description;
-    @OneToMany(mappedBy = "report") private List<User2Report> userReports = new ArrayList<>();
+    @OneToMany(mappedBy = "report") private List<Profile2Report> profileReports = new ArrayList<>();
 }
 
-@Entity @Table(name = "user2report")
-public class User2Report {
-    @EmbeddedId private User2ReportPK id;
-    @ManyToOne(fetch = LAZY) @MapsId("userId")  @JoinColumn(name = "user_fk") private User user;
+@Entity @Table(name = "profile2report")
+public class Profile2Report {
+    @EmbeddedId private Profile2ReportPK id;
+    @ManyToOne(fetch = LAZY) @MapsId("profileId") @JoinColumn(name = "profile_fk") private Profile profile;
     @ManyToOne(fetch = LAZY) @MapsId("reportId") @JoinColumn(name = "report_fk") private Report report;
 }
 ```
@@ -307,19 +307,19 @@ public class User2Report {
 
 | Método HTTP | Ruta                                       | Descripción                                                                                            |
 |-------------|--------------------------------------------|--------------------------------------------------------------------------------------------------------|
-| `GET`       | `/api/v1/reports`                          | Lista informes asignados al usuario autenticado (vía `user2report`)                                    |
+| `GET`       | `/api/v1/reports`                          | Lista los informes del perfil del usuario autenticado (vía `profile2report`)                           |
 | `GET`       | `/api/v1/reports/all`                      | Todos los informes (administración y carga de caché en CVA)                                            |
 | `GET`       | `/api/v1/reports/search?name=&page=&size=` | Búsqueda paginada servidor                                                                             |
-| `GET`       | `/api/v1/reports/{id}/filters`             | Definición de filtros de un informe (valida la asignación del usuario; 403 si no está asignado)        |
+| `GET`       | `/api/v1/reports/{id}/filters`             | Definición de filtros de un informe (valida la pertenencia al perfil del usuario; 403 si no pertenece)    |
 | `POST`      | `/api/v1/reports/{id}/execute?page=&size=` | Ejecución paginada servidor; body: `Map<String,Object>` de filtros                                     |
 | `POST`      | `/api/v1/reports/{id}/export/{format}`     | Exportación; body: mismos filtros; respuesta `application/octet` con `Content-Disposition: attachment` |
 
-Autorización (SEC-08): todas las rutas `GET /api/v1/reports/**` exigen `REPORT_READ` y todas las `POST /api/v1/reports/**` exigen `REPORT_EXECUTE`. `/{id}/filters`, `execute` y `export` requieren además que el informe esté asignado al usuario (`user2report`); de lo contrario responden `403 Forbidden`.
+Autorización (SEC-08): todas las rutas `GET /api/v1/reports/**` exigen `REPORT_READ` y todas las `POST /api/v1/reports/**` exigen `REPORT_EXECUTE`. `/{id}/filters`, `execute` y `export` requieren además que el informe esté asociado al perfil del usuario (`profile2report`); de lo contrario responden `403 Forbidden`.
 
 ### 3.4. Validaciones
 
-- `ReportService.validateUserAccess(userId, reportId)`: busca en `user2report`; si no hay asignación lanza `AccessDeniedException("User does not have access to report with id: ...")`. Se invoca desde `getFilters`, `execute` y `export` (SEC-08).
-- `ReportService.getFilters(reportId, userId)`: comprueba la existencia del informe (`EntityNotFoundException` / 404) y valida la asignación al usuario antes de devolver la definición de filtros.
+- `ReportService.validateUserAccess(userId, reportId)`: resuelve el perfil del usuario y busca en `profile2report`; si el usuario no tiene perfil o el informe no pertenece a su perfil lanza `AccessDeniedException("User does not have access to report with id: ...")`. Se invoca desde `getFilters`, `execute` y `export` (SEC-08).
+- `ReportService.getFilters(reportId, userId)`: comprueba la existencia del informe (`EntityNotFoundException` / 404) y valida la pertenencia al perfil del usuario antes de devolver la definición de filtros.
 - `ReportService.validateMandatoryFilters(reportId, filters)`: itera las definiciones de filtros (helper privado `loadFilterDefinitions`) y si falta alguno `required=true` → `ValidationException("Missing mandatory filters: a, b")`.
 - HTML5 `required` en los inputs del formulario frontend refuerza la validación cliente.
 
@@ -341,7 +341,7 @@ Autorización (SEC-08): todas las rutas `GET /api/v1/reports/**` exigen `REPORT_
 | `core/src/test/java/org/myorganization/template/core/service/ReportServiceTest.java`               | `findByUser`, `findAll`, `findAll(name, pageable)`, `getFilters` (asignación, `AccessDeniedException` y `EntityNotFoundException`), `execute` (control de acceso y filtros obligatorios), `export` (CSV/TXT OK, PDF/XLSX no implementados) |
 | `webapp/src/test/java/org/myorganization/template/webapp/controller/ReportControllerTest.java`     | Endpoints `/all`, `/search`, `/filters` (con usuario y `403` si no hay acceso), `/execute`, `/export/*` con validación de estados 200, 403 y 404                          |
 | `webapp/src/test/java/org/myorganization/template/webapp/security/AuthorizationEnforcementProperties.java` | `Property 5`: 403 Forbidden en `/api/v1/reports/**` GET sin `REPORT_READ` y en POST sin `REPORT_EXECUTE` (SEC-08)                                                  |
-| `webapp/src/test/java/org/myorganization/template/webapp/integration/ReportAccessIntegrationTest.java` | Integración (Testcontainers + PostgreSQL): catálogo (`/all`, `/search`) con/sin `REPORT_READ`, filtros con/sin asignación y ejecución con/sin `REPORT_EXECUTE`                                             |
+| `webapp/src/test/java/org/myorganization/template/webapp/integration/ReportAccessIntegrationTest.java` | Integración (Testcontainers + PostgreSQL): catálogo (`/all`, `/search`) con/sin `REPORT_READ`, filtros con/sin informe en el perfil (`Profile2Report`) y ejecución con/sin `REPORT_EXECUTE`                                             |
 | `webapp/src/test/java/org/myorganization/template/webapp/security/JwtTokenProvider*Test.java`      | Verificación de claims y autorización con acciones de informes                                                                                                          |
 
 ### 4.2. Cobertura unitaria (frontend)
@@ -365,17 +365,17 @@ Ubicación: `dashboard/e2e/tests/reports/reports.spec.ts` (Page Object en `dashb
 | Navegación lateral         | Desplegar menú lateral "Informes" y pulsar "Informe de actividad mensual" | Navega a `/reports/1` y carga el informe correspondiente                                                                      |
 | Control de acceso (SEC-08) | Sin `REPORT_READ`: `GET /reports/all` y `/reports/search` con solo `REPORT_EXECUTE` | `403 Forbidden`                                                                                                    |
 | Control de acceso (SEC-08) | Con `REPORT_READ`: `GET /reports/all` y `/reports/search`                 | `200 OK`                                                                                                                      |
-| Control de acceso (SEC-08) | `GET /reports/{id}/filters` con `REPORT_READ` sin asignación / con asignación | `403 Forbidden` / `200 OK`                                                                                                 |
-| Control de acceso (SEC-08) | `POST /reports/1/execute` con solo `REPORT_READ` / con `REPORT_EXECUTE` + asignación | `403 Forbidden` / `200 OK`                                                                                          |
-| Control de acceso (SEC-08) | Menú lateral con `REPORT_READ` sin informes / con el informe `1` asignado | Sección visible sin hijos / el informe "Informe de actividad mensual" aparece como entrada                              |
+| Control de acceso (SEC-08) | `GET /reports/{id}/filters` con `REPORT_READ` con el informe fuera del perfil / dentro del perfil | `403 Forbidden` / `200 OK`                                                                                                 |
+| Control de acceso (SEC-08) | `POST /reports/1/execute` con solo `REPORT_READ` / con `REPORT_EXECUTE` + informe en el perfil | `403 Forbidden` / `200 OK`                                                                                          |
+| Control de acceso (SEC-08) | Menú lateral con `REPORT_READ` y un perfil sin informes / con el informe `1` en el perfil | Sección visible sin hijos / el informe "Informe de actividad mensual" aparece como entrada                              |
 
 ### 4.4. Datos de prueba
 
-Los datos semilla para informes y asignaciones al usuario administrador se encuentran en `domain/src/main/resources/db/changelog/data/v1.0.0/20250117-seed-local-reports.xml`.
+Los datos semilla de los informes se encuentran en `domain/src/main/resources/db/changelog/data/v1.0.0/20250117-seed-local-reports.xml`. La asociación del perfil Administrador con todos los informes sembrados (`profile2report`) se siembra en `domain/src/main/resources/db/changelog/data/v2.0.0/` (contexto `local`, incluida en `db.changelog-local.xml` tras la semilla de informes).
 
 ### 4.5. Dependencias de ejecución
 
-- Base de datos con tabla `report` y `user2report` pobladas (seed `20250117-seed-local-reports.xml`).
+- Base de datos con tabla `report` poblada (seed `20250117-seed-local-reports.xml`) y `profile2report` con los informes del perfil del usuario (semilla local del perfil Administrador).
 - JWT con autoridad `REPORT_READ` para acceder a la ruta y al catálogo, y `REPORT_EXECUTE` para ejecutar/exportar.
 - Backend de integración levantado (perfil `test`) para las llamadas a `/api/v1/reports/**`.
 
@@ -386,8 +386,9 @@ Los datos semilla para informes y asignaciones al usuario administrador se encue
 | Usuario sin `REPORT_READ` accede a `GET /api/v1/reports/**` (`/all`, `/search`) | 403 Forbidden                                                       |
 | Usuario con `REPORT_READ` accede a `GET /api/v1/reports/**` | 200 OK                                                                       |
 | Usuario sin `REPORT_EXECUTE` ejecuta/exporta (`POST`)      | 403 Forbidden                                                                 |
-| Usuario sin `user2report` consulta `GET /{id}/filters`     | `AccessDeniedException` / 403                                                 |
-| Usuario sin `user2report` ejecuta `POST /{id}/execute`     | `AccessDeniedException` / 403                                                 |
+| Informe fuera del perfil del usuario en `GET /{id}/filters` | `AccessDeniedException` / 403                                                |
+| Informe fuera del perfil del usuario en `POST /{id}/execute` | `AccessDeniedException` / 403                                               |
+| Usuario sin perfil consulta `GET /api/v1/reports` / `filters` | Lista vacía / `AccessDeniedException` (403)                               |
 | Faltan filtros obligatorios en `execute`                   | `ValidationException` (filtros faltantes)                                     |
 | Ejecutar informe                                           | 200 + `ReportResult {columns, rows, totalElements, totalPages, size, number}` |
 | Cambiar `resultSize` a 50 tras ejecutar                    | Nueva llamada `/execute?size=50&page=0`                                       |
@@ -402,12 +403,12 @@ Los datos semilla para informes y asignaciones al usuario administrador se encue
 
 Catálogo de test cases derivado de los requisitos funcionales de informes (`RF-RPT-*`, `RNF-RPT-*`). Para el marco global de pruebas, variables (`{{BASE_URL_UI}}`, `{{BASE_URL_API}}`, `{{ADMIN_USER}}`, `{{TODAY}}`) y modelo de ejecución, consultar el [Plan Maestro de Pruebas](../../specification/test-case.md).
 
-Precondición del ciclo: usuario con `REPORT_READ` (y `REPORT_EXECUTE` para ejecutar/exportar) y al menos un informe asignado vía `user2report` (seed `20250117-seed-local-reports.xml`); el informe de referencia es el de id `1` ("Informe de actividad mensual"). Cada caso incluye su propio login con `{{ADMIN_USER}}`.
+Precondición del ciclo: usuario con `REPORT_READ` (y `REPORT_EXECUTE` para ejecutar/exportar) y al menos un informe asociado a su perfil vía `profile2report` (semilla local del perfil Administrador); el informe de referencia es el de id `1` ("Informe de actividad mensual"). Cada caso incluye su propio login con `{{ADMIN_USER}}`.
 
 #### TC-RPT-01 · Carga de metadatos y filtros sin ejecución automática
 
-- **Versión:** 1.0 · **Prioridad:** Alta · **Tipo:** Funcional · **Traza:** RF-RPT-1 (AC1.1–AC1.3) · **Independiente:** Sí · **Dependencias:** ninguna
-- **Setup:** login con `{{ADMIN_USER}}`; el usuario tiene asignado el informe `1`.
+- **Versión:** 1.1 · **Prioridad:** Alta · **Tipo:** Funcional · **Traza:** RF-RPT-1 (AC1.1–AC1.3) · **Independiente:** Sí · **Dependencias:** ninguna
+- **Setup:** login con `{{ADMIN_USER}}`; el perfil del usuario tiene asociado el informe `1`.
 - **Teardown:** logout.
 
 | # | Acción                                              | Resultado esperado                                                                                                                   |
@@ -416,15 +417,15 @@ Precondición del ciclo: usuario con `REPORT_READ` (y `REPORT_EXECUTE` para ejec
 | 2 | Observar la barra de filtros (`report-filter-form`) | Se renderiza un control por filtro según su `type` (TEXT/NUMBER → input, DATE → input date, SELECT → select con opción `common.all`) |
 | 3 | Observar la tabla y la barra de exportación         | `report-results-table` y los botones `report-export-*` permanecen ocultos hasta pulsar *Ejecutar*                                    |
 
-#### TC-RPT-02 · Informe no asignado al usuario
+#### TC-RPT-02 · Informe no asociado al perfil del usuario
 
-- **Versión:** 1.0 · **Prioridad:** Media · **Tipo:** Negativo, Seguridad · **Traza:** RF-RPT-1 (AC1.4), RNF-RPT-1 · **Independiente:** Sí · **Dependencias:** ninguna
-- **Setup:** login con `{{ADMIN_USER}}`; identificar un `id` de informe **no** asignado al usuario (p. ej. uno inexistente o no relacionado en `user2report`).
+- **Versión:** 1.1 · **Prioridad:** Media · **Tipo:** Negativo, Seguridad · **Traza:** RF-RPT-1 (AC1.4), RNF-RPT-1 · **Independiente:** Sí · **Dependencias:** ninguna
+- **Setup:** login con `{{ADMIN_USER}}`; identificar un `id` de informe **no** asociado a su perfil (p. ej. uno inexistente o no relacionado en `profile2report`).
 - **Teardown:** logout.
 
 | # | Acción                                               | Resultado esperado                                                                                                      |
 |---|------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| 1 | Navegar a `{{BASE_URL_UI}}/reports/<id-no-asignado>` | `findByUser` no devuelve el informe; el componente queda con `report = null` (sin cabecera ni posibilidad de ejecución) |
+| 1 | Navegar a `{{BASE_URL_UI}}/reports/<id-fuera-del-perfil>` | `findByUser` no devuelve el informe; el componente queda con `report = null` (sin cabecera ni posibilidad de ejecución) |
 
 #### TC-RPT-03 · Validación de filtros obligatorios
 
@@ -509,8 +510,8 @@ Precondición del ciclo: usuario con `REPORT_READ` (y `REPORT_EXECUTE` para ejec
 
 #### TC-RPT-10 · Componente de selección múltiple de informes (CVA)
 
-- **Versión:** 1.1 · **Prioridad:** Media · **Tipo:** Funcional · **Traza:** RF-RPT-5 (AC5.1–AC5.7) · **Independiente:** Sí · **Dependencias:** ninguna
-- **Setup:** login con `{{ADMIN_USER}}`; navegar al formulario de alta de usuario donde se integra `<tp-report-selected-list>` (`{{BASE_URL_UI}}/administration/security/users` → *Crear*).
+- **Versión:** 1.2 · **Prioridad:** Media · **Tipo:** Funcional · **Traza:** RF-RPT-5 (AC5.1–AC5.7) · **Independiente:** Sí · **Dependencias:** ninguna
+- **Setup:** login con `{{ADMIN_USER}}`; navegar al formulario de alta de perfil donde se integra `<tp-report-selected-list>` (`{{BASE_URL_UI}}/administration/security/profiles` → *Crear*, sección `profile-reports`).
 - **Teardown:** cancelar el formulario sin guardar; logout.
 
 | # | Acción                                                                  | Resultado esperado                                                                                                                 |
@@ -519,24 +520,25 @@ Precondición del ciclo: usuario con `REPORT_READ` (y `REPORT_EXECUTE` para ejec
 | 2 | Escribir un nombre en el buscador del modal y usar "Seleccionar página" | Se marcan/desmarcan los IDs de los informes de la página actual                                                                    |
 | 3 | Confirmar el modal (*Aceptar*)                                          | El valor del CVA (`number[]`) se sobrescribe con los IDs seleccionados; se emiten `onChange()` y `onTouched()`; el modal se cierra |
 
-#### TC-RPT-11 · Control de acceso por usuario al catálogo, filtros y menú (SEC-08)
+#### TC-RPT-11 · Control de acceso por perfil al catálogo, filtros y menú (SEC-08)
 
-- **Versión:** 1.0 · **Prioridad:** Alta · **Tipo:** Seguridad, API, E2E · **Traza:** RF-RPT-6 (AC6.1–AC6.4), RNF-RPT-1, RNF-RPT-8 · **Independiente:** Sí · **Dependencias:** requiere tokens de usuarios con perfiles específicos (`REPORT_READ` con/sin informe asignado, `REPORT_EXECUTE` sin `REPORT_READ`)
-- **Setup:** vía API con `{{ADMIN_USER}}`. Preparar: (a) perfil con `REPORT_READ` y usuario sin informes asignados; (b) usuario con `REPORT_READ` y el informe `1` asignado (`reportIds: [1]`); (c) usuario con `REPORT_EXECUTE` y el informe `1` asignado.
+- **Versión:** 1.1 · **Prioridad:** Alta · **Tipo:** Seguridad, API, E2E · **Traza:** RF-RPT-6 (AC6.1–AC6.4), RNF-RPT-1, RNF-RPT-8 · **Independiente:** Sí · **Dependencias:** requiere tokens de usuarios con perfiles específicos (`REPORT_READ` con/sin informes en el perfil, `REPORT_EXECUTE` sin `REPORT_READ`)
+- **Setup:** vía API con `{{ADMIN_USER}}`. Preparar (con `PROFILE_GRANT`): (a) perfil con `REPORT_READ` sin informes (`reportIds` vacío) y un usuario con ese perfil; (b) perfil con `REPORT_READ` y el informe `1` en `reportIds`, con un usuario; (c) perfil con `REPORT_EXECUTE` y el informe `1` en `reportIds`, con un usuario. Los informes se asocian al perfil, no al usuario.
 - **Teardown:** eliminar los usuarios y perfiles creados; logout.
 
 | # | Acción                                                                                          | Resultado esperado                                                                                  |
 |---|-------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
 | 1 | `GET /api/v1/reports/all` y `/search` con el token (c) (solo `REPORT_EXECUTE`)                  | `403 Forbidden` (la lectura del catálogo exige `REPORT_READ`)                                       |
 | 2 | `GET /api/v1/reports/all` y `/search` con el token (a)                                          | `200 OK`                                                                                            |
-| 3 | `GET /api/v1/reports` con el token (b) / con el token (a)                                       | Devuelve el informe `1` / no devuelve informes                                                      |
+| 3 | `GET /api/v1/reports` con el token (b) / con el token (a)                                       | Devuelve el informe `1` del perfil / no devuelve informes                                                      |
 | 4 | `GET /api/v1/reports/1/filters` con el token (a) / con el token (b)                             | `403 Forbidden` / `200 OK`                                                                          |
 | 5 | `POST /api/v1/reports/1/execute` con el token (b) / con el token (c)                            | `403 Forbidden` (falta `REPORT_EXECUTE`) / `200 OK`                                                 |
 | 6 | Menú lateral con el token (a) / con el token (b)                                                | La sección "Informes" aparece sin hijos / aparece el informe "Informe de actividad mensual"         |
+| 7 | Un usuario con perfil que solo contiene el informe `1` ejecuta `POST /api/v1/reports/<otro-id>/execute` | `403 Forbidden` (el informe existe pero no pertenece a su perfil); el menú solo lista el informe `1` |
 
 #### TC-RPT-12 · Navegación desde el menú lateral
 
-- **Versión:** 1.0 · **Prioridad:** Baja · **Tipo:** UI, E2E · **Traza:** RF-RPT-1, RF-RPT-6 (AC6.4) · **Independiente:** Sí · **Dependencias:** el usuario tiene asignado el informe `1`
+- **Versión:** 1.1 · **Prioridad:** Baja · **Tipo:** UI, E2E · **Traza:** RF-RPT-1, RF-RPT-6 (AC6.4) · **Independiente:** Sí · **Dependencias:** el perfil del usuario tiene asociado el informe `1`
 - **Setup:** login con `{{ADMIN_USER}}`; partir del dashboard.
 - **Teardown:** logout.
 

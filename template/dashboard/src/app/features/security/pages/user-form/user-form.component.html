@@ -272,18 +272,6 @@
       </div>
     }
 
-    <!-- Informes asignados -->
-    <tp-report-selected-list
-      [ngModel]="formUser().reportIds"
-      (ngModelChange)="updateField('reportIds', $event)"
-      name="reportIds"
-      [title]="'users.form.sectionReports' | translate"
-      [disabled]="isReadonly()"
-      [showAdd]="!isReadonly()"
-      [showRemove]="!isReadonly()"
-      testId="user-reports">
-    </tp-report-selected-list>
-
     <!-- Botones de acción (solo en modo edición/creación) -->
     @if (!isReadonly()) {
       <div class="col-12 d-flex justify-content-end gap-2 mt-2">

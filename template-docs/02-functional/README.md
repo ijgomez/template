@@ -74,7 +74,7 @@ Punto de entrada de todos los usuarios y modelo de autenticación de la platafor
 
 | Documento                      | Descripción                                                                                                                                                                                              |
 |--------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [Informes](reports/reports.md) | Ejecución de los informes asignados al usuario, con filtros dinámicos, paginación en servidor y exportación en múltiples formatos. Incluye el componente reutilizable de selección múltiple de informes. |
+| [Informes](reports/reports.md) | Ejecución de los informes asociados al perfil del usuario (`profile2report`), con filtros dinámicos, paginación en servidor y exportación en múltiples formatos. Incluye el componente reutilizable de selección múltiple de informes. |
 
 ### Interfaces
 
@@ -99,8 +99,8 @@ Pantallas y dominios reservados a operadores y administradores.
 | Documento                                        | Descripción                                                                                                        |
 |--------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
 | [Seguridad](administration/security/security.md) | Índice de las pantallas de seguridad (usuarios, perfiles y acciones).                                              |
-| [Usuarios](administration/security/users.md)     | Consulta, alta, edición y eliminación de usuarios, con asignación de perfil e informes y exportación CSV.          |
-| [Perfiles](administration/security/profiles.md)  | Consulta, alta, edición y eliminación de perfiles, con asociación de las acciones a las que dan acceso.            |
+| [Usuarios](administration/security/users.md)     | Consulta, alta, edición y eliminación de usuarios, con asignación de perfil y exportación CSV.                    |
+| [Perfiles](administration/security/profiles.md)  | Consulta, alta, edición y eliminación de perfiles, con asociación de las acciones y los informes a los que dan acceso. |
 | [Acciones](administration/security/actions.md)   | Catálogo de permisos del sistema (semilla), con consulta, edición de metadatos y exportación; sin alta ni borrado. |
 
 #### Parámetros

@@ -10,6 +10,8 @@ import net.jqwik.api.Provide;
 import org.mockito.Mockito;
 import org.myorganization.template.core.repository.ActionRepository;
 import org.myorganization.template.core.repository.Profile2ActionRepository;
+import org.myorganization.template.core.repository.Profile2ReportRepository;
+import org.myorganization.template.core.repository.ReportRepository;
 import org.myorganization.template.core.repository.ProfileRepository;
 import org.myorganization.template.domain.dto.ProfileDTO;
 import org.myorganization.template.domain.exception.DuplicateEntityException;
@@ -37,9 +39,12 @@ class ProfileServiceUniquenessPropertyTest {
         ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
         Profile2ActionRepository profile2ActionRepository = Mockito.mock(Profile2ActionRepository.class);
         ActionRepository actionRepository = Mockito.mock(ActionRepository.class);
+        Profile2ReportRepository profile2ReportRepository = Mockito.mock(Profile2ReportRepository.class);
+        ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
 
         ProfileService profileService = new ProfileService(
-                profileRepository, profile2ActionRepository, actionRepository);
+                profileRepository, profile2ActionRepository, actionRepository,
+                profile2ReportRepository, reportRepository);
 
         // Simulate that a profile with this name already exists
         when(profileRepository.existsByName(profileName)).thenReturn(true);
@@ -49,7 +54,7 @@ class ProfileServiceUniquenessPropertyTest {
                 null,                    // id: null for creation
                 profileName,             // duplicate name
                 "Test description",      // description
-                Collections.emptyList(), // actionIds
+                Collections.emptyList(), null, // actionIds
                 null,                    // createdAt
                 null                     // lastModifiedAt
         );

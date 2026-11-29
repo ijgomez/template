@@ -14,6 +14,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.myorganization.template.core.repository.ActionRepository;
 import org.myorganization.template.core.repository.Profile2ActionRepository;
+import org.myorganization.template.core.repository.Profile2ReportRepository;
+import org.myorganization.template.core.repository.ReportRepository;
 import org.myorganization.template.core.repository.ProfileRepository;
 import org.myorganization.template.domain.dto.ProfileDTO;
 import org.myorganization.template.domain.exception.ValidationException;
@@ -40,6 +42,12 @@ class ProfileServiceDuplicateActionsPropertyTest {
     @Mock
     private ActionRepository actionRepository;
 
+    @Mock
+    private Profile2ReportRepository profile2ReportRepository;
+
+    @Mock
+    private ReportRepository reportRepository;
+
     /**
      * Generates a list of action IDs that always contains at least one duplicate.
      * Strategy: generate a base list of 1-20 IDs, then pick one at random and insert it again.
@@ -64,10 +72,11 @@ class ProfileServiceDuplicateActionsPropertyTest {
             @ForAll("actionIdsWithDuplicates") List<Long> duplicateActionIds) {
 
         ProfileService profileService = new ProfileService(profileRepository,
-                profile2ActionRepository, actionRepository);
+                profile2ActionRepository, actionRepository,
+                profile2ReportRepository, reportRepository);
 
         ProfileDTO dto = new ProfileDTO(null, "Test Profile", "A test profile",
-                duplicateActionIds, null, null);
+                duplicateActionIds, null, null, null);
 
         assertThatThrownBy(() -> profileService.create(dto))
                 .isInstanceOf(ValidationException.class)
@@ -79,10 +88,11 @@ class ProfileServiceDuplicateActionsPropertyTest {
             @ForAll("actionIdsWithDuplicates") List<Long> duplicateActionIds) {
 
         ProfileService profileService = new ProfileService(profileRepository,
-                profile2ActionRepository, actionRepository);
+                profile2ActionRepository, actionRepository,
+                profile2ReportRepository, reportRepository);
 
         ProfileDTO dto = new ProfileDTO(1L, "Test Profile", "A test profile",
-                duplicateActionIds, null, null);
+                duplicateActionIds, null, null, null);
 
         assertThatThrownBy(() -> profileService.update(1L, dto))
                 .isInstanceOf(ValidationException.class)

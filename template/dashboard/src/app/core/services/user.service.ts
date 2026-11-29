@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
-import { UserDTO, UserCriteria, ProfileRef, ReportRef } from '../models/user.model';
+import { UserDTO, UserCriteria, ProfileRef } from '../models/user.model';
 import { Page } from '../models/page.model';
 
 /** Page size used to fetch the full filtered list for exports (bypasses UI pagination). */
@@ -19,7 +19,6 @@ export class UserService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/administration/security/users`;
   private readonly profilesUrl = `${environment.apiUrl}/administration/security/profiles`;
-  private readonly reportsUrl = `${environment.apiUrl}/reports`;
 
   /**
    * Fetches a paginated list of users with optional filters.
@@ -124,12 +123,5 @@ export class UserService {
    */
   getProfiles(): Observable<ProfileRef[]> {
     return this.http.get<ProfileRef[]>(`${this.profilesUrl}/references`);
-  }
-
-  /**
-   * Fetches all reports for the report multi-select.
-   */
-  getReports(): Observable<ReportRef[]> {
-    return this.http.get<ReportRef[]>(`${this.reportsUrl}/all`);
   }
 }

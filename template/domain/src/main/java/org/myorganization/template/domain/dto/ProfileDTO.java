@@ -13,6 +13,7 @@ import jakarta.validation.constraints.Size;
  * @param name            profile name
  * @param description     profile description
  * @param actionIds       list of associated action identifiers
+ * @param reportIds       list of associated report identifiers
  * @param createdAt       creation timestamp
  * @param lastModifiedAt  last modification timestamp
  */
@@ -24,6 +25,7 @@ public record ProfileDTO(
         @Size(max = 255, message = "description must not exceed 255 characters")
         String description,
         List<Long> actionIds,
+        List<Long> reportIds,
         OffsetDateTime createdAt,
         OffsetDateTime lastModifiedAt
 ) {

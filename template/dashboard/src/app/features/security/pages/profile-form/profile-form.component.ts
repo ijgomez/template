@@ -10,6 +10,8 @@ import { UnsavedChangesDirective } from '../../../../shared/directives/unsaved-c
 import { TpEditButtonComponent } from '../../../../shared/components/edit-button';
 import { TpDeleteButtonComponent } from '../../../../shared/components/delete-button';
 import { TpActionSelectedComponent } from '../../components/action-selected';
+import { TpReportSelectedListComponent } from '../../../reports/components/report-selected-list';
+import { AuthService } from '../../../../core/services/auth.service';
 import { Profile } from '../../models/profile.model';
 import { ProfileService } from '../../../../core/services/profile.service';
 
@@ -22,13 +24,14 @@ type FormMode = 'create' | 'edit' | 'view';
 @Component({
   selector: 'app-profile-form',
   standalone: true,
-  imports: [UnsavedChangesDirective, CommonModule, FormsModule, TranslatePipe, LocalDatePipe, TpEditButtonComponent, TpDeleteButtonComponent, TpActionSelectedComponent],
+  imports: [UnsavedChangesDirective, CommonModule, FormsModule, TranslatePipe, LocalDatePipe, TpEditButtonComponent, TpDeleteButtonComponent, TpActionSelectedComponent, TpReportSelectedListComponent],
   templateUrl: './profile-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileFormComponent implements OnInit {
   private readonly translateService = inject(TranslateService);
   private readonly profileService = inject(ProfileService);
+  private readonly authService = inject(AuthService);
 
   /** The mode of the form: 'create', 'edit', or 'view'. */
   readonly mode = input.required<FormMode>();
@@ -39,11 +42,17 @@ export class ProfileFormComponent implements OnInit {
   /** The initial action IDs assigned to the profile. */
   readonly actionIds = input.required<number[]>();
 
+  /** The initial report IDs assigned to the profile. */
+  readonly reportIds = input<number[]>([]);
+
+  /** Whether the current user may add or remove reports (PROFILE_GRANT) and the form is editable. */
+  readonly canEditReports = computed(() => !this.isReadonly() && this.authService.hasAction('PROFILE_GRANT'));
+
   /** Whether the current user has write permissions (used in view mode). */
   readonly canWrite = input<boolean>(false);
 
   /** Emitted when the form is submitted with valid data. */
-  readonly save = output<{ profile: Profile; actionIds: number[] }>();
+  readonly save = output<{ profile: Profile; actionIds: number[]; reportIds: number[] }>();
 
   /** Emitted when the user clicks cancel or back. */
   readonly cancelled = output<void>();
@@ -94,6 +103,7 @@ export class ProfileFormComponent implements OnInit {
   // Internal form state
   readonly formProfile = signal<Profile>({ id: null, name: '', description: '', actions: [] });
   readonly selectedActionIds = signal<number[]>([]);
+  readonly selectedReportIds = signal<number[]>([]);
 
   /** Error message when the name already exists in the database (empty when valid). */
   readonly nameExistsError = signal('');
@@ -109,6 +119,10 @@ export class ProfileFormComponent implements OnInit {
       this.selectedActionIds.set([...this.actionIds()]);
     });
 
+    effect(() => {
+      this.selectedReportIds.set([...this.reportIds()]);
+    });
+
     // Move focus to the error summary after a failed submit.
     effect(() => {
       if (this.submitAttempted() && this.formErrors().length > 0) {
@@ -120,6 +134,7 @@ export class ProfileFormComponent implements OnInit {
   ngOnInit(): void {
     this.formProfile.set({ ...this.profile() });
     this.selectedActionIds.set([...this.actionIds()]);
+    this.selectedReportIds.set([...this.reportIds()]);
   }
 
   updateField(field: keyof Profile, value: unknown): void {
@@ -143,6 +158,7 @@ export class ProfileFormComponent implements OnInit {
     this.save.emit({
       profile: this.formProfile(),
       actionIds: this.selectedActionIds(),
+      reportIds: this.selectedReportIds(),
     });
   }
 

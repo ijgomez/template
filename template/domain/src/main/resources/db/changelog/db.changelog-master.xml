@@ -56,6 +56,9 @@
     <include file="migrations/v2.0.0/20261028-add-user-login-lock-fields.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v2.0.0/20261101-add-user-locked-flag.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v2.0.0/20261124-add-cluster-node-filesystem.xml" relativeToChangelogFile="true"/>
+    <include file="migrations/v2.0.0/20261125-create-profile2report-table.xml" relativeToChangelogFile="true"/>
+    <include file="migrations/v2.0.0/20261126-migrate-user2report-to-profile2report.xml" relativeToChangelogFile="true"/>
+    <include file="migrations/v2.0.0/20261127-drop-user2report-table.xml" relativeToChangelogFile="true"/>
 
     <!-- Semilla común (sin contexto: se aplica en todos los entornos) -->
     <include file="data/v1.0.0/20250115-seed-actions.xml" relativeToChangelogFile="true"/>

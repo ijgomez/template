@@ -70,7 +70,7 @@ Estas son las entidades persistentes del núcleo de Template, agrupadas por domi
 | Seguridad      | `RefreshToken` | `refresh_token`  | Token de refresco opaco asociado a un usuario                  |
 | Administración | `Parameter`    | `parameter`      | Parámetro de configuración del sistema, tipado                 |
 | Administración | `AuditLog`     | `audit_log`      | Entrada inmutable de auditoría (append-only)                   |
-| Informes       | `Report`       | `report`         | Informe asignable a usuarios para ejecución/exportación        |
+| Informes       | `Report`       | `report`         | Informe asociable a perfiles para ejecución/exportación       |
 | Interfaces     | `Interface`    | `interface`      | Interfaz externa monitorizada por el sistema                   |
 | Interfaces     | `InterfaceLog` | `interface_log`  | Entrada inmutable de operación de interfaz (append-only)       |
 | Cluster        | `ClusterNode`  | `cluster_node`   | Nodo del cluster con estado y métricas de memoria              |
@@ -84,7 +84,7 @@ Las relaciones N:M se materializan mediante entidades intermedias:
 
 | Entidad JPA      | Tabla            | Relación que resuelve   |
 |------------------|------------------|-------------------------|
-| `User2Report`    | `user2report`    | Usuario ↔ Informe       |
+| `Profile2Report` | `profile2report` | Perfil ↔ Informe        |
 | `Profile2Action` | `profile2action` | Perfil ↔ Acción         |
 
 > **Nota**: la mayoría de entidades de negocio extienden `BaseEntity` (id + `created_at` + `last_modified_at`). Las entidades de tipo log (`AuditLog`, `InterfaceLog`) y las del cluster (`ClusterNode`, `ClusterTask`, `ClusterJob`, `ClusterBlock`) no extienden `BaseEntity` y gestionan sus propios campos de tiempo. Ver detalle en la sección [Auditoría](#auditoría).

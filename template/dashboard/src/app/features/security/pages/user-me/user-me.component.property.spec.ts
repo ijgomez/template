@@ -106,7 +106,6 @@ describe('UserMeComponent behavior', () => {
     expect(formComponent.user().lastName).toBe('Lovelace');
     expect(formComponent.user().email).toBe('ada@example.com');
     expect(formComponent.user().profileName).toBe('ADMIN');
-    expect(formComponent.user().reportIds).toEqual([101, 102]);
   });
 
   it('should show an error notification when profile loading fails', () => {

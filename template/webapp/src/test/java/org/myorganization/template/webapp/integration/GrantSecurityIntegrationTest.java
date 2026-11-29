@@ -21,6 +21,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -126,7 +127,7 @@ class GrantSecurityIntegrationTest {
                 .header("Authorization", "Bearer " + token("USER_WRITE"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\":\"grantdenied\",\"password\":\"secret\",\"firstName\":\"G\",\"lastName\":\"D\","
-                        + "\"email\":\"grantdenied@test.com\",\"profileId\":" + ADMIN_PROFILE_ID + ",\"reportIds\":[]}"))
+                        + "\"email\":\"grantdenied@test.com\",\"profileId\":" + ADMIN_PROFILE_ID + "}"))
                 .andExpect(status().isForbidden());
     }
 
@@ -136,8 +137,19 @@ class GrantSecurityIntegrationTest {
                 .header("Authorization", "Bearer " + token("USER_WRITE", "USER_GRANT"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\":\"grantallowed\",\"password\":\"secret\",\"firstName\":\"G\",\"lastName\":\"A\","
-                        + "\"email\":\"grantallowed@test.com\",\"profileId\":" + ADMIN_PROFILE_ID + ",\"reportIds\":[]}"))
+                        + "\"email\":\"grantallowed@test.com\",\"profileId\":" + ADMIN_PROFILE_ID + "}"))
                 .andExpect(status().isCreated());
+    }
+
+    @Test
+    void postUser_withReportIdsInBody_ignoresThemAndReturns201() throws Exception {
+        mockMvc.perform(post("/api/v1/administration/security/users")
+                .header("Authorization", "Bearer " + token("USER_WRITE", "USER_GRANT"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"grantignored\",\"password\":\"secret\",\"firstName\":\"G\",\"lastName\":\"I\","
+                        + "\"email\":\"grantignored@test.com\",\"profileId\":" + ADMIN_PROFILE_ID + ",\"reportIds\":[1,2]}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.reportIds").doesNotExist());
     }
 
     @Test
@@ -146,7 +158,7 @@ class GrantSecurityIntegrationTest {
                 .header("Authorization", "Bearer " + token("USER_WRITE"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\":\"admin\",\"firstName\":\"Admin\",\"lastName\":\"User\","
-                        + "\"email\":\"admin@test.com\",\"profileId\":null,\"reportIds\":[]}"))
+                        + "\"email\":\"admin@test.com\",\"profileId\":null}"))
                 .andExpect(status().isForbidden());
     }
 

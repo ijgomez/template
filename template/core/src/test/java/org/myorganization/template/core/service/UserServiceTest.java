@@ -18,15 +18,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.myorganization.template.core.repository.ProfileRepository;
 import org.myorganization.template.core.repository.RefreshTokenRepository;
-import org.myorganization.template.core.repository.ReportRepository;
-import org.myorganization.template.core.repository.User2ReportRepository;
 import org.myorganization.template.core.repository.UserRepository;
 import org.myorganization.template.domain.criteria.UserCriteria;
 import org.myorganization.template.domain.dto.UserDTO;
 import org.myorganization.template.domain.entity.Profile;
-import org.myorganization.template.domain.entity.Report;
 import org.myorganization.template.domain.entity.User;
-import org.myorganization.template.domain.entity.User2Report;
 import org.myorganization.template.domain.exception.DuplicateEntityException;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.ValidationException;
@@ -71,12 +67,6 @@ class UserServiceTest {
     private ProfileRepository profileRepository;
 
     @Mock
-    private ReportRepository reportRepository;
-
-    @Mock
-    private User2ReportRepository user2ReportRepository;
-
-    @Mock
     private RefreshTokenRepository refreshTokenRepository;
 
     @Mock
@@ -86,8 +76,8 @@ class UserServiceTest {
 
     @BeforeEach
     void setUp() {
-        userService = new UserService(userRepository, profileRepository, reportRepository,
-                user2ReportRepository, refreshTokenRepository, passwordEncoder);
+        userService = new UserService(userRepository, profileRepository,
+                refreshTokenRepository, passwordEncoder);
     }
 
     @AfterEach
@@ -98,10 +88,10 @@ class UserServiceTest {
     // --- create ---
 
     @Test
-    @DisplayName("create: valid user without reports returns created user DTO")
-    void create_validUserNoReports_returnsDTO() {
+    @DisplayName("create: valid user returns created user DTO")
+    void create_validUser_returnsDTO() {
         UserDTO dto = new UserDTO(null, "john", "secret", "John", "Doe",
-                "john@test.com", null, 1L, null, Collections.emptyList(), null, null, null);
+                "john@test.com", null, 1L, null, null, null, null);
 
         Profile profile = new Profile();
         profile.setId(1L);
@@ -125,54 +115,16 @@ class UserServiceTest {
     }
 
     @Test
-    @DisplayName("create: valid user with reports persists user2report associations")
-    void create_validUserWithReports_persistsAssociations() {
-        UserDTO dto = new UserDTO(null, "jane", "pass", "Jane", "Smith",
-                "jane@test.com", null, null, null, List.of(10L, 20L), null, null, null);
-
-        User savedUser = createUserEntity(2L, "jane", "Jane", "Smith", "jane@test.com", null);
-
-        Report report1 = new Report();
-        report1.setId(10L);
-        Report report2 = new Report();
-        report2.setId(20L);
-
-        when(userRepository.existsByUsername("jane")).thenReturn(false);
-        when(passwordEncoder.encode("pass")).thenReturn("$2a$12$encoded");
-        when(userRepository.save(any(User.class))).thenReturn(savedUser);
-        when(reportRepository.findById(10L)).thenReturn(Optional.of(report1));
-        when(reportRepository.findById(20L)).thenReturn(Optional.of(report2));
-        when(user2ReportRepository.save(any(User2Report.class))).thenAnswer(i -> i.getArgument(0));
-
-        userService.create(dto);
-
-        verify(user2ReportRepository, times(2)).save(any(User2Report.class));
-    }
-
-    @Test
     @DisplayName("create: duplicate username throws DuplicateEntityException")
     void create_duplicateUsername_throwsDuplicateEntityException() {
         UserDTO dto = new UserDTO(null, "existing", "pass", null, null,
-                null, null, null, null, Collections.emptyList(), null, null, null);
+                null, null, null, null, null, null, null);
 
         when(userRepository.existsByUsername("existing")).thenReturn(true);
 
         assertThatThrownBy(() -> userService.create(dto))
                 .isInstanceOf(DuplicateEntityException.class)
                 .hasMessageContaining("username");
-
-        verify(userRepository, never()).save(any());
-    }
-
-    @Test
-    @DisplayName("create: duplicate reports throws ValidationException")
-    void create_duplicateReports_throwsValidationException() {
-        UserDTO dto = new UserDTO(null, "user1", "pass", null, null,
-                null, null, null, null, List.of(1L, 2L, 1L), null, null, null);
-
-        assertThatThrownBy(() -> userService.create(dto))
-                .isInstanceOf(ValidationException.class)
-                .hasMessageContaining("duplicates");
 
         verify(userRepository, never()).save(any());
     }
@@ -244,7 +196,7 @@ class UserServiceTest {
         User existingUser = createUserEntity(1L, "john", "John", "Doe", "john@test.com", null);
 
         UserDTO dto = new UserDTO(1L, "john", null, "Johnny", "Updated",
-                "new@test.com", null, 2L, null, Collections.emptyList(), null, null, null);
+                "new@test.com", null, 2L, null, null, null, null);
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
         when(profileRepository.findById(2L)).thenReturn(Optional.of(profile));
@@ -259,14 +211,12 @@ class UserServiceTest {
         assertThat(result.firstName()).isEqualTo("Johnny");
         assertThat(result.lastName()).isEqualTo("Updated");
         assertThat(result.email()).isEqualTo("new@test.com");
-        verify(user2ReportRepository).deleteByIdUserId(1L);
     }
 
     @Test
     @DisplayName("update: non-existing user throws EntityNotFoundException")
     void update_nonExisting_throwsEntityNotFoundException() {
-        UserDTO dto = new UserDTO(99L, "user", null, null, null, null, null, null, null,
-                Collections.emptyList(), null, null, null);
+        UserDTO dto = new UserDTO(99L, "user", null, null, null, null, null, null, null, null, null, null);
 
         when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
@@ -275,22 +225,10 @@ class UserServiceTest {
     }
 
     @Test
-    @DisplayName("update: duplicate reports throws ValidationException")
-    void update_duplicateReports_throwsValidationException() {
-        UserDTO dto = new UserDTO(1L, "user", null, null, null, null, null, null, null,
-                List.of(5L, 5L), null, null, null);
-
-        assertThatThrownBy(() -> userService.update(1L, dto))
-                .isInstanceOf(ValidationException.class)
-                .hasMessageContaining("duplicates");
-    }
-
-    @Test
     @DisplayName("update: locked=true blocks the account administratively")
     void update_lockedTrue_blocksAccount() {
         User existingUser = createUserEntity(1L, "john", "John", "Doe", null, null);
-        UserDTO dto = new UserDTO(1L, "john", null, "John", "Doe", null, null, null, null,
-                Collections.emptyList(), null, null, true);
+        UserDTO dto = new UserDTO(1L, "john", null, "John", "Doe", null, null, null, null, null, null, true);
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -309,8 +247,7 @@ class UserServiceTest {
         existingUser.setLocked(true);
         existingUser.setLockedUntil(OffsetDateTime.now(ZoneOffset.UTC).plusMinutes(15));
         existingUser.setFailedLoginAttempts(5);
-        UserDTO dto = new UserDTO(1L, "john", null, "John", "Doe", null, null, null, null,
-                Collections.emptyList(), null, null, false);
+        UserDTO dto = new UserDTO(1L, "john", null, "John", "Doe", null, null, null, null, null, null, false);
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -328,8 +265,7 @@ class UserServiceTest {
     void update_lockedNull_leavesLockStateUntouched() {
         User existingUser = createUserEntity(1L, "john", "John", "Doe", null, null);
         existingUser.setLocked(true);
-        UserDTO dto = new UserDTO(1L, "john", null, "John", "Doe", null, null, null, null,
-                Collections.emptyList(), null, null, null);
+        UserDTO dto = new UserDTO(1L, "john", null, "John", "Doe", null, null, null, null, null, null, null);
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -350,7 +286,6 @@ class UserServiceTest {
         userService.delete(1L);
 
         verify(refreshTokenRepository).deleteByUserId(1L);
-        verify(user2ReportRepository).deleteByIdUserId(1L);
         verify(userRepository).deleteById(1L);
     }
 
@@ -377,7 +312,7 @@ class UserServiceTest {
         User user = createUserEntity(1L, "john", "John", "Doe", "old@test.com", profile);
 
         UserDTO dto = new UserDTO(1L, "john", null, "Johnny", "NewLastName",
-                "new@test.com", null, 99L, null, List.of(1L, 2L), null, null, null);
+                "new@test.com", null, 99L, null, null, null, null);
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
@@ -395,33 +330,12 @@ class UserServiceTest {
     @Test
     @DisplayName("updateProfile: non-existing user throws EntityNotFoundException")
     void updateProfile_nonExisting_throwsEntityNotFoundException() {
-        UserDTO dto = new UserDTO(99L, "user", null, "Name", null, null, null, null, null,
-                null, null, null, null);
+        UserDTO dto = new UserDTO(99L, "user", null, "Name", null, null, null, null, null, null, null, null);
 
         when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> userService.updateProfile(99L, dto))
                 .isInstanceOf(EntityNotFoundException.class);
-    }
-
-    // --- create: report not found ---
-
-    @Test
-    @DisplayName("create: report id not found throws EntityNotFoundException")
-    void create_reportNotFound_throwsEntityNotFoundException() {
-        UserDTO dto = new UserDTO(null, "jane", "pass", "Jane", "Smith",
-                "jane@test.com", null, null, null, List.of(10L), null, null, null);
-
-        User savedUser = createUserEntity(2L, "jane", "Jane", "Smith", "jane@test.com", null);
-
-        when(userRepository.existsByUsername("jane")).thenReturn(false);
-        when(passwordEncoder.encode("pass")).thenReturn("$2a$12$encoded");
-        when(userRepository.save(any(User.class))).thenReturn(savedUser);
-        when(reportRepository.findById(10L)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> userService.create(dto))
-                .isInstanceOf(EntityNotFoundException.class)
-                .hasMessageContaining("Report");
     }
 
     // --- create: profile not found ---
@@ -430,7 +344,7 @@ class UserServiceTest {
     @DisplayName("create: profile id not found throws EntityNotFoundException")
     void create_profileNotFound_throwsEntityNotFoundException() {
         UserDTO dto = new UserDTO(null, "jane", "pass", "Jane", "Smith",
-                "jane@test.com", null, 99L, null, Collections.emptyList(), null, null, null);
+                "jane@test.com", null, 99L, null, null, null, null);
 
         when(userRepository.existsByUsername("jane")).thenReturn(false);
         when(passwordEncoder.encode("pass")).thenReturn("$2a$12$encoded");
@@ -451,7 +365,7 @@ class UserServiceTest {
         User existingUser = createUserEntity(1L, "john", "John", "Doe", "john@test.com", null);
 
         UserDTO dto = new UserDTO(1L, "john", null, "Johnny", "Updated",
-                "new@test.com", null, 99L, null, Collections.emptyList(), null, null, null);
+                "new@test.com", null, 99L, null, null, null, null);
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
         when(profileRepository.findById(99L)).thenReturn(Optional.empty());
@@ -473,7 +387,7 @@ class UserServiceTest {
         User existingUser = createUserEntity(1L, "john", "John", "Doe", "john@test.com", profile);
 
         UserDTO dto = new UserDTO(1L, "john", null, "Johnny", "Updated",
-                "new@test.com", null, null, null, Collections.emptyList(), null, null, null);
+                "new@test.com", null, null, null, null, null, null);
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
         when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
@@ -585,7 +499,7 @@ class UserServiceTest {
     void create_withProfileWithoutGrantAuthority_throwsAccessDenied() {
         authenticateWith("USER_WRITE");
         UserDTO dto = new UserDTO(null, "john", "secret", "John", "Doe",
-                "john@test.com", null, 1L, null, Collections.emptyList(), null, null, null);
+                "john@test.com", null, 1L, null, null, null, null);
 
         assertThatThrownBy(() -> userService.create(dto))
                 .isInstanceOf(AccessDeniedException.class)
@@ -599,7 +513,7 @@ class UserServiceTest {
     void create_withProfileWithGrantAuthority_succeeds() {
         authenticateWith("USER_WRITE", "USER_GRANT");
         UserDTO dto = new UserDTO(null, "john", "secret", "John", "Doe",
-                "john@test.com", null, 1L, null, Collections.emptyList(), null, null, null);
+                "john@test.com", null, 1L, null, null, null, null);
 
         Profile profile = new Profile();
         profile.setId(1L);
@@ -621,8 +535,7 @@ class UserServiceTest {
     void update_changingProfileWithoutGrantAuthority_throwsAccessDenied() {
         authenticateWith("USER_WRITE");
         User existingUser = createUserEntity(1L, "john", "John", "Doe", "john@test.com", null);
-        UserDTO dto = new UserDTO(1L, "john", null, "John", "Doe", "john@test.com", null, 2L, null,
-                Collections.emptyList(), null, null, null);
+        UserDTO dto = new UserDTO(1L, "john", null, "John", "Doe", "john@test.com", null, 2L, null, null, null, null);
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
 
@@ -639,8 +552,7 @@ class UserServiceTest {
         profile.setId(2L);
         profile.setName("USER");
         User existingUser = createUserEntity(1L, "john", "John", "Doe", "john@test.com", profile);
-        UserDTO dto = new UserDTO(1L, "john", null, "Johnny", "Updated", "new@test.com", null, 2L, null,
-                Collections.emptyList(), null, null, null);
+        UserDTO dto = new UserDTO(1L, "john", null, "Johnny", "Updated", "new@test.com", null, 2L, null, null, null, null);
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
         when(profileRepository.findById(2L)).thenReturn(Optional.of(profile));
@@ -692,7 +604,6 @@ class UserServiceTest {
         user.setLastName(lastName);
         user.setEmail(email);
         user.setProfile(profile);
-        user.setUserReports(Collections.emptyList());
         return user;
     }
 

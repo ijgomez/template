@@ -10,27 +10,27 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Composite primary key for User2Report (user_fk + report_fk).
+ * Composite primary key for Profile2Report (profile_fk + report_fk).
  */
 @Embeddable
 @Getter
 @Setter
 @EqualsAndHashCode
-public class User2ReportPK implements Serializable {
+public class Profile2ReportPK implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @Column(name = "user_fk")
-    private Long userId;
+    @Column(name = "profile_fk")
+    private Long profileId;
 
     @Column(name = "report_fk")
     private Long reportId;
 
-    public User2ReportPK() {
+    public Profile2ReportPK() {
     }
 
-    public User2ReportPK(Long userId, Long reportId) {
-        this.userId = userId;
+    public Profile2ReportPK(Long profileId, Long reportId) {
+        this.profileId = profileId;
         this.reportId = reportId;
     }
 }

@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient } from '@angular/common/http';
 
 import { UserService } from './user.service';
-import { UserDTO, UserCriteria, ProfileRef, ReportRef } from '../models/user.model';
+import { UserDTO, UserCriteria, ProfileRef } from '../models/user.model';
 import { Page } from '../models/page.model';
 import { environment } from '../../../environments/environment';
 
@@ -13,7 +13,6 @@ describe('UserService', () => {
 
   const baseUrl = `${environment.apiUrl}/administration/security/users`;
   const profilesUrl = `${environment.apiUrl}/administration/security/profiles`;
-  const reportsUrl = `${environment.apiUrl}/reports`;
 
   const mockUser: UserDTO = {
     id: 1,
@@ -23,7 +22,6 @@ describe('UserService', () => {
     email: 'jdoe@example.com',
     profileId: 2,
     profileName: 'Administrator',
-    reportIds: [10, 11],
     lastAccess: '2026-01-01T10:00:00Z',
     createdAt: '2025-12-01T10:00:00Z',
     lastModifiedAt: '2026-01-01T10:00:00Z',
@@ -193,20 +191,6 @@ describe('UserService', () => {
       const req = httpMock.expectOne(`${profilesUrl}/references`);
       expect(req.request.method).toBe('GET');
       req.flush(profiles);
-    });
-  });
-
-  describe('getReports', () => {
-    it('should GET all reports', () => {
-      const reports: ReportRef[] = [{ id: 10, name: 'Report A' }];
-
-      service.getReports().subscribe((res) => {
-        expect(res).toEqual(reports);
-      });
-
-      const req = httpMock.expectOne(`${reportsUrl}/all`);
-      expect(req.request.method).toBe('GET');
-      req.flush(reports);
     });
   });
 });

@@ -7,11 +7,13 @@ import java.util.List;
 import java.util.Map;
 
 import org.myorganization.template.core.repository.ReportRepository;
-import org.myorganization.template.core.repository.User2ReportRepository;
+import org.myorganization.template.core.repository.Profile2ReportRepository;
+import org.myorganization.template.core.repository.UserRepository;
 import org.myorganization.template.domain.dto.ReportDTO;
 import org.myorganization.template.domain.dto.ReportFilterDTO;
 import org.myorganization.template.domain.entity.Report;
-import org.myorganization.template.domain.entity.User2Report;
+import org.myorganization.template.domain.entity.Profile;
+import org.myorganization.template.domain.entity.User;
 import org.myorganization.template.domain.enums.ExportFormat;
 import org.myorganization.template.domain.exception.AccessDeniedException;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
@@ -40,19 +42,31 @@ import lombok.RequiredArgsConstructor;
 public class ReportService {
 
     private final ReportRepository reportRepository;
-    private final User2ReportRepository user2ReportRepository;
+    private final Profile2ReportRepository profile2ReportRepository;
+    private final UserRepository userRepository;
 
     /**
-     * Lists all reports assigned to a given user via the user2report table.
+     * Lists all reports visible to a given user, i.e. those assigned to the user's profile
+     * via the profile2report table. Returns an empty list if the user has no profile.
      *
      * @param userId the user identifier
-     * @return list of reports assigned to the user
+     * @return list of reports assigned to the user's profile
      */
     public List<ReportDTO> findByUser(Long userId) {
-        List<User2Report> associations = user2ReportRepository.findByIdUserId(userId);
-        return associations.stream()
+        Long profileId = resolveProfileId(userId);
+        if (profileId == null) {
+            return List.of();
+        }
+        return profile2ReportRepository.findByIdProfileId(profileId).stream()
                 .map(a -> toDTO(a.getReport()))
                 .toList();
+    }
+
+    private Long resolveProfileId(Long userId) {
+        return userRepository.findById(userId)
+                .map(User::getProfile)
+                .map(Profile::getId)
+                .orElse(null);
     }
 
     /**
@@ -165,15 +179,18 @@ public class ReportService {
     }
 
     /**
-     * Validates that the user has the report assigned via user2report.
+     * Validates that the report is assigned to the user's profile via profile2report.
      *
      * @param userId   the user identifier
      * @param reportId the report identifier
-     * @throws AccessDeniedException if the user does not have the report assigned
+     * @throws AccessDeniedException if the user has no profile or the report is not assigned to it
      */
     void validateUserAccess(Long userId, Long reportId) {
-        List<User2Report> associations = user2ReportRepository.findByIdUserId(userId);
-        boolean hasAccess = associations.stream()
+        Long profileId = resolveProfileId(userId);
+        if (profileId == null) {
+            throw new AccessDeniedException("User does not have access to report with id: " + reportId);
+        }
+        boolean hasAccess = profile2ReportRepository.findByIdProfileId(profileId).stream()
                 .anyMatch(ur -> ur.getReport().getId().equals(reportId));
 
         if (!hasAccess) {

@@ -240,6 +240,24 @@ El [buscador global](../../02-functional/global-search/global-search.md) del hea
 
 ---
 
+# Informes asociados a perfiles
+
+Los informes se asocian al **perfil** (`profile2report`) y no al usuario. Un usuario ve y ejecuta los informes de su perfil. Detalle funcional en [reports.md](../../02-functional/reports/reports.md).
+
+| Método y ruta                                     | Respuesta                                             | Permiso                                        |
+|---------------------------------------------------|-------------------------------------------------------|------------------------------------------------|
+| `GET /api/v1/reports`                             | 200 con los informes del perfil del usuario (vacía si no tiene perfil o informes) | `REPORT_READ`                  |
+| `GET /api/v1/reports/all`, `/search`              | 200 con el catálogo (selector del formulario de perfil) | `REPORT_READ`, `PROFILE_READ` o `PROFILE_WRITE` |
+| `GET /api/v1/reports/{id}/filters`                | 200; 403 si el informe no es de su perfil; 404 si no existe | `REPORT_READ`                            |
+| `POST /api/v1/reports/{id}/execute`, `/{id}/export/{format}` | 200; 403 si no es de su perfil; 404 si no existe | `REPORT_EXECUTE`                       |
+
+Cambios de contrato en `/api/v1/administration/**` (incompatibles para clientes externos):
+
+- `ProfileDTO` incorpora `reportIds` (lista de ids de informe, mismo tratamiento que `actionIds`). Errores: `400` si hay duplicados ("The report list contains duplicates"), `404` si un informe no existe, `403` si cambia el conjunto sin `PROFILE_GRANT`.
+- `UserDTO` elimina `reportIds`; si un cliente lo envía, el backend lo ignora.
+
+---
+
 # Resumen
 
 Template diferencia claramente entre las API orientadas a la interfaz de usuario y aquellas destinadas a la integración con otros sistemas.

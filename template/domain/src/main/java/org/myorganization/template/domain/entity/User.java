@@ -2,15 +2,12 @@ package org.myorganization.template.domain.entity;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import lombok.Getter;
@@ -55,9 +52,6 @@ public class User extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "profile_fk")
     private Profile profile;
-
-    @OneToMany(mappedBy = "user")
-    private List<User2Report> userReports = new ArrayList<>();
 
     /**
      * Indicates whether the account has been blocked by an administrator.

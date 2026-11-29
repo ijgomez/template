@@ -36,7 +36,6 @@ describe('UserListComponent', () => {
     email: 'jdoe@example.com',
     profileId: 2,
     profileName: 'Admin',
-    reportIds: [],
     lastAccess: '2026-01-01T10:00:00Z',
     createdAt: null,
     lastModifiedAt: null,

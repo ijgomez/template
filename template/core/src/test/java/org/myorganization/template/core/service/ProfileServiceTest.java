@@ -22,6 +22,8 @@ import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import org.myorganization.template.core.repository.Profile2ActionRepository;
+import org.myorganization.template.core.repository.Profile2ReportRepository;
+import org.myorganization.template.core.repository.ReportRepository;
 import org.myorganization.template.core.repository.ProfileRepository;
 import org.myorganization.template.domain.criteria.ProfileCriteria;
 import org.myorganization.template.domain.dto.ProfileDTO;
@@ -69,11 +71,18 @@ class ProfileServiceTest {
     @Mock
     private ActionRepository actionRepository;
 
+    @Mock
+    private Profile2ReportRepository profile2ReportRepository;
+
+    @Mock
+    private ReportRepository reportRepository;
+
     private ProfileService profileService;
 
     @BeforeEach
     void setUp() {
-        profileService = new ProfileService(profileRepository, profile2ActionRepository, actionRepository);
+        profileService = new ProfileService(profileRepository, profile2ActionRepository, actionRepository,
+                profile2ReportRepository, reportRepository);
     }
 
     @AfterEach
@@ -86,7 +95,7 @@ class ProfileServiceTest {
     @Test
     @DisplayName("create: valid profile without actions returns created ProfileDTO")
     void create_validProfileWithoutActions_returnsCreatedDTO() {
-        ProfileDTO dto = new ProfileDTO(null, "ADMIN", "Administrator profile", List.of(), null, null);
+        ProfileDTO dto = new ProfileDTO(null, "ADMIN", "Administrator profile", List.of(), null, null, null);
 
         when(profileRepository.existsByName("ADMIN")).thenReturn(false);
         Profile savedProfile = createProfileEntity(1L, "ADMIN", "Administrator profile");
@@ -104,7 +113,7 @@ class ProfileServiceTest {
     @Test
     @DisplayName("create: valid profile with actions persists associations")
     void create_validProfileWithActions_persistsAssociations() {
-        ProfileDTO dto = new ProfileDTO(null, "EDITOR", "Editor profile", List.of(10L, 20L), null, null);
+        ProfileDTO dto = new ProfileDTO(null, "EDITOR", "Editor profile", List.of(10L, 20L), null, null, null);
 
         when(profileRepository.existsByName("EDITOR")).thenReturn(false);
         Profile savedProfile = createProfileEntity(2L, "EDITOR", "Editor profile");
@@ -126,7 +135,7 @@ class ProfileServiceTest {
     @Test
     @DisplayName("create: duplicate name throws DuplicateEntityException")
     void create_duplicateName_throwsDuplicateEntityException() {
-        ProfileDTO dto = new ProfileDTO(null, "ADMIN", "desc", List.of(), null, null);
+        ProfileDTO dto = new ProfileDTO(null, "ADMIN", "desc", List.of(), null, null, null);
         when(profileRepository.existsByName("ADMIN")).thenReturn(true);
 
         assertThatThrownBy(() -> profileService.create(dto))
@@ -139,7 +148,7 @@ class ProfileServiceTest {
     @Test
     @DisplayName("create: duplicate actions in list throws ValidationException")
     void create_duplicateActions_throwsValidationException() {
-        ProfileDTO dto = new ProfileDTO(null, "TEST", "desc", List.of(1L, 2L, 1L), null, null);
+        ProfileDTO dto = new ProfileDTO(null, "TEST", "desc", List.of(1L, 2L, 1L), null, null, null);
 
         assertThatThrownBy(() -> profileService.create(dto))
                 .isInstanceOf(ValidationException.class)
@@ -151,7 +160,7 @@ class ProfileServiceTest {
     @Test
     @DisplayName("create: non-existent action throws EntityNotFoundException")
     void create_nonExistentAction_throwsEntityNotFoundException() {
-        ProfileDTO dto = new ProfileDTO(null, "TEST", "desc", List.of(99L), null, null);
+        ProfileDTO dto = new ProfileDTO(null, "TEST", "desc", List.of(99L), null, null, null);
 
         when(profileRepository.existsByName("TEST")).thenReturn(false);
         Profile savedProfile = createProfileEntity(1L, "TEST", "desc");
@@ -240,7 +249,7 @@ class ProfileServiceTest {
         when(actionRepository.findById(10L)).thenReturn(Optional.of(action));
         when(profile2ActionRepository.save(any(Profile2Action.class))).thenReturn(new Profile2Action());
 
-        ProfileDTO dto = new ProfileDTO(1L, "NEW_NAME", "New desc", List.of(10L), null, null);
+        ProfileDTO dto = new ProfileDTO(1L, "NEW_NAME", "New desc", List.of(10L), null, null, null);
         ProfileDTO result = profileService.update(1L, dto);
 
         assertThat(result.name()).isEqualTo("NEW_NAME");
@@ -256,7 +265,7 @@ class ProfileServiceTest {
         when(profileRepository.save(any(Profile.class))).thenReturn(profile);
         doNothing().when(profile2ActionRepository).deleteByIdProfileId(1L);
 
-        ProfileDTO dto = new ProfileDTO(1L, "SAME_NAME", "new desc", List.of(), null, null);
+        ProfileDTO dto = new ProfileDTO(1L, "SAME_NAME", "new desc", List.of(), null, null, null);
         ProfileDTO result = profileService.update(1L, dto);
 
         assertThat(result.description()).isEqualTo("new desc");
@@ -270,7 +279,7 @@ class ProfileServiceTest {
         when(profileRepository.findById(1L)).thenReturn(Optional.of(profile));
         when(profileRepository.existsByName("TAKEN_NAME")).thenReturn(true);
 
-        ProfileDTO dto = new ProfileDTO(1L, "TAKEN_NAME", "desc", List.of(), null, null);
+        ProfileDTO dto = new ProfileDTO(1L, "TAKEN_NAME", "desc", List.of(), null, null, null);
 
         assertThatThrownBy(() -> profileService.update(1L, dto))
                 .isInstanceOf(DuplicateEntityException.class)
@@ -282,7 +291,7 @@ class ProfileServiceTest {
     void update_nonExistentProfile_throwsEntityNotFoundException() {
         when(profileRepository.findById(999L)).thenReturn(Optional.empty());
 
-        ProfileDTO dto = new ProfileDTO(999L, "NAME", "desc", List.of(), null, null);
+        ProfileDTO dto = new ProfileDTO(999L, "NAME", "desc", List.of(), null, null, null);
 
         assertThatThrownBy(() -> profileService.update(999L, dto))
                 .isInstanceOf(EntityNotFoundException.class)
@@ -292,7 +301,7 @@ class ProfileServiceTest {
     @Test
     @DisplayName("update: duplicate actions throws ValidationException")
     void update_duplicateActions_throwsValidationException() {
-        ProfileDTO dto = new ProfileDTO(1L, "NAME", "desc", List.of(1L, 1L), null, null);
+        ProfileDTO dto = new ProfileDTO(1L, "NAME", "desc", List.of(1L, 1L), null, null, null);
 
         assertThatThrownBy(() -> profileService.update(1L, dto))
                 .isInstanceOf(ValidationException.class)
@@ -396,7 +405,7 @@ class ProfileServiceTest {
     @DisplayName("create: granting actions without PROFILE_GRANT throws AccessDeniedException")
     void create_withActionsWithoutGrantAuthority_throwsAccessDenied() {
         authenticateWith("PROFILE_WRITE");
-        ProfileDTO dto = new ProfileDTO(null, "EDITOR", "desc", List.of(10L), null, null);
+        ProfileDTO dto = new ProfileDTO(null, "EDITOR", "desc", List.of(10L), null, null, null);
 
         assertThatThrownBy(() -> profileService.create(dto))
                 .isInstanceOf(AccessDeniedException.class)
@@ -409,7 +418,7 @@ class ProfileServiceTest {
     @DisplayName("create: granting actions with PROFILE_GRANT succeeds")
     void create_withActionsWithGrantAuthority_succeeds() {
         authenticateWith("PROFILE_WRITE", "PROFILE_GRANT");
-        ProfileDTO dto = new ProfileDTO(null, "EDITOR", "desc", List.of(10L), null, null);
+        ProfileDTO dto = new ProfileDTO(null, "EDITOR", "desc", List.of(10L), null, null, null);
 
         when(profileRepository.existsByName("EDITOR")).thenReturn(false);
         Profile savedProfile = createProfileEntity(2L, "EDITOR", "desc");
@@ -430,7 +439,7 @@ class ProfileServiceTest {
         when(profileRepository.findById(1L)).thenReturn(Optional.of(profile));
         when(profile2ActionRepository.findByIdProfileId(1L)).thenReturn(Collections.emptyList());
 
-        ProfileDTO dto = new ProfileDTO(1L, "OLD_NAME", "desc", List.of(10L), null, null);
+        ProfileDTO dto = new ProfileDTO(1L, "OLD_NAME", "desc", List.of(10L), null, null, null);
 
         assertThatThrownBy(() -> profileService.update(1L, dto))
                 .isInstanceOf(AccessDeniedException.class)
@@ -447,7 +456,7 @@ class ProfileServiceTest {
         when(profileRepository.save(any(Profile.class))).thenReturn(profile);
         doNothing().when(profile2ActionRepository).deleteByIdProfileId(1L);
 
-        ProfileDTO dto = new ProfileDTO(1L, "OLD_NAME", "new desc", List.of(), null, null);
+        ProfileDTO dto = new ProfileDTO(1L, "OLD_NAME", "new desc", List.of(), null, null, null);
 
         ProfileDTO result = profileService.update(1L, dto);
 

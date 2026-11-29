@@ -15,11 +15,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.myorganization.template.core.repository.ReportRepository;
-import org.myorganization.template.core.repository.User2ReportRepository;
+import org.myorganization.template.core.repository.Profile2ReportRepository;
+import org.myorganization.template.core.repository.UserRepository;
 import org.myorganization.template.domain.dto.ReportDTO;
 import org.myorganization.template.domain.entity.Report;
+import org.myorganization.template.domain.entity.Profile;
+import org.myorganization.template.domain.entity.Profile2Report;
 import org.myorganization.template.domain.entity.User;
-import org.myorganization.template.domain.entity.User2Report;
 import org.myorganization.template.domain.enums.ExportFormat;
 import org.myorganization.template.domain.exception.AccessDeniedException;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
@@ -30,6 +32,7 @@ import org.springframework.data.domain.Pageable;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -39,13 +42,18 @@ class ReportServiceTest {
     private ReportRepository reportRepository;
 
     @Mock
-    private User2ReportRepository user2ReportRepository;
+    private Profile2ReportRepository profile2ReportRepository;
+
+    @Mock
+    private UserRepository userRepository;
+
+    private static final Long PROFILE_ID = 5L;
 
     private ReportService reportService;
 
     @BeforeEach
     void setUp() {
-        reportService = new ReportService(reportRepository, user2ReportRepository);
+        reportService = new ReportService(reportRepository, profile2ReportRepository, userRepository);
     }
 
     @Test
@@ -55,13 +63,10 @@ class ReportServiceTest {
         Report report1 = createReport(10L, "Sales Report", "Monthly sales");
         Report report2 = createReport(20L, "HR Report", "Employee data");
 
-        User user = new User();
-        user.setId(userId);
+        Profile2Report ur1 = givenUserWithProfile(userId, report1);
+        Profile2Report ur2 = new Profile2Report(ur1.getProfile(), report2);
 
-        User2Report ur1 = new User2Report(user, report1);
-        User2Report ur2 = new User2Report(user, report2);
-
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(List.of(ur1, ur2));
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(List.of(ur1, ur2));
 
         List<ReportDTO> result = reportService.findByUser(userId);
 
@@ -76,7 +81,8 @@ class ReportServiceTest {
     @DisplayName("findByUser: returns empty list when user has no reports")
     void findByUser_noReports_returnsEmptyList() {
         Long userId = 1L;
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(Collections.emptyList());
+        givenUserWithProfile(userId);
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(Collections.emptyList());
 
         List<ReportDTO> result = reportService.findByUser(userId);
 
@@ -89,12 +95,10 @@ class ReportServiceTest {
         Long reportId = 10L;
         Long userId = 1L;
         Report report = createReport(reportId, "Sales Report", "Monthly sales");
-        User user = new User();
-        user.setId(userId);
-        User2Report ur = new User2Report(user, report);
+        Profile2Report ur = givenUserWithProfile(userId, report);
 
         when(reportRepository.existsById(reportId)).thenReturn(true);
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(List.of(ur));
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(List.of(ur));
 
         var filters = reportService.getFilters(reportId, userId);
 
@@ -108,7 +112,8 @@ class ReportServiceTest {
         Long userId = 1L;
 
         when(reportRepository.existsById(reportId)).thenReturn(true);
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(Collections.emptyList());
+        givenUserWithProfile(userId);
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(Collections.emptyList());
 
         assertThatThrownBy(() -> reportService.getFilters(reportId, userId))
                 .isInstanceOf(AccessDeniedException.class)
@@ -135,12 +140,10 @@ class ReportServiceTest {
         Long reportId = 10L;
         Long userId = 1L;
         Report report = createReport(reportId, "Sales Report", "Monthly sales");
-        User user = new User();
-        user.setId(userId);
-        User2Report ur = new User2Report(user, report);
+        Profile2Report ur = givenUserWithProfile(userId, report);
 
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(List.of(ur));
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(List.of(ur));
 
         Pageable pageable = PageRequest.of(0, 10);
         Map<String, Object> filters = new HashMap<>();
@@ -159,7 +162,8 @@ class ReportServiceTest {
         Report report = createReport(reportId, "Sales Report", "Monthly sales");
 
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(Collections.emptyList());
+        givenUserWithProfile(userId);
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(Collections.emptyList());
 
         Pageable pageable = PageRequest.of(0, 10);
         Map<String, Object> filters = new HashMap<>();
@@ -192,12 +196,10 @@ class ReportServiceTest {
         Long reportId = 10L;
         Long userId = 1L;
         Report report = createReport(reportId, "Sales Report", "Monthly sales");
-        User user = new User();
-        user.setId(userId);
-        User2Report ur = new User2Report(user, report);
+        Profile2Report ur = givenUserWithProfile(userId, report);
 
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(List.of(ur));
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(List.of(ur));
 
         Map<String, Object> filters = new HashMap<>();
 
@@ -214,12 +216,10 @@ class ReportServiceTest {
         Long reportId = 10L;
         Long userId = 1L;
         Report report = createReport(reportId, "Sales Report", "Monthly sales");
-        User user = new User();
-        user.setId(userId);
-        User2Report ur = new User2Report(user, report);
+        Profile2Report ur = givenUserWithProfile(userId, report);
 
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(List.of(ur));
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(List.of(ur));
 
         Map<String, Object> filters = new HashMap<>();
 
@@ -236,12 +236,10 @@ class ReportServiceTest {
         Long reportId = 10L;
         Long userId = 1L;
         Report report = createReport(reportId, "Sales Report", "Monthly sales");
-        User user = new User();
-        user.setId(userId);
-        User2Report ur = new User2Report(user, report);
+        Profile2Report ur = givenUserWithProfile(userId, report);
 
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(List.of(ur));
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(List.of(ur));
 
         Map<String, Object> filters = new HashMap<>();
 
@@ -256,12 +254,10 @@ class ReportServiceTest {
         Long reportId = 10L;
         Long userId = 1L;
         Report report = createReport(reportId, "Sales Report", "Monthly sales");
-        User user = new User();
-        user.setId(userId);
-        User2Report ur = new User2Report(user, report);
+        Profile2Report ur = givenUserWithProfile(userId, report);
 
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(List.of(ur));
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(List.of(ur));
 
         Map<String, Object> filters = new HashMap<>();
 
@@ -278,7 +274,8 @@ class ReportServiceTest {
         Report report = createReport(reportId, "Sales Report", "Monthly sales");
 
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(Collections.emptyList());
+        givenUserWithProfile(userId);
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(Collections.emptyList());
 
         Map<String, Object> filters = new HashMap<>();
 
@@ -293,11 +290,9 @@ class ReportServiceTest {
         Long userId = 1L;
         Long reportId = 10L;
         Report report = createReport(reportId, "Test", null);
-        User user = new User();
-        user.setId(userId);
-        User2Report ur = new User2Report(user, report);
+        Profile2Report ur = givenUserWithProfile(userId, report);
 
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(List.of(ur));
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(List.of(ur));
 
         // Should not throw
         reportService.validateUserAccess(userId, reportId);
@@ -309,7 +304,8 @@ class ReportServiceTest {
         Long userId = 1L;
         Long reportId = 10L;
 
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(Collections.emptyList());
+        givenUserWithProfile(userId);
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(Collections.emptyList());
 
         assertThatThrownBy(() -> reportService.validateUserAccess(userId, reportId))
                 .isInstanceOf(AccessDeniedException.class)
@@ -380,12 +376,10 @@ class ReportServiceTest {
         Long reportId = 10L;
         Long userId = 1L;
         Report report = createReport(reportId, "Sales, Q1 \"final\"", "Line1\nLine2");
-        User user = new User();
-        user.setId(userId);
-        User2Report ur = new User2Report(user, report);
+        Profile2Report ur = givenUserWithProfile(userId, report);
 
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(List.of(ur));
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(List.of(ur));
 
         byte[] result = reportService.export(reportId, userId, new HashMap<>(), ExportFormat.CSV);
 
@@ -400,11 +394,9 @@ class ReportServiceTest {
         Long reportId = 10L;
         Long userId = 1L;
         Report report = createReport(reportId, "=cmd|' /C calc'!A0", "@SUM(1+1)");
-        User user = new User();
-        user.setId(userId);
-        User2Report ur = new User2Report(user, report);
+        Profile2Report ur = givenUserWithProfile(userId, report);
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(List.of(ur));
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(List.of(ur));
 
         String csv = new String(reportService.export(reportId, userId, new HashMap<>(), ExportFormat.CSV));
 
@@ -418,16 +410,57 @@ class ReportServiceTest {
         Long reportId = 10L;
         Long userId = 1L;
         Report report = createReport(reportId, "Sales", null);
-        User user = new User();
-        user.setId(userId);
-        User2Report ur = new User2Report(user, report);
+        Profile2Report ur = givenUserWithProfile(userId, report);
 
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
-        when(user2ReportRepository.findByIdUserId(userId)).thenReturn(List.of(ur));
+        when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(List.of(ur));
 
         byte[] result = reportService.export(reportId, userId, new HashMap<>(), ExportFormat.TXT);
 
         assertThat(new String(result)).contains("Description: N/A");
+    }
+
+    @Test
+    @DisplayName("findByUser: user without profile returns empty list without querying associations")
+    void findByUser_userWithoutProfile_returnsEmptyList() {
+        Long userId = 1L;
+        User user = new User();
+        user.setId(userId);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        List<ReportDTO> result = reportService.findByUser(userId);
+
+        assertThat(result).isEmpty();
+        verifyNoInteractions(profile2ReportRepository);
+    }
+
+    @Test
+    @DisplayName("validateUserAccess: user without profile throws AccessDeniedException")
+    void validateUserAccess_userWithoutProfile_throwsAccessDeniedException() {
+        Long userId = 1L;
+        User user = new User();
+        user.setId(userId);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        assertThatThrownBy(() -> reportService.validateUserAccess(userId, 10L))
+                .isInstanceOf(AccessDeniedException.class)
+                .hasMessageContaining("does not have access");
+        verifyNoInteractions(profile2ReportRepository);
+    }
+
+    private Profile2Report givenUserWithProfile(Long userId, Report report) {
+        Profile profile = givenUserWithProfile(userId);
+        return new Profile2Report(profile, report);
+    }
+
+    private Profile givenUserWithProfile(Long userId) {
+        Profile profile = new Profile();
+        profile.setId(PROFILE_ID);
+        User user = new User();
+        user.setId(userId);
+        user.setProfile(profile);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        return profile;
     }
 
     private Report createReport(Long id, String name, String description) {

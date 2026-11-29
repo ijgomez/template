@@ -152,7 +152,9 @@ El código de cada acción sigue el formato `<IDENTIFICADOR>_<SUFIJO>`, donde el
 
 Las acciones gobiernan qué opciones de menú ve cada usuario en el frontend (ver el mapeo menú → acción en [navigation.md](../frontend/navigation.md)):
 
-1. **Informes**: el acceso a la sección y al catálogo requiere `REPORT_READ` (menú, `GET /api/v1/reports/**`), mientras que ejecutar o exportar requiere además `REPORT_EXECUTE`. La visibilidad de cada informe individual depende de la relación `user2report` del usuario: solo se muestran y pueden consultarse (`/{id}/filters`) los informes asignados.
+1. **Informes**: el acceso a la sección y al catálogo requiere `REPORT_READ` (menú, `GET /api/v1/reports/**`), mientras que ejecutar o exportar requiere además `REPORT_EXECUTE`. La visibilidad de cada informe individual depende de los informes asociados al **perfil** del usuario (`profile2report`): solo se muestran y pueden consultarse (`/{id}/filters`, `/{id}/execute`, `/{id}/export/{format}`) los informes de su perfil. Un usuario sin perfil, o con un perfil sin informes, no ve ninguno y recibe `403` al acceder a un informe concreto. Los informes visibles se resuelven en base de datos en cada petición, no desde claims del JWT.
+
+   Los endpoints de catálogo `GET /api/v1/reports/all` y `GET /api/v1/reports/search` (que alimentan el selector de informes del formulario de perfil) se autorizan con `REPORT_READ`, `PROFILE_READ` o `PROFILE_WRITE`. Asociar o retirar informes de un perfil exige la autoridad `PROFILE_GRANT` (segregación de funciones, SEC-07) cuando el conjunto de informes cambia; editar solo el nombre o la descripción no la requiere.
 
 2. **Interfaces**: toda la sección (Monitor y Configuración) se gobierna con una única acción (`INTERFACES_READ`).
 
@@ -293,6 +295,8 @@ Entre otras:
 - Modificación de usuarios.
 - Cambios de permisos.
 - Operaciones administrativas.
+
+Los cambios de informes de un perfil se auditan con `@Auditable` (sección `SECURITY`, entidad `Profile`) en `ProfileService`. Para registrar en el campo de detalle los identificadores de informe añadidos y retirados, el servicio fija el texto mediante `AuditDetailContext` (`core/audit`), un contexto de hilo que `AuditAspect` consume al registrar la entrada tras una operación exitosa (si la operación falla, no se registra y el contexto se limpia). El registro se realiza dentro de la misma transacción que la operación auditada.
 
 La auditoría se documenta en el módulo correspondiente.
 

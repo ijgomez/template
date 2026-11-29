@@ -128,7 +128,7 @@ test.describe.serial('Reports execution', () => {
  *
  * Cubre RNF-RPT-8 y el caso TC-RPT-11: la lectura del catálogo requiere
  * `REPORT_READ`, la ejecución/exportación sigue requiriendo `REPORT_EXECUTE`
- * y, además, el informe debe estar asignado al usuario (`user2report`) para
+ * y, además, el informe debe estar asignado al Perfil del usuario (`profile2report`) para
  * consultar sus filtros, verlo en el menú y poder ejecutarlo.
  *
  * El setup crea perfiles y usuarios aislados vía API con el administrador; el
@@ -139,7 +139,7 @@ test.describe.serial('Reports access control (SEC-08)', () => {
   const password = 'Test1234!';
   // Solo REPORT_READ, sin informes asignados.
   const readerUser = `e2e_rpt_reader_${suffix}`;
-  // REPORT_READ + informe 1 asignado.
+  // REPORT_READ + informe 1 asignado a su Perfil.
   const assignedUser = `e2e_rpt_assigned_${suffix}`;
   // REPORT_EXECUTE + informe 1 asignado (sin REPORT_READ).
   const executorUser = `e2e_rpt_exec_${suffix}`;
@@ -160,23 +160,32 @@ test.describe.serial('Reports access control (SEC-08)', () => {
     const readerProfile = await apiCreateProfile(request, adminToken, `e2e_rpt_reader_${suffix}`, [
       'REPORT_READ',
     ]);
-    const executorProfile = await apiCreateProfile(request, adminToken, `e2e_rpt_exec_${suffix}`, [
-      'REPORT_EXECUTE',
-    ]);
-    profileIds.push(readerProfile, executorProfile);
+    const assignedProfile = await apiCreateProfile(
+      request,
+      adminToken,
+      `e2e_rpt_assigned_${suffix}`,
+      ['REPORT_READ'],
+      [1],
+    );
+    const executorProfile = await apiCreateProfile(
+      request,
+      adminToken,
+      `e2e_rpt_exec_${suffix}`,
+      ['REPORT_EXECUTE'],
+      [1],
+    );
+    profileIds.push(readerProfile, assignedProfile, executorProfile);
 
     await apiCreateUser(request, adminToken, { username: readerUser, password, profileId: readerProfile });
     await apiCreateUser(request, adminToken, {
       username: assignedUser,
       password,
-      profileId: readerProfile,
-      reportIds: [1],
+      profileId: assignedProfile,
     });
     await apiCreateUser(request, adminToken, {
       username: executorUser,
       password,
       profileId: executorProfile,
-      reportIds: [1],
     });
 
     readerToken = await apiLogin(request, readerUser, password);
@@ -265,6 +274,28 @@ test.describe.serial('Reports access control (SEC-08)', () => {
       data: {},
     });
     expect(allowed.status()).toBe(200);
+  });
+
+  test('TC-RPT-11 should list only the reports of the user profile and deny an unassociated one', async ({
+    request,
+  }) => {
+    // Arrange: id de un informe del catálogo que no pertenece al Perfil del usuario
+    const catalog = await request.get(`${reportsUrl}/all`, { headers: authHeaders(adminToken) });
+    expect(catalog.status()).toBe(200);
+    const catalogIds = ((await catalog.json()) as { id: number }[]).map((report) => report.id);
+    const unassociatedId = catalogIds.find((id) => id !== 1);
+    expect(unassociatedId, 'el catálogo debe tener otro informe además del 1').toBeDefined();
+
+    // Act
+    const visible = await request.get(reportsUrl, { headers: authHeaders(assignedToken) });
+    const denied = await request.get(`${reportsUrl}/${unassociatedId}/filters`, {
+      headers: authHeaders(assignedToken),
+    });
+
+    // Assert: solo el informe del Perfil y 403 en el no asociado
+    expect(visible.status()).toBe(200);
+    expect(((await visible.json()) as { id: number }[]).map((report) => report.id)).toEqual([1]);
+    expect(denied.status()).toBe(403);
   });
 
   test('TC-RPT-11 should hide unassigned reports in the sidebar menu', async ({ page }) => {

@@ -80,6 +80,7 @@ export class ProfileListComponent implements OnInit {
   // Detail / Form state
   readonly formProfile = signal<Profile>({ id: null, name: '', description: '', actions: [] });
   readonly formActionIds = signal<number[]>([]);
+  readonly formReportIds = signal<number[]>([]);
   readonly formMode = signal<'create' | 'edit' | 'view'>('create');
 
   // Delete confirmation
@@ -116,6 +117,7 @@ export class ProfileListComponent implements OnInit {
       if (this.viewMode() !== 'create') {
         this.formProfile.set({ id: null, name: '', description: '', actions: [] });
         this.formActionIds.set([]);
+        this.formReportIds.set([]);
         this.formMode.set('create');
         this.viewMode.set('create');
       }
@@ -127,6 +129,7 @@ export class ProfileListComponent implements OnInit {
       const apply = (profile: Profile) => {
         this.formProfile.set({ ...profile });
         this.formActionIds.set(profile.actionIds ?? profile.actions?.map((a) => a.id) ?? []);
+        this.formReportIds.set(profile.reportIds ?? []);
         this.formMode.set(view === 'edit' ? 'edit' : 'view');
         this.viewMode.set(view === 'edit' ? 'edit' : 'detail');
       };
@@ -298,6 +301,7 @@ export class ProfileListComponent implements OnInit {
     this.formProfile.set({ ...profile });
     const ids = profile.actionIds ?? profile.actions?.map((a) => a.id) ?? [];
     this.formActionIds.set(ids);
+    this.formReportIds.set(profile.reportIds ?? []);
     this.formMode.set('view');
     this.viewMode.set('detail');
     this.navigateToView('detail', profile.id);
@@ -306,6 +310,7 @@ export class ProfileListComponent implements OnInit {
   showCreateForm(): void {
     this.formProfile.set({ id: null, name: '', description: '', actions: [] });
     this.formActionIds.set([]);
+    this.formReportIds.set([]);
     this.formMode.set('create');
     this.viewMode.set('create');
     this.navigateToView('create', null);
@@ -315,6 +320,7 @@ export class ProfileListComponent implements OnInit {
     this.formProfile.set({ ...profile });
     const ids = profile.actionIds ?? profile.actions?.map((a) => a.id) ?? [];
     this.formActionIds.set(ids);
+    this.formReportIds.set(profile.reportIds ?? []);
     this.formMode.set('edit');
     this.viewMode.set('edit');
     this.navigateToView('edit', profile.id);
@@ -339,14 +345,15 @@ export class ProfileListComponent implements OnInit {
 
   // ─── CRUD Actions ──────────────────────────────────────────
 
-  saveProfile(event: { profile: Profile; actionIds: number[] }): void {
-    const { profile, actionIds } = event;
+  saveProfile(event: { profile: Profile; actionIds: number[]; reportIds: number[] }): void {
+    const { profile, actionIds, reportIds } = event;
 
     const payload = {
       id: profile.id,
       name: profile.name,
       description: profile.description ?? null,
       actionIds,
+      reportIds,
     };
 
     const isEdit = this.formMode() === 'edit';

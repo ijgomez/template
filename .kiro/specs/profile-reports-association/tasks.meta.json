@@ -1,0 +1,591 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Crear entidades de dominio y actualizar DTO": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986144957
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986149412
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986193614
+      }
+    ],
+    "1.2 Crear changesets Liquibase de esquema y migración de datos": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145022
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986198318
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986232223
+      }
+    ],
+    "1.3 Crear semilla local y regenerar scripts SQL": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145066
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986235087
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986305418
+      }
+    ],
+    "1.4 Escribir test unitario de `Profile2ReportPK`": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145090
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986309012
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986430678
+      }
+    ],
+    "1.5 Escribir test de integración de la migración con Testcontainers": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145119
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986309047
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986431337
+      }
+    ],
+    "2.1 Crear `Profile2ReportRepository` y eliminar `User2ReportRepository`": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145146
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986198353
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986232702
+      }
+    ],
+    "2.2 Adaptar `ReportService` al acceso por perfil": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145169
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986235818
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986304113
+      }
+    ],
+    "2.3 Adaptar `ProfileService` para gestionar `reportIds`": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145195
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986236323
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986304939
+      }
+    ],
+    "2.4 Retirar los informes de `UserService`": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145215
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986236830
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986303706
+      }
+    ],
+    "2.5 Actualizar tests existentes de `core`": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145238
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986309722
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986431922
+      }
+    ],
+    "2.6 Escribir property test de informes visibles": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145262
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986310274
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986432830
+      }
+    ],
+    "2.7 Escribir property test de control de acceso": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145285
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986310811
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986433062
+      }
+    ],
+    "2.8 Escribir property test de ida y vuelta de informes de perfil": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145307
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986435386
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986507601
+      }
+    ],
+    "2.9 Escribir property test de idempotencia de la actualización": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145332
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986436179
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986508402
+      }
+    ],
+    "2.10 Escribir property test de duplicados en `reportIds`": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145357
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986436746
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986509238
+      }
+    ],
+    "2.11 Escribir property test de `PROFILE_GRANT` sobre informes": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145380
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986437559
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986510003
+      }
+    ],
+    "2.12 Escribir tests unitarios de `ProfileService` con `reportIds`": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145403
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986438032
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986510530
+      }
+    ],
+    "3. Checkpoint - Verificar backend de dominio y core": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145422
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986513520
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986553287
+      }
+    ],
+    "4.1 Ajustar `SecurityConfig` para el catálogo de informes": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145446
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986555947
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986628266
+      }
+    ],
+    "4.2 Actualizar tests existentes de `webapp`": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145474
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986633135
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986705463
+      }
+    ],
+    "4.3 Escribir test de integración de `PROFILE_GRANT` sobre `reportIds`": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145497
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986633168
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986706138
+      }
+    ],
+    "5.1 Actualizar modelos y servicios del cliente": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145520
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986556536
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986628902
+      }
+    ],
+    "5.2 Añadir la sección de informes a `profile-form`": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145544
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986633388
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986706935
+      }
+    ],
+    "5.3 Retirar los informes de `user-form`, `user-list` y `user-me`": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145565
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986634205
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986707735
+      }
+    ],
+    "5.4 Actualizar i18n": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145588
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986634787
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986708297
+      }
+    ],
+    "5.5 Actualizar specs de Vitest": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145611
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986711617
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986817031
+      }
+    ],
+    "6.1 Actualizar page objects y fixtures": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145632
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986711645
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986817716
+      }
+    ],
+    "6.2 Actualizar los casos E2E": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145655
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986821479
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986982607
+      }
+    ],
+    "7.1 Actualizar documentación funcional": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145679
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986821546
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986981695
+      }
+    ],
+    "7.2 Actualizar documentación técnica y de especificación": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145703
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986821740
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986981729
+      }
+    ],
+    "7.3 Actualizar notas de versión": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145724
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986822532
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986981973
+      }
+    ],
+    "8. Checkpoint final - Ensure all tests pass": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986145749
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986984963
+      },
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795987122015
+      }
+    ],
+    "1. Modelo de datos y migración Liquibase": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986431361
+      }
+    ],
+    "2. Capa core: repositorio y servicios": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986510556
+      }
+    ],
+    "4. Capa webapp: seguridad y tests": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986706167
+      }
+    ],
+    "5. Dashboard Angular": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986817063
+      }
+    ],
+    "7. Documentación": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986981999
+      }
+    ],
+    "6. Pruebas E2E con Playwright": [
+      {
+        "executionId": "feb39a2e-1757-4f0d-bafb-a1abade59352",
+        "chatSessionId": "sess_484f596d-e9cc-4013-a5f9-3c197d21f03f",
+        "timestamp": 1795986982637
+      }
+    ]
+  }
+}

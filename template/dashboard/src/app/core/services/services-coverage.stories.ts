@@ -18,7 +18,6 @@ const mockUser: UserDTO = {
   email: 'demo@example.com',
   profileId: 2,
   profileName: 'Admin',
-  reportIds: [10],
   lastAccess: null,
   createdAt: null,
   lastModifiedAt: null,
@@ -87,7 +86,6 @@ class UserServiceCoverageHarnessComponent {
     this.userService.update(1, mockUser).subscribe(() => this.calls++);
     this.userService.delete(1).subscribe(() => this.calls++);
     this.userService.getProfiles().subscribe(() => this.calls++);
-    this.userService.getReports().subscribe(() => this.calls++);
   }
 }
 

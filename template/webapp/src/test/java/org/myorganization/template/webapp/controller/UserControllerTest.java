@@ -11,7 +11,6 @@ import org.myorganization.template.domain.criteria.UserCriteria;
 import org.myorganization.template.domain.dto.UserDTO;
 import org.myorganization.template.domain.exception.DuplicateEntityException;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
-import org.myorganization.template.domain.exception.ValidationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -99,9 +98,9 @@ class UserControllerTest {
     @Test
     void create_shouldReturn201WithCreatedUser() {
         UserDTO input = new UserDTO(null, "newuser", "password", "New", "User", "new@mail.com",
-                null, 1L, null, List.of(1L, 2L), null, null, null);
+                null, 1L, null, null, null, null);
         UserDTO created = new UserDTO(1L, "newuser", null, "New", "User", "new@mail.com",
-                null, 1L, "Admin", List.of(1L, 2L), OffsetDateTime.now(), OffsetDateTime.now(), null);
+                null, 1L, "Admin", OffsetDateTime.now(), OffsetDateTime.now(), null);
         when(userService.create(input)).thenReturn(created);
 
         ResponseEntity<UserDTO> response = userController.create(input);
@@ -116,23 +115,11 @@ class UserControllerTest {
     @Test
     void create_withDuplicateUsername_shouldThrowDuplicateEntityException() {
         UserDTO input = new UserDTO(null, "admin", "password", "A", "B", null,
-                null, null, null, List.of(), null, null, null);
+                null, null, null, null, null, null);
         when(userService.create(input)).thenThrow(new DuplicateEntityException("User", "username", "admin"));
 
         assertThatThrownBy(() -> userController.create(input))
                 .isInstanceOf(DuplicateEntityException.class);
-    }
-
-    @Test
-    void create_withDuplicateReports_shouldThrowValidationException() {
-        UserDTO input = new UserDTO(null, "user1", "pass", "A", "B", null,
-                null, null, null, List.of(1L, 1L), null, null, null);
-        when(userService.create(input))
-                .thenThrow(new ValidationException("Report list contains duplicates"));
-
-        assertThatThrownBy(() -> userController.create(input))
-                .isInstanceOf(ValidationException.class)
-                .hasMessageContaining("duplicates");
     }
 
     @Test
@@ -159,9 +146,9 @@ class UserControllerTest {
     @Test
     void update_shouldReturnUpdatedUser() {
         UserDTO input = new UserDTO(1L, "admin", null, "Updated", "Name", "updated@mail.com",
-                null, 2L, null, List.of(3L), null, null, null);
+                null, 2L, null, null, null, null);
         UserDTO updated = new UserDTO(1L, "admin", null, "Updated", "Name", "updated@mail.com",
-                null, 2L, "Editor", List.of(3L), OffsetDateTime.now(), OffsetDateTime.now(), null);
+                null, 2L, "Editor", OffsetDateTime.now(), OffsetDateTime.now(), null);
         when(userService.update(1L, input)).thenReturn(updated);
 
         ResponseEntity<UserDTO> response = userController.update(1L, input);
@@ -175,7 +162,7 @@ class UserControllerTest {
     @Test
     void update_notFound_shouldThrowEntityNotFoundException() {
         UserDTO input = new UserDTO(99L, "ghost", null, "A", "B", null,
-                null, null, null, List.of(), null, null, null);
+                null, null, null, null, null, null);
         when(userService.update(99L, input)).thenThrow(new EntityNotFoundException("User", 99L));
 
         assertThatThrownBy(() -> userController.update(99L, input))
@@ -221,9 +208,9 @@ class UserControllerTest {
         when(userService.findByUsername("admin")).thenReturn(currentUser);
 
         UserDTO input = new UserDTO(null, null, null, "NewFirst", "NewLast", "new@mail.com",
-                null, null, null, null, null, null, null);
+                null, null, null, null, null, null);
         UserDTO updated = new UserDTO(1L, "admin", null, "NewFirst", "NewLast", "new@mail.com",
-                null, 1L, "Admin", List.of(1L), OffsetDateTime.now(), OffsetDateTime.now(), null);
+                null, 1L, "Admin", OffsetDateTime.now(), OffsetDateTime.now(), null);
         when(userService.updateProfile(1L, input)).thenReturn(updated);
 
         ResponseEntity<UserDTO> response = userController.updateMyProfile(input);
@@ -245,7 +232,7 @@ class UserControllerTest {
 
     private UserDTO sampleUser(Long id) {
         return new UserDTO(id, "admin", null, "Admin", "User", "admin@mail.com",
-                OffsetDateTime.now(), 1L, "Admin", List.of(1L), OffsetDateTime.now(), OffsetDateTime.now(), null);
+                OffsetDateTime.now(), 1L, "Admin", OffsetDateTime.now(), OffsetDateTime.now(), null);
     }
 
 }

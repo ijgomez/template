@@ -207,20 +207,7 @@
       "editTitle": "Editar Usuario",
       "selectProfile": "Seleccione un perfil…",
       "sectionGeneral": "Datos generales",
-      "sectionReports": "Informes asignados",
-      "lockedHint": "Bloquea el acceso de la cuenta de forma indefinida hasta que se desmarque.",
-      "filterReports": "Filtrar…",
-      "addReport": "Añadir informe",
-      "removeReport": "Eliminar informe",
-      "modal": {
-        "title": "Seleccionar informes",
-        "search": "Buscar informe…",
-        "selectAll": "Seleccionar todos",
-        "selectReport": "Seleccionar informe",
-        "selected": "seleccionados",
-        "accept": "Aceptar",
-        "paginationLabel": "Paginación de selección de informes"
-      }
+      "lockedHint": "Bloquea el acceso de la cuenta de forma indefinida hasta que se desmarque."
     },
     "delete": {
       "confirmTitle": "Eliminar Usuario",
@@ -260,7 +247,20 @@
       "sectionActions": "Acciones asignadas",
       "filterActions": "Filtrar…",
       "addAction": "Añadir acción",
-      "removeAction": "Eliminar acción"
+      "removeAction": "Eliminar acción",
+      "sectionReports": "Informes asignados",
+      "filterReports": "Filtrar…",
+      "addReport": "Añadir informe",
+      "removeReport": "Eliminar informe",
+      "modal": {
+        "title": "Seleccionar informes",
+        "search": "Buscar informe…",
+        "selectAll": "Seleccionar todos",
+        "selectReport": "Seleccionar informe",
+        "selected": "seleccionados",
+        "accept": "Aceptar",
+        "paginationLabel": "Paginación de selección de informes"
+      }
     },
     "delete": {
       "confirmTitle": "Eliminar Perfil",

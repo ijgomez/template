@@ -178,7 +178,7 @@ class PaginationMetadataConsistencyTest {
             List<UserDTO> users = new ArrayList<>();
             for (int i = 0; i < count; i++) {
                 users.add(new UserDTO((long) (i + 1), "user" + i, null, "First" + i, "Last" + i,
-                        "user" + i + "@mail.com", null, 1L, "Admin", List.of(), OffsetDateTime.now(), OffsetDateTime.now(), null));
+                        "user" + i + "@mail.com", null, 1L, "Admin", OffsetDateTime.now(), OffsetDateTime.now(), null));
             }
             return users;
         }
@@ -235,7 +235,7 @@ class PaginationMetadataConsistencyTest {
             List<ProfileDTO> profiles = new ArrayList<>();
             for (int i = 0; i < count; i++) {
                 profiles.add(new ProfileDTO((long) (i + 1), "Profile" + i, "Desc" + i,
-                        List.of(), OffsetDateTime.now(), OffsetDateTime.now()));
+                        List.of(), List.of(), OffsetDateTime.now(), OffsetDateTime.now()));
             }
             return profiles;
         }
@@ -443,14 +443,14 @@ class PaginationMetadataConsistencyTest {
             Page<UserDTO> userPage = new PageImpl<>(
                     IntStream.range(0, size)
                             .mapToObj(i -> new UserDTO((long) i, "u" + i, null, "F", "L", null,
-                                    null, 1L, null, List.of(), null, null, null))
+                                    null, 1L, null, null, null, null))
                             .toList(),
                     pageable, totalElements);
 
             // Profile page
             Page<ProfileDTO> profilePage = new PageImpl<>(
                     IntStream.range(0, size)
-                            .mapToObj(i -> new ProfileDTO((long) i, "P" + i, null, List.of(), null, null))
+                            .mapToObj(i -> new ProfileDTO((long) i, "P" + i, null, List.of(), List.of(), null, null))
                             .toList(),
                     pageable, totalElements);
 
@@ -484,7 +484,7 @@ class PaginationMetadataConsistencyTest {
             Page<UserDTO> page = new PageImpl<>(
                     IntStream.range(0, size)
                             .mapToObj(i -> new UserDTO((long) i, "u" + i, null, null, null, null,
-                                    null, null, null, List.of(), null, null, null))
+                                    null, null, null, null, null, null))
                             .toList(),
                     pageable, totalElements);
 
@@ -502,7 +502,7 @@ class PaginationMetadataConsistencyTest {
             Pageable pageable = PageRequest.of(0, size);
 
             Page<UserDTO> page = new PageImpl<>(
-                    List.of(new UserDTO(1L, "u1", null, null, null, null, null, null, null, List.of(), null, null, null)),
+                    List.of(new UserDTO(1L, "u1", null, null, null, null, null, null, null, null, null, null)),
                     pageable, totalElements);
 
             assertThat(page.getTotalPages()).isEqualTo((int) totalElements);

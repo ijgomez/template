@@ -7,13 +7,23 @@ import { of } from 'rxjs';
 import { ProfileFormComponent } from './profile-form.component';
 import { Profile } from '../../models/profile.model';
 import { ProfileService } from '../../../../core/services/profile.service';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ReportService } from '../../../../core/services/report.service';
 
 describe('ProfileFormComponent', () => {
   let component: ProfileFormComponent;
   let fixture: ComponentFixture<ProfileFormComponent>;
   const profileServiceMock = { findByCriteria: vi.fn(), findAllActions: vi.fn() };
+  const reportServiceMock = { findAll: vi.fn(), search: vi.fn() };
+  const authServiceMock = { hasAction: vi.fn() };
 
   beforeEach(() => {
+    reportServiceMock.findAll.mockReset();
+    reportServiceMock.findAll.mockReturnValue(of([{ id: 10, name: 'Sales' }, { id: 11, name: 'Stock' }]));
+    reportServiceMock.search.mockReset();
+    reportServiceMock.search.mockReturnValue(of({ content: [], totalElements: 0 }));
+    authServiceMock.hasAction.mockReset();
+    authServiceMock.hasAction.mockReturnValue(true);
     profileServiceMock.findByCriteria.mockReset();
     profileServiceMock.findByCriteria.mockReturnValue(of({ content: [] }));
     profileServiceMock.findAllActions.mockReset();
@@ -43,12 +53,14 @@ describe('ProfileFormComponent', () => {
     fixture.detectChanges();
   }
 
-  async function setup(mode: 'create' | 'edit' | 'view' = 'create', profile: Profile = buildProfile(), actionIds: number[] = [1, 2]): Promise<void> {
+  async function setup(mode: 'create' | 'edit' | 'view' = 'create', profile: Profile = buildProfile(), actionIds: number[] = [1, 2], reportIds: number[] = []): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [ProfileFormComponent],
       providers: [
         provideTranslateService({ lang: 'en', fallbackLang: 'en' }),
         { provide: ProfileService, useValue: profileServiceMock },
+        { provide: ReportService, useValue: reportServiceMock },
+        { provide: AuthService, useValue: authServiceMock },
       ],
     }).compileComponents();
 
@@ -57,6 +69,7 @@ describe('ProfileFormComponent', () => {
     fixture.componentRef.setInput('mode', mode);
     fixture.componentRef.setInput('profile', profile);
     fixture.componentRef.setInput('actionIds', actionIds);
+    fixture.componentRef.setInput('reportIds', reportIds);
     fixture.detectChanges();
   }
 
@@ -122,11 +135,57 @@ describe('ProfileFormComponent', () => {
 
     component.updateField('description', 'Nueva descripción');
     component.selectedActionIds.set([8, 9]);
+    component.selectedReportIds.set([10, 11]);
     component.onSubmit();
 
     expect(saveSpy).toHaveBeenCalledWith({
       profile: expect.objectContaining({ name: 'Gestor', description: 'Nueva descripción' }),
       actionIds: [8, 9],
+      reportIds: [10, 11],
+    });
+  });
+
+  describe('reports section', () => {
+    const addBtn = () => fixture.nativeElement.querySelector('[data-testid="profile-reports-btn-add"]');
+    const removeBtn = () => fixture.nativeElement.querySelector('[data-testid="profile-reports-btn-remove-0"]');
+
+    it('should render the section with the received reportIds in edit mode', async () => {
+      await setup('edit', buildProfile(), [], [10, 11]);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-testid="profile-reports"]')).toBeTruthy();
+      expect(component.selectedReportIds()).toEqual([10, 11]);
+      expect(fixture.nativeElement.querySelector('[data-testid="profile-reports-item-0"]')).toBeTruthy();
+    });
+
+    it('should show add and remove with PROFILE_GRANT in edit mode', async () => {
+      await setup('edit', buildProfile(), [], [10]);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(component.canEditReports()).toBe(true);
+      expect(addBtn()).toBeTruthy();
+      expect(removeBtn()).toBeTruthy();
+    });
+
+    it('should hide add and remove without PROFILE_GRANT', async () => {
+      authServiceMock.hasAction.mockReturnValue(false);
+      await setup('edit', buildProfile(), [], [10]);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(component.canEditReports()).toBe(false);
+      expect(fixture.nativeElement.querySelector('[data-testid="profile-reports"]')).toBeTruthy();
+      expect(addBtn()).toBeNull();
+      expect(removeBtn()).toBeNull();
+    });
+
+    it('should hide add and remove in readonly mode even with PROFILE_GRANT', async () => {
+      await setup('view', buildProfile(), [], [10]);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(component.canEditReports()).toBe(false);
+      expect(fixture.nativeElement.querySelector('[data-testid="profile-reports"]')).toBeTruthy();
+      expect(addBtn()).toBeNull();
+      expect(removeBtn()).toBeNull();
     });
   });
 

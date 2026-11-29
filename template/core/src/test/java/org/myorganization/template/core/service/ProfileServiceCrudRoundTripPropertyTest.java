@@ -13,6 +13,8 @@ import net.jqwik.api.Provide;
 import org.mockito.Mockito;
 import org.myorganization.template.core.repository.ActionRepository;
 import org.myorganization.template.core.repository.Profile2ActionRepository;
+import org.myorganization.template.core.repository.Profile2ReportRepository;
+import org.myorganization.template.core.repository.ReportRepository;
 import org.myorganization.template.core.repository.ProfileRepository;
 import org.myorganization.template.domain.dto.ProfileDTO;
 import org.myorganization.template.domain.entity.Action;
@@ -38,9 +40,12 @@ class ProfileServiceCrudRoundTripPropertyTest {
     private final ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
     private final Profile2ActionRepository profile2ActionRepository = Mockito.mock(Profile2ActionRepository.class);
     private final ActionRepository actionRepository = Mockito.mock(ActionRepository.class);
+    private final Profile2ReportRepository profile2ReportRepository = Mockito.mock(Profile2ReportRepository.class);
+    private final ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
 
     private final ProfileService profileService = new ProfileService(
-            profileRepository, profile2ActionRepository, actionRepository);
+            profileRepository, profile2ActionRepository, actionRepository,
+                profile2ReportRepository, reportRepository);
 
     @Property
     void crudRoundTripPreservesProfileData(@ForAll("validProfileDTOs") ProfileDTO inputDto) {
@@ -122,6 +127,6 @@ class ProfileServiceCrudRoundTripPropertyTest {
 
         return Combinators.combine(names, descriptions, actionIdLists)
                 .as((name, description, actionIds) ->
-                        new ProfileDTO(null, name, description, actionIds, null, null));
+                        new ProfileDTO(null, name, description, actionIds, null, null, null));
     }
 }

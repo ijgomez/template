@@ -12,33 +12,33 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Join table entity representing the many-to-many relationship between User and Report.
+ * Join table entity representing the many-to-many relationship between Profile and Report.
  */
 @Entity
-@Table(name = "user2report")
+@Table(name = "profile2report")
 @Getter
 @Setter
-public class User2Report {
+public class Profile2Report {
 
     @EmbeddedId
-    private User2ReportPK id;
+    private Profile2ReportPK id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @MapsId("userId")
-    @JoinColumn(name = "user_fk")
-    private User user;
+    @MapsId("profileId")
+    @JoinColumn(name = "profile_fk")
+    private Profile profile;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("reportId")
     @JoinColumn(name = "report_fk")
     private Report report;
 
-    public User2Report() {
+    public Profile2Report() {
     }
 
-    public User2Report(User user, Report report) {
-        this.user = user;
+    public Profile2Report(Profile profile, Report report) {
+        this.profile = profile;
         this.report = report;
-        this.id = new User2ReportPK(user.getId(), report.getId());
+        this.id = new Profile2ReportPK(profile.getId(), report.getId());
     }
 }

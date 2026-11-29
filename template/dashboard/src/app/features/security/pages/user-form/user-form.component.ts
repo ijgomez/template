@@ -9,7 +9,6 @@ import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
 import { UnsavedChangesDirective } from '../../../../shared/directives/unsaved-changes.directive';
 import { TpEditButtonComponent } from '../../../../shared/components/edit-button';
 import { TpDeleteButtonComponent } from '../../../../shared/components/delete-button';
-import { TpReportSelectedListComponent } from '../../../reports/components/report-selected-list';
 import { TpProfileSelectComponent } from '../../../../shared/components/profile-select';
 import { UserDTO } from '../../../../core/models/user.model';
 import { UserService } from '../../../../core/services/user.service';
@@ -23,7 +22,7 @@ type FormMode = 'create' | 'edit' | 'view';
 @Component({
   selector: 'app-user-form',
   standalone: true,
-  imports: [UnsavedChangesDirective, CommonModule, FormsModule, TranslatePipe, LocalDatePipe, TpEditButtonComponent, TpDeleteButtonComponent, TpReportSelectedListComponent, TpProfileSelectComponent],
+  imports: [UnsavedChangesDirective, CommonModule, FormsModule, TranslatePipe, LocalDatePipe, TpEditButtonComponent, TpDeleteButtonComponent, TpProfileSelectComponent],
   templateUrl: './user-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -127,7 +126,6 @@ export class UserFormComponent {
     lastName: null,
     email: null,
     profileId: null,
-    reportIds: [],
     lastAccess: null,
     createdAt: null,
     lastModifiedAt: null,

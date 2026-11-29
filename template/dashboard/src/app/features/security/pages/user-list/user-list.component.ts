@@ -451,7 +451,6 @@ export class UserListComponent implements OnInit {
       lastName: null,
       email: null,
       profileId: null,
-      reportIds: [],
       lastAccess: null,
       createdAt: null,
       lastModifiedAt: null,

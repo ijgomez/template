@@ -1,6 +1,5 @@
 package org.myorganization.template.core.service;
 
-import java.util.Collections;
 import java.util.Optional;
 
 import net.jqwik.api.Arbitraries;
@@ -12,8 +11,6 @@ import net.jqwik.api.Provide;
 import org.mockito.Mockito;
 import org.myorganization.template.core.repository.ProfileRepository;
 import org.myorganization.template.core.repository.RefreshTokenRepository;
-import org.myorganization.template.core.repository.ReportRepository;
-import org.myorganization.template.core.repository.User2ReportRepository;
 import org.myorganization.template.core.repository.UserRepository;
 import org.myorganization.template.domain.dto.UserDTO;
 import org.myorganization.template.domain.entity.Profile;
@@ -38,14 +35,12 @@ class UserServiceCrudRoundTripPropertyTest {
 
     private final UserRepository userRepository = Mockito.mock(UserRepository.class);
     private final ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
-    private final ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
-    private final User2ReportRepository user2ReportRepository = Mockito.mock(User2ReportRepository.class);
     private final RefreshTokenRepository refreshTokenRepository = Mockito.mock(RefreshTokenRepository.class);
     private final PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
 
     private final UserService userService = new UserService(
-            userRepository, profileRepository, reportRepository,
-            user2ReportRepository, refreshTokenRepository, passwordEncoder);
+            userRepository, profileRepository,
+            refreshTokenRepository, passwordEncoder);
 
     @Property
     void crudRoundTripPreservesUserData(@ForAll("validUserDTOs") UserDTO inputDto) {
@@ -66,7 +61,6 @@ class UserServiceCrudRoundTripPropertyTest {
             User user = invocation.getArgument(0);
             user.setId(42L);
             user.setProfile(savedProfile);
-            user.setUserReports(Collections.emptyList());
             return user;
         });
 
@@ -82,7 +76,6 @@ class UserServiceCrudRoundTripPropertyTest {
         storedUser.setLastName(inputDto.lastName());
         storedUser.setEmail(inputDto.email());
         storedUser.setProfile(savedProfile);
-        storedUser.setUserReports(Collections.emptyList());
         when(userRepository.findById(42L)).thenReturn(Optional.of(storedUser));
 
         // Act: retrieve user
@@ -106,8 +99,7 @@ class UserServiceCrudRoundTripPropertyTest {
         assertThat(retrieved.profileId()).isEqualTo(created.profileId());
 
         // Reset mocks for next iteration
-        Mockito.reset(userRepository, profileRepository, reportRepository,
-                user2ReportRepository, passwordEncoder);
+        Mockito.reset(userRepository, profileRepository, passwordEncoder);
     }
 
     @Provide
@@ -145,6 +137,6 @@ class UserServiceCrudRoundTripPropertyTest {
         return Combinators.combine(usernames, passwords, firstNames, lastNames, emails, profileIds)
                 .as((username, password, firstName, lastName, email, profileId) ->
                         new UserDTO(null, username, password, firstName, lastName, email,
-                                null, profileId, null, Collections.emptyList(), null, null, null));
+                                null, profileId, null, null, null, null));
     }
 }

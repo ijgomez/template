@@ -42,7 +42,7 @@ describe('UserMeComponent', () => {
   };
   const authService = { getCurrentUser: (): { profile: string } | null => ({ profile: 'ADMIN' }) };
   const reportService = {
-    findUserReports: (): Observable<unknown> => of([{ id: 101 }, { id: 102 }]),
+    findUserReports: (): Observable<unknown> => of([{ id: 101, name: 'Sales' }, { id: 102, name: 'Stock' }]),
     findAll: (): Observable<unknown> => of([]),
   };
   const router = { navigate: (..._a: unknown[]) => Promise.resolve(true) };
@@ -95,14 +95,43 @@ describe('UserMeComponent', () => {
       expect(form()).toBeTruthy();
     });
 
-    it('should stop loading and notify an error when the reports fail', () => {
-      vi.spyOn(reportService, 'findUserReports').mockReturnValue(throwError(() => new Error('boom')));
+    it('should stop loading and notify an error when the profile fails', () => {
+      vi.spyOn(userMeService, 'getProfile').mockReturnValue(throwError(() => new Error('boom')));
       const showError = vi.spyOn(notificationService, 'showError');
 
       create();
 
       expect(component.loading()).toBe(false);
       expect(showError).toHaveBeenCalledWith('profile.load.error');
+    });
+
+    it('should render the visible reports list with data-testid user-me-reports', () => {
+      create();
+
+      const section = el().querySelector('[data-testid="user-me-reports"]');
+      expect(section).toBeTruthy();
+      expect(section!.textContent).toContain('Sales');
+      expect(section!.textContent).toContain('Stock');
+      expect(el().querySelector('[data-testid="user-me-report-101"]')).toBeTruthy();
+      expect(el().querySelector('[data-testid="user-me-report-102"]')).toBeTruthy();
+    });
+
+    it('should not render the reports list when there are no visible reports', () => {
+      vi.spyOn(reportService, 'findUserReports').mockReturnValue(of([]));
+
+      create();
+
+      expect(el().querySelector('[data-testid="user-me-reports"]')).toBeNull();
+    });
+
+    it('should keep the profile form and hide the list when the reports request fails', () => {
+      vi.spyOn(reportService, 'findUserReports').mockReturnValue(throwError(() => new Error('boom')));
+
+      create();
+
+      expect(component.loading()).toBe(false);
+      expect(form()).toBeTruthy();
+      expect(el().querySelector('[data-testid="user-me-reports"]')).toBeNull();
     });
 
     it('should map missing profile fields to null and use no profile name without a session', () => {

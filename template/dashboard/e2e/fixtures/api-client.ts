@@ -26,6 +26,7 @@ export interface ApiProfile {
   name: string;
   description: string | null;
   actionIds: number[];
+  reportIds: number[];
 }
 
 /**
@@ -104,12 +105,11 @@ export async function apiCreateUser(
     firstName?: string;
     lastName?: string;
     profileId: number;
-    reportIds?: number[];
   },
 ): Promise<ApiUser> {
   const response = await request.post(`${API_URL}${USERS_PATH}`, {
     headers: authHeaders(token),
-    data: { id: null, reportIds: [], ...data },
+    data: { id: null, ...data },
   });
   expect(response.status(), `alta por API de ${data.username}`).toBe(201);
   return (await response.json()) as ApiUser;
@@ -153,26 +153,40 @@ export async function apiFindActionIds(
 }
 
 /**
- * Crea un perfil con las acciones (por código) indicadas y devuelve su id.
+ * Devuelve el catálogo completo de informes (`GET /reports/all`).
+ */
+export async function apiListReports(
+  request: APIRequestContext,
+  token: string,
+): Promise<{ id: number; name: string }[]> {
+  const response = await request.get(`${API_URL}/reports/all`, { headers: authHeaders(token) });
+  expect(response.status(), 'catálogo de informes').toBe(200);
+  return (await response.json()) as { id: number; name: string }[];
+}
+
+/**
+ * Crea un perfil con las acciones (por código) y los informes (por id) indicados
+ * y devuelve su id. `reportIds` es opcional y por defecto el perfil no tiene informes.
  */
 export async function apiCreateProfile(
   request: APIRequestContext,
   token: string,
   name: string,
   actionCodes: string[],
+  reportIds: number[] = [],
 ): Promise<number> {
   const actionIds = await apiFindActionIds(request, token, actionCodes);
 
   const response = await request.post(`${API_URL}${PROFILES_PATH}`, {
     headers: authHeaders(token),
-    data: { id: null, name, description: 'Perfil de prueba E2E', actionIds },
+    data: { id: null, name, description: 'Perfil de prueba E2E', actionIds, reportIds },
   });
   expect(response.status(), `alta de perfil ${name}`).toBe(201);
   return ((await response.json()) as { id: number }).id;
 }
 
 /**
- * Devuelve el detalle de un perfil, incluidos los identificadores de sus acciones.
+ * Devuelve el detalle de un perfil, incluidos los identificadores de sus acciones e informes.
  */
 export async function apiGetProfile(
   request: APIRequestContext,

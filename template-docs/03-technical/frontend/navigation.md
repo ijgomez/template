@@ -257,7 +257,7 @@ El módulo **Interfaces** agrupa la funcionalidad de supervisión e integración
 - **Monitor**: panel de actividad de las interfaces, mostrando la trazabilidad de operaciones (logs de entrada/salida, estados, payloads).
 - **Configuración**: listado de interfaces registradas con su estado actual (activa, inactiva, error) y detalle de cada interfaz.
 
-Los informes disponibles para el usuario se muestran como submenú desplegable de "Informes" en el menú lateral. La lista se genera dinámicamente según los informes asignados al usuario (relación `user2report`).
+Los informes disponibles para el usuario se muestran como submenú desplegable de "Informes" en el menú lateral. La lista se genera dinámicamente según los informes asociados al perfil del usuario (relación `profile2report`, obtenidos de `GET /api/v1/reports`). Si el perfil no tiene informes, "Informes" se muestra sin submenú.
 
 La sección "Auditoría" ya no es un submenú desplegable; al tratarse de un único destino (registros de auditoría del sistema), se comporta como un enlace directo dentro de Administración.
 

@@ -10,7 +10,6 @@ export interface UserDTO {
   email: string | null;
   profileId: number | null;
   profileName?: string;
-  reportIds: number[];
   lastAccess: string | null;
   createdAt: string | null;
   lastModifiedAt: string | null;
@@ -36,14 +35,6 @@ export interface UserCriteria {
  * Profile reference for selectors.
  */
 export interface ProfileRef {
-  id: number;
-  name: string;
-}
-
-/**
- * Report reference for multi-select.
- */
-export interface ReportRef {
   id: number;
   name: string;
 }

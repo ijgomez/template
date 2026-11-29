@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Seed data for local development: reports assigned to the Administrador profile -->
+    <!-- Context: local (only applied in local development environment) -->
+
+    <changeSet id="20261128-seed-local-profile-admin-reports" author="template" labels="v2.0.0" context="local">
+
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="profile2report"/>
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM profile WHERE name = 'Administrador'</sqlCheck>
+        </preConditions>
+
+        <comment>Asigna todos los informes sembrados al perfil Administrador (desarrollo local)</comment>
+
+        <sql>
+            INSERT INTO profile2report (profile_fk, report_fk)
+            SELECT p.id, r.id
+            FROM profile p
+            CROSS JOIN report r
+            WHERE p.name = 'Administrador'
+              AND NOT EXISTS (
+                  SELECT 1 FROM profile2report x
+                  WHERE x.profile_fk = p.id AND x.report_fk = r.id
+              );
+        </sql>
+
+        <rollback>
+            <delete tableName="profile2report">
+                <where>profile_fk = (SELECT id FROM profile WHERE name = 'Administrador')</where>
+            </delete>
+        </rollback>
+
+    </changeSet>
+
+</databaseChangeLog>

@@ -20,6 +20,8 @@ export interface Profile {
   description?: string;
   actions: Action[];
   actionIds?: number[];
+  /** Ids of the reports assigned to the profile (catalog comes from ReportService.findAll). */
+  reportIds?: number[];
   createdAt?: string;
   lastModifiedAt?: string;
 }

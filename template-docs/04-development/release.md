@@ -341,6 +341,43 @@ Antes de entregar una distribución al cliente, verificar:
 
 ---
 
+## Notas de versión: asociación de informes a perfiles
+
+Los informes dejan de asociarse a usuarios y pasan a asociarse a perfiles. Esta release incluye una migración de datos y un cambio incompatible en la API. Ver [profiles.md](../02-functional/administration/security/profiles.md) y [users.md](../02-functional/administration/security/users.md).
+
+### Migración Liquibase
+
+Los changesets están en `template/domain/src/main/resources/db/changelog/` y se ejecutan en este orden:
+
+| Changeset                                         | Carpeta                | Contenido                                                                 |
+|---------------------------------------------------|------------------------|---------------------------------------------------------------------------|
+| `20261125-create-profile2report-table`            | `migrations/v2.0.0`    | Crea la tabla `profile2report` (clave única perfil-informe y FKs)         |
+| `20261126-migrate-user2report-to-profile2report`  | `migrations/v2.0.0`    | Copia a `profile2report` los pares perfil-informe distintos de `user2report` |
+| `20261127-drop-user2report-table`                 | `migrations/v2.0.0`    | Elimina la tabla `user2report`                                            |
+| `20261128-seed-local-profile-admin-reports`       | `data/v2.0.0`          | Semilla del contexto `local`: asocia todos los informes sembrados al perfil Administrador |
+
+Notas:
+
+- La semilla `20261128` sólo se incluye en `db.changelog-local.xml` (contexto `local`). No se aplica en `dist`.
+- Con Liquibase desactivado en `dist`, hay que regenerar el SQL con `template-dist/linux/generate-sql.sh` (o `generate-sql.bat`) y aplicarlo en la base de datos de destino antes de desplegar el WAR.
+- El borrado de `user2report` es destructivo. Hacer copia de seguridad de la base de datos antes de migrar. El `rollback` del changeset recrea la tabla vacía, sin restaurar sus datos.
+
+### Impacto en los datos
+
+- **Pérdida de asociaciones de usuarios sin perfil.** Sólo se migran las asociaciones de usuarios que tienen perfil. Las de usuarios sin perfil (`profile_fk` nulo) se descartan al eliminar `user2report`. Esos usuarios dejan de ver informes hasta que se les asigne un perfil con informes.
+- **Ampliación de acceso por perfil compartido.** Todos los usuarios de un perfil pasan a ver la unión de los informes que tenía asignados cualquiera de ellos. Un usuario puede ganar acceso a informes que antes no tenía. Revisar los informes asignados a cada perfil tras migrar.
+
+### Cambio incompatible de API
+
+| DTO          | Cambio                         | Efecto                                                                                     |
+|--------------|--------------------------------|--------------------------------------------------------------------------------------------|
+| `UserDTO`    | Se elimina `reportIds`         | Los clientes ya no reciben el campo. Si lo envían, el backend lo ignora                    |
+| `ProfileDTO` | Se añade `reportIds`           | Alta y edición de perfiles aceptan la lista de informes. Modificarla exige `PROFILE_GRANT` |
+
+Los clientes de la API que gestionaban informes desde usuarios deben pasar a hacerlo desde perfiles. Este cambio incompatible implica incrementar MAJOR según la estrategia de versionado. El endpoint `GET /api/v1/reports` no cambia de contrato.
+
+---
+
 ## Hotfix
 
 Para correcciones urgentes en producción:

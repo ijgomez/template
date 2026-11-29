@@ -30,5 +30,8 @@ public class Profile extends BaseEntity {
     private List<Profile2Action> profileActions = new ArrayList<>();
 
     @OneToMany(mappedBy = "profile")
+    private List<Profile2Report> profileReports = new ArrayList<>();
+
+    @OneToMany(mappedBy = "profile")
     private List<User> users = new ArrayList<>();
 }

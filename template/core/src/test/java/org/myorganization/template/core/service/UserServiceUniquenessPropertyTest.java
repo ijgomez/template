@@ -1,6 +1,5 @@
 package org.myorganization.template.core.service;
 
-import java.util.Collections;
 
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
@@ -10,8 +9,6 @@ import net.jqwik.api.Provide;
 import org.mockito.Mockito;
 import org.myorganization.template.core.repository.ProfileRepository;
 import org.myorganization.template.core.repository.RefreshTokenRepository;
-import org.myorganization.template.core.repository.ReportRepository;
-import org.myorganization.template.core.repository.User2ReportRepository;
 import org.myorganization.template.core.repository.UserRepository;
 import org.myorganization.template.domain.dto.UserDTO;
 import org.myorganization.template.domain.exception.DuplicateEntityException;
@@ -39,14 +36,12 @@ class UserServiceUniquenessPropertyTest {
         // Arrange: fresh mocks per trial
         UserRepository userRepository = Mockito.mock(UserRepository.class);
         ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
-        ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
-        User2ReportRepository user2ReportRepository = Mockito.mock(User2ReportRepository.class);
         RefreshTokenRepository refreshTokenRepository = Mockito.mock(RefreshTokenRepository.class);
         PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
 
         UserService userService = new UserService(
-                userRepository, profileRepository, reportRepository,
-                user2ReportRepository, refreshTokenRepository, passwordEncoder);
+                userRepository, profileRepository,
+                refreshTokenRepository, passwordEncoder);
 
         // Simulate that a user with this username already exists
         when(userRepository.existsByUsername(username)).thenReturn(true);
@@ -62,7 +57,6 @@ class UserServiceUniquenessPropertyTest {
                 null,           // lastAccess
                 null,           // profileId
                 null,           // profileName
-                Collections.emptyList(), // reportIds
                 null,           // createdAt
                 null,           // lastModifiedAt
                 null            // locked

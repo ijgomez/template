@@ -4,11 +4,11 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.myorganization.template.core.repository.ReportRepository;
-import org.myorganization.template.core.repository.User2ReportRepository;
-import org.myorganization.template.core.repository.UserRepository;
+import org.myorganization.template.core.repository.Profile2ReportRepository;
+import org.myorganization.template.core.repository.ProfileRepository;
+import org.myorganization.template.domain.entity.Profile;
+import org.myorganization.template.domain.entity.Profile2Report;
 import org.myorganization.template.domain.entity.Report;
-import org.myorganization.template.domain.entity.User;
-import org.myorganization.template.domain.entity.User2Report;
 import org.myorganization.template.webapp.security.JwtTokenProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * {@code /api/v1/reports/**}) requires {@code REPORT_READ}, while executing or
  * exporting ({@code POST}) requires {@code REPORT_EXECUTE}. In addition the
  * filter definitions endpoint validates that the report is assigned to the
- * authenticated user, so a user cannot enumerate reports that were not granted
+ * profile of the authenticated user (profile2report), so a user cannot enumerate reports that were not granted
  * to them.
  * </p>
  *
@@ -50,8 +50,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 class ReportAccessIntegrationTest {
 
-    /** Seeded admin user attached to the full-access profile. */
-    private static final long ADMIN_USER_ID = 1000L;
+    /** Profile of the seeded admin user (full-access profile). */
+    private static final long ADMIN_PROFILE_ID = 1000L;
+
+    /** Identifier that does not exist in the seeded data. */
+    private static final long UNKNOWN_REPORT_ID = 999_999L;
 
     @Container
     @SuppressWarnings("resource") // closed by the Testcontainers extension via @Container
@@ -82,10 +85,10 @@ class ReportAccessIntegrationTest {
     private ReportRepository reportRepository;
 
     @Autowired
-    private User2ReportRepository user2ReportRepository;
+    private Profile2ReportRepository profile2ReportRepository;
 
     @Autowired
-    private UserRepository userRepository;
+    private ProfileRepository profileRepository;
 
     /**
      * Generates a token whose subject is the seeded admin user, so the controller
@@ -186,6 +189,62 @@ class ReportAccessIntegrationTest {
                 .andExpect(status().isOk());
     }
 
+    // --- Not found (404) ---
+
+    @Test
+    void getFilters_unknownReport_returns404() throws Exception {
+        mockMvc.perform(get("/api/v1/reports/" + UNKNOWN_REPORT_ID + "/filters")
+                        .header("Authorization", "Bearer " + adminToken("REPORT_READ")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void executeReport_unknownReport_returns404() throws Exception {
+        mockMvc.perform(post("/api/v1/reports/" + UNKNOWN_REPORT_ID + "/execute")
+                        .header("Authorization", "Bearer " + adminToken("REPORT_EXECUTE"))
+                        .param("page", "0")
+                        .param("size", "10"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void exportReport_unknownReport_returns404() throws Exception {
+        mockMvc.perform(post("/api/v1/reports/" + UNKNOWN_REPORT_ID + "/export/CSV")
+                        .header("Authorization", "Bearer " + adminToken("REPORT_EXECUTE")))
+                .andExpect(status().isNotFound());
+    }
+
+    // --- Export (REPORT_EXECUTE + profile association) ---
+
+    @Test
+    void exportReport_withOnlyReportRead_returns403() throws Exception {
+        Report report = createReport("SEC-08 export read-only");
+        assignToAdmin(report);
+
+        mockMvc.perform(post("/api/v1/reports/" + report.getId() + "/export/CSV")
+                        .header("Authorization", "Bearer " + adminToken("REPORT_READ")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void exportReport_withReportExecuteButNotAssigned_returns403() throws Exception {
+        Report report = createReport("SEC-08 export not assigned");
+
+        mockMvc.perform(post("/api/v1/reports/" + report.getId() + "/export/CSV")
+                        .header("Authorization", "Bearer " + adminToken("REPORT_EXECUTE")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void exportReport_withReportExecuteAndAssigned_returns200() throws Exception {
+        Report report = createReport("SEC-08 export assigned");
+        assignToAdmin(report);
+
+        mockMvc.perform(post("/api/v1/reports/" + report.getId() + "/export/CSV")
+                        .header("Authorization", "Bearer " + adminToken("REPORT_EXECUTE")))
+                .andExpect(status().isOk());
+    }
+
     private Report createReport(String name) {
         Report report = new Report();
         report.setName(name);
@@ -194,7 +253,7 @@ class ReportAccessIntegrationTest {
     }
 
     private void assignToAdmin(Report report) {
-        User admin = userRepository.getReferenceById(ADMIN_USER_ID);
-        user2ReportRepository.save(new User2Report(admin, report));
+        Profile profile = profileRepository.getReferenceById(ADMIN_PROFILE_ID);
+        profile2ReportRepository.save(new Profile2Report(profile, report));
     }
 }

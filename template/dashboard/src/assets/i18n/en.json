@@ -207,20 +207,7 @@
       "editTitle": "Edit User",
       "selectProfile": "Select a profile…",
       "sectionGeneral": "General data",
-      "sectionReports": "Assigned reports",
-      "lockedHint": "Blocks access to the account indefinitely until it is unchecked.",
-      "filterReports": "Filter…",
-      "addReport": "Add report",
-      "removeReport": "Remove report",
-      "modal": {
-        "title": "Select reports",
-        "search": "Search report…",
-        "selectAll": "Select all",
-        "selectReport": "Select report",
-        "selected": "selected",
-        "accept": "Accept",
-        "paginationLabel": "Report selection pagination"
-      }
+      "lockedHint": "Blocks access to the account indefinitely until it is unchecked."
     },
     "delete": {
       "confirmTitle": "Delete User",
@@ -260,7 +247,20 @@
       "sectionActions": "Assigned actions",
       "filterActions": "Filter…",
       "addAction": "Add action",
-      "removeAction": "Remove action"
+      "removeAction": "Remove action",
+      "sectionReports": "Assigned reports",
+      "filterReports": "Filter…",
+      "addReport": "Add report",
+      "removeReport": "Remove report",
+      "modal": {
+        "title": "Select reports",
+        "search": "Search report…",
+        "selectAll": "Select all",
+        "selectReport": "Select report",
+        "selected": "selected",
+        "accept": "Accept",
+        "paginationLabel": "Report selection pagination"
+      }
     },
     "delete": {
       "confirmTitle": "Delete Profile",

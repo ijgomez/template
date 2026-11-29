@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261126-migrate-user2report-to-profile2report" author="template" labels="v2.0.0">
+
+        <preConditions onFail="MARK_RAN">
+            <tableExists schemaName="${schemaName}" tableName="user2report"/>
+            <tableExists schemaName="${schemaName}" tableName="profile2report"/>
+        </preConditions>
+
+        <comment>
+            Migra las asociaciones usuario-informe a perfil-informe. Se deduplican los pares
+            (profile_fk, report_fk) y se omiten los usuarios sin perfil.
+        </comment>
+
+        <sql>
+            INSERT INTO ${schemaName}.profile2report (profile_fk, report_fk)
+            SELECT DISTINCT u.profile_fk, u2r.report_fk
+            FROM ${schemaName}.user2report u2r
+            JOIN ${schemaName}.users u ON u2r.user_fk = u.id
+            WHERE u.profile_fk IS NOT NULL
+        </sql>
+
+        <rollback>
+            <sql>DELETE FROM ${schemaName}.profile2report</sql>
+        </rollback>
+
+    </changeSet>
+
+</databaseChangeLog>

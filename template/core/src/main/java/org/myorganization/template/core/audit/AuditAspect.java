@@ -50,7 +50,10 @@ public class AuditAspect {
         try {
             String username = extractUsername();
             String entityId = extractEntityId(result, joinPoint.getArgs());
-            String detail = buildDetail(auditable.operationType(), joinPoint.getArgs());
+            String contextDetail = AuditDetailContext.consume();
+            String detail = contextDetail != null
+                    ? contextDetail
+                    : buildDetail(auditable.operationType(), joinPoint.getArgs());
 
             AuditLogEntry entry = new AuditLogEntry(
                     username,

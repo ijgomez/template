@@ -2,7 +2,6 @@ package org.myorganization.template.core.service;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.Collections;
 import java.util.Optional;
 
 import net.jqwik.api.Arbitraries;
@@ -15,8 +14,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.myorganization.template.core.repository.ProfileRepository;
 import org.myorganization.template.core.repository.RefreshTokenRepository;
-import org.myorganization.template.core.repository.ReportRepository;
-import org.myorganization.template.core.repository.User2ReportRepository;
 import org.myorganization.template.core.repository.UserRepository;
 import org.myorganization.template.domain.dto.UserDTO;
 import org.myorganization.template.domain.entity.User;
@@ -42,14 +39,12 @@ class SystemManagedTimestampsPropertyTest {
 
     private final UserRepository userRepository = Mockito.mock(UserRepository.class);
     private final ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
-    private final ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
-    private final User2ReportRepository user2ReportRepository = Mockito.mock(User2ReportRepository.class);
     private final RefreshTokenRepository refreshTokenRepository = Mockito.mock(RefreshTokenRepository.class);
     private final PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
 
     private final UserService userService = new UserService(
-            userRepository, profileRepository, reportRepository,
-            user2ReportRepository, refreshTokenRepository, passwordEncoder);
+            userRepository, profileRepository,
+            refreshTokenRepository, passwordEncoder);
 
     /**
      * Property: For any valid user creation request with arbitrary client-provided
@@ -74,7 +69,6 @@ class SystemManagedTimestampsPropertyTest {
         when(userRepository.save(userCaptor.capture())).thenAnswer(invocation -> {
             User user = invocation.getArgument(0);
             user.setId(1L);
-            user.setUserReports(Collections.emptyList());
             return user;
         });
 
@@ -92,8 +86,7 @@ class SystemManagedTimestampsPropertyTest {
                 .isNull();
 
         // Reset for next iteration
-        Mockito.reset(userRepository, profileRepository, reportRepository,
-                user2ReportRepository, passwordEncoder);
+        Mockito.reset(userRepository, profileRepository, passwordEncoder);
     }
 
     /**
@@ -123,14 +116,12 @@ class SystemManagedTimestampsPropertyTest {
         existingUser.setEmail("original@test.com");
         existingUser.setCreatedAt(originalCreatedAt);
         existingUser.setLastModifiedAt(originalLastModifiedAt);
-        existingUser.setUserReports(Collections.emptyList());
 
         when(userRepository.findById(42L)).thenReturn(Optional.of(existingUser));
 
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         when(userRepository.save(userCaptor.capture())).thenAnswer(invocation -> {
             User user = invocation.getArgument(0);
-            user.setUserReports(Collections.emptyList());
             return user;
         });
 
@@ -148,8 +139,7 @@ class SystemManagedTimestampsPropertyTest {
                 .isEqualTo(originalLastModifiedAt);
 
         // Reset for next iteration
-        Mockito.reset(userRepository, profileRepository, reportRepository,
-                user2ReportRepository, passwordEncoder);
+        Mockito.reset(userRepository, profileRepository, passwordEncoder);
     }
 
     /**
@@ -180,7 +170,6 @@ class SystemManagedTimestampsPropertyTest {
             user.setId(1L);
             user.setCreatedAt(systemCreatedAt);
             user.setLastModifiedAt(systemLastModifiedAt);
-            user.setUserReports(Collections.emptyList());
             return user;
         });
 
@@ -200,8 +189,7 @@ class SystemManagedTimestampsPropertyTest {
         assertThat(result.createdAt()).isNotEqualTo(inputDto.createdAt());
 
         // Reset for next iteration
-        Mockito.reset(userRepository, profileRepository, reportRepository,
-                user2ReportRepository, passwordEncoder);
+        Mockito.reset(userRepository, profileRepository, passwordEncoder);
     }
 
     @Provide
@@ -246,7 +234,7 @@ class SystemManagedTimestampsPropertyTest {
                         createdAts, lastModifiedAts)
                 .as((username, password, firstName, lastName, email, createdAt, lastModifiedAt) ->
                         new UserDTO(null, username, password, firstName, lastName, email,
-                                null, null, null, Collections.emptyList(),
+                                null, null, null,
                                 createdAt, lastModifiedAt, null));
     }
 }

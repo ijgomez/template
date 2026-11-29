@@ -93,6 +93,7 @@
     [mode]="formMode()"
     [profile]="formProfile()"
     [actionIds]="formActionIds()"
+    [reportIds]="formReportIds()"
     [canWrite]="canWrite()"
     (cancelled)="backToList()"
     (edit)="showEditForm($event)"
@@ -107,6 +108,7 @@
     [mode]="formMode()"
     [profile]="formProfile()"
     [actionIds]="formActionIds()"
+    [reportIds]="formReportIds()"
     (save)="saveProfile($event)"
     (cancelled)="backToList()" />
 }

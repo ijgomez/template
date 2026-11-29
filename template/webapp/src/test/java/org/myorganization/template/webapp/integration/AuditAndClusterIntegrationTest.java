@@ -18,7 +18,6 @@ import org.myorganization.template.domain.dto.UserDTO;
 import org.myorganization.template.domain.entity.AuditLog;
 import org.myorganization.template.domain.entity.ClusterNode;
 
-import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -92,7 +91,7 @@ class AuditAndClusterIntegrationTest {
         UserDTO dto = new UserDTO(
                 null, "auditTestUser", "Password123!",
                 "Audit", "Test", "audit@test.com",
-                null, 1000L, null, Collections.emptyList(),
+                null, 1000L, null,
                 null, null, null);
 
         // Act - this should trigger the audit aspect
@@ -115,7 +114,7 @@ class AuditAndClusterIntegrationTest {
         UserDTO dto = new UserDTO(
                 null, "auditSafeUser", "Password123!",
                 "Safe", "User", "safe@test.com",
-                null, 1000L, null, Collections.emptyList(),
+                null, 1000L, null,
                 null, null, null);
 
         UserDTO created = userService.create(dto);

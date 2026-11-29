@@ -249,6 +249,12 @@ describe('ProfileListComponent', () => {
       expect(component.formActionIds()).toEqual([5, 6]);
     });
 
+    it('showDetail should expose the profile reportIds and default to an empty list', () => {
+      component.showDetail(profile(1, { reportIds: [11, 12] }));
+      expect(component.formReportIds()).toEqual([11, 12]);
+      component.showDetail(profile(2));
+      expect(component.formReportIds()).toEqual([]);
+    });
     it('showDetail should derive action IDs from actions when actionIds is absent', () => {
       component.showDetail(profile(1, { actions: [
         { id: 7, code: 'A', type: 'READ', name: 'A' },
@@ -280,23 +286,23 @@ describe('ProfileListComponent', () => {
     it('should create a new profile and go back to the list on success', () => {
       component.showCreateForm();
       profileService.findByCriteria.mockClear();
-      component.saveProfile({ profile: profile(null as any, { id: null }), actionIds: [1, 2] });
-      expect(profileService.create).toHaveBeenCalled();
+      component.saveProfile({ profile: profile(null as any, { id: null }), actionIds: [1, 2], reportIds: [10] });
+      expect(profileService.create).toHaveBeenCalledWith(expect.objectContaining({ actionIds: [1, 2], reportIds: [10] }));
       expect(notification.updateToSuccess).toHaveBeenCalledWith('progress-id', 'notification.create.success');
       expect(component.viewMode()).toBe('list');
     });
 
     it('should update an existing profile on success', () => {
       component.showEditForm(profile(1));
-      component.saveProfile({ profile: profile(1), actionIds: [3] });
-      expect(profileService.update).toHaveBeenCalledWith(1, expect.objectContaining({ id: 1, actionIds: [3] }));
+      component.saveProfile({ profile: profile(1), actionIds: [3], reportIds: [4, 5] });
+      expect(profileService.update).toHaveBeenCalledWith(1, expect.objectContaining({ id: 1, actionIds: [3], reportIds: [4, 5] }));
       expect(notification.updateToSuccess).toHaveBeenCalledWith('progress-id', 'notification.update.success');
     });
 
     it('should report an error and stay on the form when create fails', () => {
       profileService.create.mockReturnValue(throwError(() => new Error('boom')));
       component.showCreateForm();
-      component.saveProfile({ profile: profile(null as any, { id: null }), actionIds: [] });
+      component.saveProfile({ profile: profile(null as any, { id: null }), actionIds: [], reportIds: [] });
       expect(notification.updateToError).toHaveBeenCalledWith('progress-id', 'notification.create.error');
       expect(component.viewMode()).toBe('create');
     });

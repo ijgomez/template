@@ -2,26 +2,19 @@ package org.myorganization.template.core.service;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 import org.myorganization.template.core.audit.Auditable;
 import org.myorganization.template.core.helper.LikePatterns;
 import org.myorganization.template.core.repository.ProfileRepository;
 import org.myorganization.template.core.repository.RefreshTokenRepository;
-import org.myorganization.template.core.repository.ReportRepository;
-import org.myorganization.template.core.repository.User2ReportRepository;
 import org.myorganization.template.core.repository.UserRepository;
 import org.myorganization.template.core.security.GrantAuthorityChecker;
 import org.myorganization.template.domain.criteria.UserCriteria;
 import org.myorganization.template.domain.dto.UserDTO;
 import org.myorganization.template.domain.entity.BaseEntity_;
 import org.myorganization.template.domain.entity.Profile;
-import org.myorganization.template.domain.entity.Report;
 import org.myorganization.template.domain.entity.User;
-import org.myorganization.template.domain.entity.User2Report;
 import org.myorganization.template.domain.entity.User_;
 import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.domain.enums.OperationType;
@@ -43,42 +36,34 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
 
     private final UserRepository userRepository;
     private final ProfileRepository profileRepository;
-    private final ReportRepository reportRepository;
-    private final User2ReportRepository user2ReportRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UserService(UserRepository userRepository,
                        ProfileRepository profileRepository,
-                       ReportRepository reportRepository,
-                       User2ReportRepository user2ReportRepository,
                        RefreshTokenRepository refreshTokenRepository,
                        PasswordEncoder passwordEncoder) {
         super(userRepository);
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
-        this.reportRepository = reportRepository;
-        this.user2ReportRepository = user2ReportRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
     /**
-     * Creates a new user with profile and report associations.
+     * Creates a new user with an optional profile.
      * <p>
-     * Validates unique username, hashes password with BCrypt, and persists
-     * user2report associations without duplicates.
+     * Validates unique username and hashes the password with BCrypt.
      *
      * @param dto the user data (id must be null)
      * @return the created user as DTO
      * @throws DuplicateEntityException if the username already exists
-     * @throws ValidationException      if the report list contains duplicates
+     * @throws ValidationException      if username or password is missing
      */
     @Transactional
     @Auditable(operationType = OperationType.CREATE, section = AuditSection.SECURITY, entityName = "User")
     public UserDTO create(UserDTO dto) {
         validateRequiredCredentials(dto);
-        validateNoDuplicateReports(dto.reportIds());
         requireGrantWhenAssigningProfile(dto.profileId());
 
         if (userRepository.existsByUsername(dto.username())) {
@@ -100,8 +85,6 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
 
         User savedUser = userRepository.save(user);
 
-        saveUserReportAssociations(savedUser, dto.reportIds());
-
         return toDTO(savedUser);
     }
 
@@ -122,7 +105,7 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
     /**
      * Updates an existing user's data.
      * <p>
-     * Updates: nombre, apellidos, email, perfil, reportes (no duplicates) and the lock
+     * Updates: nombre, apellidos, email, perfil and the lock
      * state. When {@code dto.locked()} is {@code true} the account is blocked indefinitely;
      * when it is {@code false} the account is unblocked, clearing both the administrator
      * block and any pending temporary lock.
@@ -132,13 +115,10 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
      * @param dto the updated user data
      * @return the updated user as DTO
      * @throws EntityNotFoundException if no user exists with the given id
-     * @throws ValidationException     if the report list contains duplicates
      */
     @Transactional
     @Auditable(operationType = OperationType.UPDATE, section = AuditSection.SECURITY, entityName = "User")
     public UserDTO update(Long id, UserDTO dto) {
-        validateNoDuplicateReports(dto.reportIds());
-
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("User", id));
 
@@ -163,11 +143,6 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
 
         User savedUser = userRepository.save(user);
 
-        // Replace report associations
-        user2ReportRepository.deleteByIdUserId(id);
-        user2ReportRepository.flush();
-        saveUserReportAssociations(savedUser, dto.reportIds());
-
         return toDTO(savedUser);
     }
 
@@ -184,7 +159,6 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
             throw new EntityNotFoundException("User", id);
         }
         refreshTokenRepository.deleteByUserId(id);
-        user2ReportRepository.deleteByIdUserId(id);
         userRepository.deleteById(id);
     }
 
@@ -205,7 +179,7 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
     /**
      * Self-service profile update. Only allows: nombre, apellidos, email.
      * <p>
-     * Does NOT allow changes to profile or reports.
+     * Does NOT allow changes to profile.
      *
      * @param userId the authenticated user's identifier
      * @param dto    the updated user data (only firstName, lastName, email are applied)
@@ -296,28 +270,6 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
         }
     }
 
-    private void validateNoDuplicateReports(List<Long> reportIds) {
-        if (reportIds == null || reportIds.isEmpty()) {
-            return;
-        }
-        Set<Long> uniqueIds = new HashSet<>(reportIds);
-        if (uniqueIds.size() < reportIds.size()) {
-            throw new ValidationException("Report list contains duplicates");
-        }
-    }
-
-    private void saveUserReportAssociations(User user, List<Long> reportIds) {
-        if (reportIds == null || reportIds.isEmpty()) {
-            return;
-        }
-        for (Long reportId : reportIds) {
-            Report report = reportRepository.findById(reportId)
-                    .orElseThrow(() -> new EntityNotFoundException("Report", reportId));
-            User2Report association = new User2Report(user, report);
-            user2ReportRepository.save(association);
-        }
-    }
-
     @Override
     protected Specification<User> buildSpecification(UserCriteria criteria) {
         Specification<User> spec = (root, query, cb) -> cb.conjunction();
@@ -370,10 +322,6 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
 
     @Override
     protected UserDTO toDTO(User user) {
-        List<Long> reportIds = user.getUserReports().stream()
-                .map(ur -> ur.getReport().getId())
-                .toList();
-
         String profileName = user.getProfile() != null ? user.getProfile().getName() : null;
         Long profileId = user.getProfile() != null ? user.getProfile().getId() : null;
 
@@ -387,7 +335,6 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
                 user.getLastAccess(),
                 profileId,
                 profileName,
-                reportIds,
                 user.getCreatedAt(),
                 user.getLastModifiedAt(),
                 user.isCurrentlyLocked()

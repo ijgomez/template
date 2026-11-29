@@ -1,6 +1,6 @@
 # Usuarios (Gestión de usuarios)
 
-Documentación funcional y técnica de la pantalla de gestión de usuarios, dentro del módulo de Administración > Seguridad. Permite consultar, filtrar, crear, editar y eliminar los usuarios de la aplicación, así como asignarles un perfil y los informes a los que tienen acceso.
+Documentación funcional y técnica de la pantalla de gestión de usuarios, dentro del módulo de Administración > Seguridad. Permite consultar, filtrar, crear, editar y eliminar los usuarios de la aplicación, así como asignarles un perfil. Los informes visibles de un usuario son los de su perfil (ver [profiles.md](./profiles.md), `RF-PRO-9`).
 
 - **Ruta frontend:** `/administration/security/users`
 - **Componentes:** `UserListComponent` (listado) y `UserFormComponent` (detalle / alta / edición)
@@ -82,15 +82,7 @@ Identificadores locales de este documento: `RF-USR-*` (requisitos funcionales) y
 - AC7.2: El fichero descargado sigue el patrón `users_YYYY-MM-DD.csv`.
 - AC7.3: Si no hay filas que cumplan los filtros, se notifica que no hay datos que exportar.
 
-#### RF-USR-8: Asignación de informes a un usuario
-
-**Descripción:** un usuario con permiso de escritura debe poder asignar uno o varios informes a un usuario, tanto en el alta como en la edición.
-
-**Criterios de aceptación:**
-- AC8.1: El formulario permite seleccionar uno o varios informes mediante el campo *Informes asignados* (`user-reports`).
-- AC8.2: Al guardar, los informes seleccionados se persisten junto con el usuario.
-- AC8.3: Al abrir el usuario en edición se muestran exactamente los informes asignados.
-- AC8.4: Los identificadores de informe inexistentes se rechazan en el backend.
+> `RF-USR-8` (asignación de informes a un usuario) se retiró al trasladar la asociación de informes al perfil. Su identificador no se reutiliza; ver `RF-PRO-9` en [profiles.md](./profiles.md).
 
 #### RF-USR-9: Estado de bloqueo de la cuenta
 
@@ -137,7 +129,7 @@ Ofrecer a los administradores una pantalla completa para administrar los usuario
 - Ver el detalle de un usuario, incluyendo su información de auditoría.
 - Consultar y actualizar el propio perfil del usuario autenticado mediante `/me`.
 - Crear, editar y eliminar usuarios.
-- Asignar un perfil y una lista de informes a cada usuario.
+- Asignar un perfil a cada usuario (los informes visibles se derivan de su perfil).
 - Bloquear y desbloquear cuentas, y consultar su estado de bloqueo (temporal o administrativo).
 - Exportar el listado filtrado a CSV.
 
@@ -190,7 +182,6 @@ La estructura visual base de esta pantalla se define en [layout.md](../../../03-
 | Contraseña | [texto]        | Email    | [texto]                 |
 | Nombre    | [texto]         | Apellidos| [texto]                 |
 | [ ] Bloqueada | [check bidireccional]                              |
-| Informes asignados | [multiselect]                               |
 +------------------------------------------------------------------+
 | [Guardar] [Cancelar]                                             |
 +------------------------------------------------------------------+
@@ -208,7 +199,6 @@ La estructura visual base de esta pantalla se define en [layout.md](../../../03-
 | Email   | [admin@domain.com]                                     |
 | Perfil  | [ADMIN]                                                |
 | Bloqueada | [check deshabilitado]                                |
-| Informes asignados | [3]                                         |
 | Auditoría: Creado 2026-09-01 | Última modificación 2026-09-15    |
 +------------------------------------------------------------------+
 ```
@@ -283,7 +273,6 @@ La pantalla de usuarios usa `List screen` para la consulta, `Form screen` para a
 | Apellidos          | No           | —                                                                  |
 | Perfil             | Sí           | Selección de un perfil existente                                   |
 | Bloqueada          | No           | Check bidireccional de bloqueo administrativo; deshabilitado en detalle |
-| Informes asignados | No           | Multi-selección de informes                                        |
 
 **Información de auditoría** (solo en modo detalle, solo lectura): último acceso, fecha de creación y última modificación.
 
@@ -356,13 +345,12 @@ El estado mostrado en el listado agrega ambos bloqueos: una cuenta aparece como 
 |----------|------------------------|--------------------------------------------------------------------------------|
 | Frontend | `UserListComponent`    | Listado, filtros, paginación, orden, exportación y orquestación de vistas.     |
 | Frontend | `UserFormComponent`    | Alta, edición y detalle de un usuario.                                         |
-| Frontend | `UserService`          | Llamadas CRUD y carga de datos de referencia como perfiles e informes.         |
+| Frontend | `UserService`          | Llamadas CRUD y carga de datos de referencia como perfiles.                     |
 | Frontend | `TpDataTableComponent` | Tabla reutilizable para ordenación, paginación y selección.                    |
 | Frontend | `AuthService`          | Comprobación de permisos por acción y acceso según el perfil activo.           |
 | Backend  | `UserController`       | Exposición de endpoints CRUD y `/me` para autoservicio del usuario.            |
 | Backend  | `UserService`          | Lógica de negocio, validación y persistencia del usuario.                      |
 | Domain   | `User`                 | Entidad principal del sistema con perfil, credenciales y relaciones asociadas. |
-| Domain   | `User2Report`          | Relación entre usuarios e informes visibles para cada perfil.                  |
 | Security | `SecurityConfig`       | Reglas de autorización y protección de rutas del módulo de usuarios.           |
 
 ### 3.2. Modelos de datos
@@ -379,7 +367,6 @@ interface UserDTO {
   email: string | null;
   profileId: number | null;
   profileName?: string;
-  reportIds: number[];
   lastAccess: string | null;
   createdAt: string | null;
   lastModifiedAt: string | null;
@@ -411,7 +398,6 @@ public record UserDTO(
     OffsetDateTime lastAccess,
     Long profileId,
     String profileName,
-    List<Long> reportIds,
     OffsetDateTime createdAt,
     OffsetDateTime lastModifiedAt,
     // null en actualización = no modificar; true = bloquear; false = desbloquear
@@ -455,8 +441,6 @@ public class User extends BaseEntity {
     @Column(name = "failed_login_attempts", nullable = false)
     private int failedLoginAttempts;
 
-    @OneToMany(mappedBy = "user")
-    private List<User2Report> userReports = new ArrayList<>();
 
     /** Bloqueo efectivo: administrativo o temporal vigente. */
     public boolean isCurrentlyLocked() {
@@ -483,7 +467,6 @@ Ruta base: `/api/v1/administration/security/users`.
 Datos de referencia consumidos por el formulario y los filtros:
 
 - Perfiles: `GET /api/v1/administration/security/profiles/references`.
-- Informes: `GET /api/v1/reports/all`.
 
 ### 3.4. Validaciones
 
@@ -492,7 +475,7 @@ Datos de referencia consumidos por el formulario y los filtros:
 - Unicidad del `username` en backend: `UserService` rechaza el usuario duplicado con `DuplicateEntityException`, que `GlobalExceptionHandler` traduce a `409 Conflict`. Esta validación es la que garantiza la integridad; la del frontend solo anticipa el error.
 - La contraseña es obligatoria solo en creación; si el usuario no la modifica en edición, el backend conserva la existente.
 - El `email` se valida con formato de correo cuando se informa, y el `perfil` debe apuntar a una entidad existente en el catálogo.
-- Los informes asociados deben pertenecer a registros válidos del sistema; cualquier identificador inexistente se rechaza en backend.
+- `UserDTO` no incluye `reportIds`: los informes se asocian al perfil. Si una petición envía `reportIds`, el campo se ignora.
 - El campo `locked` es opcional en la actualización: `null` no modifica el estado, `true` bloquea administrativamente la cuenta y `false` la desbloquea (limpiando `locked_until` y `failed_login_attempts`).
 - El estado de bloqueo efectivo se resuelve con `locked` o `locked_until` futuro; el filtro `locked` del listado agrega ambos bloqueos.
 
@@ -539,7 +522,7 @@ La suite actual incluye pruebas específicas del servicio y del controlador que 
 
 | Ubicación                                                                                             | Alcance                                                                                                                                              |
 |-------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `template/core/src/test/java/org/myorganization/template/core/service/UserServiceTest.java`           | Validaciones de negocio, creación, consulta por ID y username, filtrado por criterios (incluido el estado de bloqueo), actualización (bloquear/desbloquear), borrado, asociaciones con perfiles e informes y segregación de funciones (`USER_GRANT`) |
+| `template/core/src/test/java/org/myorganization/template/core/service/UserServiceTest.java`           | Validaciones de negocio, creación, consulta por ID y username, filtrado por criterios (incluido el estado de bloqueo), actualización (bloquear/desbloquear), borrado, asociaciones con perfiles y segregación de funciones (`USER_GRANT`) |
 | `template/core/src/test/java/org/myorganization/template/core/security/GrantAuthorityCheckerTest.java` | Comportamiento del verificador de autoridad de concesión (`GrantAuthorityChecker`)                                                                   |
 | `template/webapp/src/test/java/org/myorganization/template/webapp/controller/UserControllerTest.java` | Respuestas HTTP del endpoint, parámetros de consulta (incluido `locked`), autenticación del usuario actual y propagación de excepciones del servicio     |
 | `template/webapp/src/test/java/org/myorganization/template/webapp/integration/LoginLockoutIntegrationTest.java` | Bloqueo temporal de la cuenta tras intentos fallidos (429 + `Retry-After`) en un contexto Spring completo con PostgreSQL |
@@ -567,7 +550,6 @@ Ubicación: `dashboard/e2e/tests/administration/users.spec.ts` (Page Object en `
 | Editar usuario     | Seleccionar un usuario y modificar sus datos           | El campo usuario es de solo lectura, el backend responde 200 y el cambio se refleja en el listado |
 | Eliminar usuario   | Seleccionar un usuario y confirmar el borrado          | El backend responde 204 y el usuario deja de aparecer al buscarlo                                 |
 | Exportar CSV       | Pulsar el botón de exportar                            | El navegador descarga el fichero `users_YYYY-MM-DD.csv`                                           |
-| Asignar informes   | Crear un usuario asignándole dos informes              | El backend responde 201 y al editar el usuario se muestran los dos informes asignados             |
 | Bloquear/desbloquear | Marcar y desmarcar el check *Bloqueada* en la edición  | El estado se refleja en el badge del listado y en el filtro por estado de bloqueo                 |
 | Bloqueo temporal   | Provocar `N` intentos fallidos consecutivos de login   | El acceso responde 429 con `Retry-After` y el listado muestra la cuenta como bloqueada            |
 | Segregación (`USER_GRANT`) | Con un token con `USER_WRITE` pero sin `USER_GRANT`, asignar o cambiar el perfil de un usuario | El alta y el cambio de perfil responden 403; editar sin tocar el perfil responde 200; con `USER_GRANT` el alta responde 201 |
@@ -711,18 +693,7 @@ Precondición del ciclo: usuario administrador `{{ADMIN_USER}}` con `USER_READ` 
 | 2 | Con token `USER_READ` (sin `USER_WRITE`), abrir el listado en la UI                    | Los botones `btn-create`, `btn-edit` y `btn-delete` no se muestran |
 | 3 | Con ese mismo token, `POST /api/v1/administration/security/users`                      | 403 Forbidden                                                      |
 
-#### TC-USR-11 · Asignación de informes a un usuario
-
-- **Versión:** 1.0 · **Prioridad:** Media · **Tipo:** Funcional, E2E · **Traza:** RF-USR-8 (AC8.1–AC8.3) · **Independiente:** Sí · **Dependencias:** ninguna
-- **Setup:** login con `{{ADMIN_USER}}`; existen al menos dos informes asignables (`GET /api/v1/reports/all`) y un perfil seleccionable.
-- **Teardown:** eliminar el usuario `e2e_user_{{UNIQUE}}` (vía UI o `DELETE /api/v1/administration/security/users/{id}`).
-
-| # | Acción                                                                                                                                       | Resultado esperado                                                          |
-|---|----------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
-| 1 | En el listado, pulsar `btn-create` y rellenar usuario `e2e_user_{{UNIQUE}}`, contraseña `Test1234!`, email, nombre, apellidos y perfil        | Se abre el formulario en modo alta con los datos informados                 |
-| 2 | En *Informes asignados* (`user-reports`), abrir el selector de informes, marcar los dos primeros informes y aceptar                          | El selector se cierra y los dos informes quedan añadidos al usuario         |
-| 3 | Guardar                                                                                                                                      | El backend responde 201; se vuelve al listado                               |
-| 4 | Buscar `e2e_user_{{UNIQUE}}`, seleccionarlo y pulsar `btn-edit`                                                                              | El formulario de edición muestra exactamente los dos informes asignados     |
+> `TC-USR-11` (asignación de informes a un usuario) se retiró junto con `RF-USR-8`. Su identificador no se reutiliza; la asignación de informes se prueba en `TC-PRO-12` a `TC-PRO-16` ([profiles.md](./profiles.md)).
 
 #### TC-USR-12 · Bloqueo y desbloqueo administrativo de una cuenta
 
