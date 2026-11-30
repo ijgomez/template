@@ -55,7 +55,7 @@ class UserControllerTest {
         Page<UserDTO> page = new PageImpl<>(List.of(dto), pageable, 1);
         when(userService.findByCriteria(any(UserCriteria.class), eq(pageable))).thenReturn(page);
 
-        ResponseEntity<Page<UserDTO>> response = userController.findAll(null, null, null, null, null, null, pageable);
+        ResponseEntity<Page<UserDTO>> response = userController.findBy(null, null, null, null, null, null, pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
@@ -69,7 +69,7 @@ class UserControllerTest {
         Page<UserDTO> page = new PageImpl<>(List.of(), pageable, 0);
         when(userService.findByCriteria(any(UserCriteria.class), eq(pageable))).thenReturn(page);
 
-        ResponseEntity<Page<UserDTO>> response = userController.findAll("admin", "John", "Doe", "john@mail.com", 1L, true, pageable);
+        ResponseEntity<Page<UserDTO>> response = userController.findBy("admin", "John", "Doe", "john@mail.com", 1L, true, pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         verify(userService).findByCriteria(any(UserCriteria.class), eq(pageable));
@@ -79,7 +79,7 @@ class UserControllerTest {
     void count_shouldReturnTotalCount() {
         when(userService.countByCriteria(any(UserCriteria.class))).thenReturn(10L);
 
-        ResponseEntity<Long> response = userController.count(null, null, null, null, null, null);
+        ResponseEntity<Long> response = userController.countBy(null, null, null, null, null, null);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(10L);
@@ -89,7 +89,7 @@ class UserControllerTest {
     void count_withFilters_shouldPassCriteriaToService() {
         when(userService.countByCriteria(any(UserCriteria.class))).thenReturn(3L);
 
-        ResponseEntity<Long> response = userController.count("admin", null, null, null, 2L, false);
+        ResponseEntity<Long> response = userController.countBy("admin", null, null, null, 2L, false);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(3L);

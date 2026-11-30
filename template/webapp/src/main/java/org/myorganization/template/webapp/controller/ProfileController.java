@@ -46,7 +46,7 @@ public interface ProfileController {
      * @return a page of ProfileDTO
      */
     @GetMapping
-    ResponseEntity<Page<ProfileDTO>> findAll(
+    ResponseEntity<Page<ProfileDTO>> findBy(
             @RequestParam(required = false) String name,
             Pageable pageable);
 
@@ -57,7 +57,7 @@ public interface ProfileController {
      * @return the total count of matching profiles
      */
     @GetMapping("/count")
-    ResponseEntity<Long> count(@RequestParam(required = false) String name);
+    ResponseEntity<Long> countBy(@RequestParam(required = false) String name);
 
     /**
      * Creates a new profile.

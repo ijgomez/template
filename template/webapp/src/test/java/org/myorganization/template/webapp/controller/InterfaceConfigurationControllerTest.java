@@ -63,7 +63,7 @@ class InterfaceConfigurationControllerTest {
         when(interfaceService.findByCriteria(any(InterfaceCriteria.class), eq(pageable))).thenReturn(page);
 
         ResponseEntity<Page<InterfaceDTO>> response =
-                controller.findByCriteria(0, 5, "rest", null, InterfaceStatus.ACTIVE, null);
+                controller.findBy(0, 5, "rest", null, InterfaceStatus.ACTIVE, null);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
@@ -74,7 +74,7 @@ class InterfaceConfigurationControllerTest {
 
     @Test
     void findByCriteria_withInvalidSort_shouldThrowValidationException() {
-        assertThatThrownBy(() -> controller.findByCriteria(0, 5, null, null, null, "campoInexistente,asc"))
+        assertThatThrownBy(() -> controller.findBy(0, 5, null, null, null, "campoInexistente,asc"))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("campoInexistente");
         verify(interfaceService, never()).findByCriteria(any(InterfaceCriteria.class), any(Pageable.class));
@@ -85,7 +85,7 @@ class InterfaceConfigurationControllerTest {
         Page<InterfaceDTO> page = new PageImpl<>(List.of(), PageRequest.of(0, 5), 0);
         when(interfaceService.findByCriteria(any(InterfaceCriteria.class), any(Pageable.class))).thenReturn(page);
 
-        controller.findByCriteria(0, 5, null, null, null, "checkFrequency,desc");
+        controller.findBy(0, 5, null, null, null, "checkFrequency,desc");
 
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
         verify(interfaceService).findByCriteria(any(InterfaceCriteria.class), captor.capture());

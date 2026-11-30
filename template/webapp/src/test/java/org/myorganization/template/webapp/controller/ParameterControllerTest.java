@@ -49,7 +49,7 @@ class ParameterControllerTest {
         Page<ParameterDTO> page = new PageImpl<>(List.of(dto), pageable, 1);
         when(parameterService.findByCriteria(any(ParameterCriteria.class), eq(pageable))).thenReturn(page);
 
-        ResponseEntity<Page<ParameterDTO>> response = parameterController.findAll(null, null, null, pageable);
+        ResponseEntity<Page<ParameterDTO>> response = parameterController.findBy(null, null, null, pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
@@ -64,7 +64,7 @@ class ParameterControllerTest {
         when(parameterService.findByCriteria(any(ParameterCriteria.class), eq(pageable))).thenReturn(page);
 
         ResponseEntity<Page<ParameterDTO>> response =
-                parameterController.findAll("APP", "Application", ParameterType.STRING, pageable);
+                parameterController.findBy("APP", "Application", ParameterType.STRING, pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         verify(parameterService).findByCriteria(any(ParameterCriteria.class), eq(pageable));
@@ -74,7 +74,7 @@ class ParameterControllerTest {
     void count_shouldReturnTotalCount() {
         when(parameterService.countByCriteria(any(ParameterCriteria.class))).thenReturn(5L);
 
-        ResponseEntity<Long> response = parameterController.count(null, null, null);
+        ResponseEntity<Long> response = parameterController.countBy(null, null, null);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(5L);
@@ -84,7 +84,7 @@ class ParameterControllerTest {
     void count_withFilters_shouldPassCriteriaToService() {
         when(parameterService.countByCriteria(any(ParameterCriteria.class))).thenReturn(2L);
 
-        ResponseEntity<Long> response = parameterController.count("APP", null, ParameterType.STRING);
+        ResponseEntity<Long> response = parameterController.countBy("APP", null, ParameterType.STRING);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(2L);

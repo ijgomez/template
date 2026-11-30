@@ -36,7 +36,7 @@ public class InterfaceMonitorControllerImpl implements InterfaceMonitorControlle
     private final InterfaceService interfaceService;
 
     @Override
-    public ResponseEntity<Page<InterfaceLogDTO>> findLogs(
+    public ResponseEntity<Page<InterfaceLogDTO>> findBy(
             int page,
             int size,
             OffsetDateTime fromDate,
@@ -53,7 +53,7 @@ public class InterfaceMonitorControllerImpl implements InterfaceMonitorControlle
     }
 
     @Override
-    public ResponseEntity<Long> countLogs(
+    public ResponseEntity<Long> countBy(
             OffsetDateTime fromDate,
             OffsetDateTime toDate,
             InterfaceOperationType operationType,

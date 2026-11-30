@@ -36,7 +36,7 @@ public class ActionControllerImpl implements ActionController {
     private final ActionService actionService;
 
     @Override
-    public ResponseEntity<Page<ActionDTO>> findAll(
+    public ResponseEntity<Page<ActionDTO>> findBy(
             int page,
             int size,
             String code,
@@ -51,7 +51,7 @@ public class ActionControllerImpl implements ActionController {
     }
 
     @Override
-    public ResponseEntity<Long> count(
+    public ResponseEntity<Long> countBy(
             String code,
             String name,
             ActionType type) {

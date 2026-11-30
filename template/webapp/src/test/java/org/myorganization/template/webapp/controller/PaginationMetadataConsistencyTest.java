@@ -10,7 +10,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.myorganization.template.core.service.ActionService;
-import org.myorganization.template.core.service.ClusterJobService;
 import org.myorganization.template.core.service.ClusterService;
 import org.myorganization.template.core.service.ParameterService;
 import org.myorganization.template.core.service.ProfileService;
@@ -119,7 +118,7 @@ class PaginationMetadataConsistencyTest {
             Page<UserDTO> page = new PageImpl<>(users, pageable, 10);
             when(userService.findByCriteria(any(UserCriteria.class), eq(pageable))).thenReturn(page);
 
-            ResponseEntity<Page<UserDTO>> response = userController.findAll(null, null, null, null, null, null, pageable);
+            ResponseEntity<Page<UserDTO>> response = userController.findBy(null, null, null, null, null, null, pageable);
 
             assertThat(response.getBody()).isNotNull();
             assertPaginationMetadata(response.getBody(), size);
@@ -134,7 +133,7 @@ class PaginationMetadataConsistencyTest {
             Page<UserDTO> page = new PageImpl<>(lastPageContent, pageable, 25);
             when(userService.findByCriteria(any(UserCriteria.class), eq(pageable))).thenReturn(page);
 
-            ResponseEntity<Page<UserDTO>> response = userController.findAll(null, null, null, null, null, null, pageable);
+            ResponseEntity<Page<UserDTO>> response = userController.findBy(null, null, null, null, null, null, pageable);
 
             assertThat(response.getBody()).isNotNull();
             assertPaginationMetadata(response.getBody(), size);
@@ -150,7 +149,7 @@ class PaginationMetadataConsistencyTest {
             Page<UserDTO> page = new PageImpl<>(List.of(), pageable, 0);
             when(userService.findByCriteria(any(UserCriteria.class), eq(pageable))).thenReturn(page);
 
-            ResponseEntity<Page<UserDTO>> response = userController.findAll(null, null, null, null, null, null, pageable);
+            ResponseEntity<Page<UserDTO>> response = userController.findBy(null, null, null, null, null, null, pageable);
 
             assertThat(response.getBody()).isNotNull();
             assertPaginationMetadata(response.getBody(), size);
@@ -167,7 +166,7 @@ class PaginationMetadataConsistencyTest {
             Page<UserDTO> page = new PageImpl<>(users, pageable, 1);
             when(userService.findByCriteria(any(UserCriteria.class), eq(pageable))).thenReturn(page);
 
-            ResponseEntity<Page<UserDTO>> response = userController.findAll(null, null, null, null, null, null, pageable);
+            ResponseEntity<Page<UserDTO>> response = userController.findBy(null, null, null, null, null, null, pageable);
 
             assertThat(response.getBody()).isNotNull();
             assertPaginationMetadata(response.getBody(), size);
@@ -210,7 +209,7 @@ class PaginationMetadataConsistencyTest {
             Page<ProfileDTO> page = new PageImpl<>(profiles, pageable, 12);
             when(profileService.findByCriteria(any(ProfileCriteria.class), eq(pageable))).thenReturn(page);
 
-            ResponseEntity<Page<ProfileDTO>> response = profileController.findAll(null, pageable);
+            ResponseEntity<Page<ProfileDTO>> response = profileController.findBy(null, pageable);
 
             assertThat(response.getBody()).isNotNull();
             assertPaginationMetadata(response.getBody(), size);
@@ -225,7 +224,7 @@ class PaginationMetadataConsistencyTest {
             Page<ProfileDTO> page = new PageImpl<>(List.of(), pageable, 0);
             when(profileService.findByCriteria(any(ProfileCriteria.class), eq(pageable))).thenReturn(page);
 
-            ResponseEntity<Page<ProfileDTO>> response = profileController.findAll(null, pageable);
+            ResponseEntity<Page<ProfileDTO>> response = profileController.findBy(null, pageable);
 
             assertThat(response.getBody()).isNotNull();
             assertPaginationMetadata(response.getBody(), size);
@@ -267,7 +266,7 @@ class PaginationMetadataConsistencyTest {
             Page<ParameterDTO> page = new PageImpl<>(params, pageable, 9);
             when(parameterService.findByCriteria(any(ParameterCriteria.class), eq(pageable))).thenReturn(page);
 
-            ResponseEntity<Page<ParameterDTO>> response = parameterController.findAll(null, null, null, pageable);
+            ResponseEntity<Page<ParameterDTO>> response = parameterController.findBy(null, null, null, pageable);
 
             assertThat(response.getBody()).isNotNull();
             assertPaginationMetadata(response.getBody(), size);
@@ -283,7 +282,7 @@ class PaginationMetadataConsistencyTest {
             Page<ParameterDTO> page = new PageImpl<>(params, pageable, 10);
             when(parameterService.findByCriteria(any(ParameterCriteria.class), eq(pageable))).thenReturn(page);
 
-            ResponseEntity<Page<ParameterDTO>> response = parameterController.findAll(null, null, null, pageable);
+            ResponseEntity<Page<ParameterDTO>> response = parameterController.findBy(null, null, null, pageable);
 
             assertThat(response.getBody()).isNotNull();
             assertPaginationMetadata(response.getBody(), size);
@@ -328,7 +327,7 @@ class PaginationMetadataConsistencyTest {
             Page<ActionDTO> pageResult = new PageImpl<>(actions, pageable, 14);
             when(actionService.findByCriteria(any(ActionCriteria.class), eq(pageable))).thenReturn(pageResult);
 
-            ResponseEntity<Page<ActionDTO>> response = actionController.findAll(page, size, null, null, null, null);
+            ResponseEntity<Page<ActionDTO>> response = actionController.findBy(page, size, null, null, null, null);
 
             assertThat(response.getBody()).isNotNull();
             assertPaginationMetadata(response.getBody(), size);
@@ -345,7 +344,7 @@ class PaginationMetadataConsistencyTest {
             Page<ActionDTO> pageResult = new PageImpl<>(actions, pageable, 14);
             when(actionService.findByCriteria(any(ActionCriteria.class), eq(pageable))).thenReturn(pageResult);
 
-            ResponseEntity<Page<ActionDTO>> response = actionController.findAll(page, size, null, null, null, null);
+            ResponseEntity<Page<ActionDTO>> response = actionController.findBy(page, size, null, null, null, null);
 
             assertThat(response.getBody()).isNotNull();
             assertPaginationMetadata(response.getBody(), size);
@@ -372,12 +371,12 @@ class PaginationMetadataConsistencyTest {
     class ClusterControllerPagination {
 
         private ClusterService clusterService;
-        private ClusterControllerImpl clusterController;
+        private ClusterBlockControllerImpl clusterController;
 
         @BeforeEach
         void setUp() {
             clusterService = mock(ClusterService.class);
-            clusterController = new ClusterControllerImpl(clusterService, mock(ClusterJobService.class));
+            clusterController = new ClusterBlockControllerImpl(clusterService);
         }
 
         @Test

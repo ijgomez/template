@@ -35,7 +35,7 @@ public interface ParameterController {
      * @return 200 OK with paginated list of parameters
      */
     @GetMapping
-    ResponseEntity<Page<ParameterDTO>> findAll(
+    ResponseEntity<Page<ParameterDTO>> findBy(
             @RequestParam(required = false) String code,
             @RequestParam(required = false) String description,
             @RequestParam(required = false) ParameterType type,
@@ -50,7 +50,7 @@ public interface ParameterController {
      * @return 200 OK with the total count
      */
     @GetMapping("/count")
-    ResponseEntity<Long> count(
+    ResponseEntity<Long> countBy(
             @RequestParam(required = false) String code,
             @RequestParam(required = false) String description,
             @RequestParam(required = false) ParameterType type);

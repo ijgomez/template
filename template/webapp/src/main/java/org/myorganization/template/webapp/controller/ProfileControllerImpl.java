@@ -37,7 +37,7 @@ public class ProfileControllerImpl implements ProfileController {
     }
 
     @Override
-    public ResponseEntity<Page<ProfileDTO>> findAll(
+    public ResponseEntity<Page<ProfileDTO>> findBy(
             String name,
             Pageable pageable) {
         ProfileCriteria criteria = new ProfileCriteria(name);
@@ -47,7 +47,7 @@ public class ProfileControllerImpl implements ProfileController {
     }
 
     @Override
-    public ResponseEntity<Long> count(String name) {
+    public ResponseEntity<Long> countBy(String name) {
         ProfileCriteria criteria = new ProfileCriteria(name);
         long total = profileService.countByCriteria(criteria);
         return ResponseEntity.ok(total);

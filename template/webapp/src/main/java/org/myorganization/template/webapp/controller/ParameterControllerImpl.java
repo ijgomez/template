@@ -31,7 +31,7 @@ public class ParameterControllerImpl implements ParameterController {
     private final ParameterService parameterService;
 
     @Override
-    public ResponseEntity<Page<ParameterDTO>> findAll(
+    public ResponseEntity<Page<ParameterDTO>> findBy(
             String code,
             String description,
             ParameterType type,
@@ -44,7 +44,7 @@ public class ParameterControllerImpl implements ParameterController {
     }
 
     @Override
-    public ResponseEntity<Long> count(
+    public ResponseEntity<Long> countBy(
             String code,
             String description,
             ParameterType type) {

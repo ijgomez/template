@@ -31,7 +31,7 @@ public class AuditControllerImpl implements AuditController {
     private final AuditService auditService;
 
     @Override
-    public ResponseEntity<Page<AuditLogDTO>> findAll(
+    public ResponseEntity<Page<AuditLogDTO>> findBy(
             OffsetDateTime fromDate,
             OffsetDateTime toDate,
             String username,
@@ -46,7 +46,7 @@ public class AuditControllerImpl implements AuditController {
     }
 
     @Override
-    public ResponseEntity<Long> count(
+    public ResponseEntity<Long> countBy(
             OffsetDateTime fromDate,
             OffsetDateTime toDate,
             String username,

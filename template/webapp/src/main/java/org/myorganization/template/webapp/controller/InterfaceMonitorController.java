@@ -36,7 +36,7 @@ public interface InterfaceMonitorController {
      * @return 200 OK with paginated interface log list
      */
     @GetMapping
-    ResponseEntity<Page<InterfaceLogDTO>> findLogs(
+    ResponseEntity<Page<InterfaceLogDTO>> findBy(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime fromDate,
@@ -57,7 +57,7 @@ public interface InterfaceMonitorController {
      * @return 200 OK with the total count
      */
     @GetMapping("/count")
-    ResponseEntity<Long> countLogs(
+    ResponseEntity<Long> countBy(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime fromDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime toDate,
             @RequestParam(required = false) InterfaceOperationType operationType,

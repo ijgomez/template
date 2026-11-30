@@ -4,7 +4,7 @@ Documentación funcional y técnica de la pantalla de administración de nodos d
 
 - **Ruta frontend:** `/administration/cluster/nodes`
 - **Componentes:** `NodeListComponent` (listado) y `NodeFormComponent` (detalle de solo lectura)
-- **Endpoint backend base:** `/api/v1/administration/cluster/nodes` (`ClusterController`)
+- **Endpoint backend base:** `/api/v1/administration/cluster/nodes` (`ClusterNodeController`)
 - **Acceso:** requiere sesión y `CLUSTER_NODE_READ` o `CLUSTER_NODE_WRITE`; designar maestro requiere `CLUSTER_NODE_WRITE`
 
 ---
@@ -401,7 +401,7 @@ flowchart TD
 | Frontend | `ClusterService`                | Llamadas REST de nodos y actualización del liderazgo.                             |
 | Frontend | `TpDataTableComponent`          | Tabla reutilizable para ordenación, selección y paginación.                       |
 | Frontend | `PropertyTableComponent`        | Tabla clave-valor de solo lectura con filtro propio (`tp-property-table`, en `shared/components/property-table/`). |
-| Backend  | `ClusterControllerImpl`         | Endpoints REST de lectura de nodos y actualización del maestro.                   |
+| Backend  | `ClusterNodeControllerImpl`         | Endpoints REST de lectura de nodos y actualización del maestro.                   |
 | Backend  | `ClusterService`                | Consulta, heartbeat, detección de inactivos y elección de maestro.                |
 | Domain   | `ClusterNode`                   | Entidad JPA que representa el estado live de cada nodo del clúster.               |
 | Domain   | `ClusterNodeDTO` y `NodeStatus` | Transporte y estado del nodo en el frontend y backend.                            |
@@ -654,7 +654,7 @@ sequenceDiagram
 
 ### 3.17. Seguridad y riesgo residual
 
-- `ClusterController` y `SecurityConfig` no cambian: rutas, autorización y 404 se mantienen.
+- `ClusterNodeController` y `SecurityConfig` no cambian: rutas, autorización y 404 se mantienen.
 - El detalle expone variables de entorno ya enmascaradas. El enmascaramiento se basa en el nombre de la clave y no protege secretos guardados bajo claves sin las subcadenas sensibles (por ejemplo, credenciales dentro del valor de `DB_URL`). Riesgo aceptado; mitigado por la autorización existente del módulo y por no registrar valores en logs ni auditoría.
 - Desplegar con una revisión previa de las variables de entorno del servidor: no deben contener secretos bajo nombres que no incluyan las subcadenas sensibles.
 
@@ -668,7 +668,7 @@ sequenceDiagram
 |-----------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
 | `core/src/test/java/org/myorganization/template/core/service/ClusterServiceTest.java`                     | Consulta de nodos, designación de maestro y operaciones de cluster |
 | `core/src/test/java/org/myorganization/template/core/service/ClusterServiceSingleMasterPropertyTest.java` | Propiedad de un único maestro tras secuencias de cambios           |
-| `webapp/src/test/java/org/myorganization/template/webapp/controller/ClusterControllerTest.java`           | Contrato de los endpoints de nodos                                 |
+| `webapp/src/test/java/org/myorganization/template/webapp/controller/ClusterNodeControllerTest.java`           | Contrato de los endpoints de nodos                                 |
 | `webapp/src/test/java/org/myorganization/template/webapp/integration/AuditAndClusterIntegrationTest.java` | Invariante de maestro único en integración                         |
 | `core/src/test/java/org/myorganization/template/core/service/SensitivePropertyMaskerPropertyTest.java`    | Propiedades 1 y 2: enmascaramiento de claves sensibles e idempotencia (jqwik) |
 | `core/src/test/java/org/myorganization/template/core/service/NodePropertiesJsonCodecPropertyTest.java`    | Propiedades 3 a 5: ida y vuelta JSON, lectura tolerante y límite de 1 MiB (jqwik) |

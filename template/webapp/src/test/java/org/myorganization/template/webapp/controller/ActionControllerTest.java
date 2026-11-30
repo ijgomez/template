@@ -51,7 +51,7 @@ class ActionControllerTest {
         Page<ActionDTO> page = new PageImpl<>(List.of(dto), pageable, 1);
         when(actionService.findByCriteria(any(ActionCriteria.class), eq(pageable))).thenReturn(page);
 
-        ResponseEntity<Page<ActionDTO>> response = actionController.findAll(0, 10, null, null, null, null);
+        ResponseEntity<Page<ActionDTO>> response = actionController.findBy(0, 10, null, null, null, null);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
@@ -65,7 +65,7 @@ class ActionControllerTest {
         Page<ActionDTO> page = new PageImpl<>(List.of(), pageable, 0);
         when(actionService.findByCriteria(any(ActionCriteria.class), eq(pageable))).thenReturn(page);
 
-        ResponseEntity<Page<ActionDTO>> response = actionController.findAll(0, 10, "USER", "Read", ActionType.READ, null);
+        ResponseEntity<Page<ActionDTO>> response = actionController.findBy(0, 10, "USER", "Read", ActionType.READ, null);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         verify(actionService).findByCriteria(any(ActionCriteria.class), eq(pageable));
@@ -73,7 +73,7 @@ class ActionControllerTest {
 
     @Test
     void findAll_withInvalidSort_shouldThrowValidationException() {
-        assertThatThrownBy(() -> actionController.findAll(0, 10, null, null, null, "campoInexistente,asc"))
+        assertThatThrownBy(() -> actionController.findBy(0, 10, null, null, null, "campoInexistente,asc"))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("campoInexistente");
         verify(actionService, never()).findByCriteria(any(ActionCriteria.class), any(Pageable.class));
@@ -84,7 +84,7 @@ class ActionControllerTest {
         Page<ActionDTO> page = new PageImpl<>(List.of(), PageRequest.of(0, 10), 0);
         when(actionService.findByCriteria(any(ActionCriteria.class), any(Pageable.class))).thenReturn(page);
 
-        actionController.findAll(0, 10, null, null, null, "code,desc");
+        actionController.findBy(0, 10, null, null, null, "code,desc");
 
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
         verify(actionService).findByCriteria(any(ActionCriteria.class), captor.capture());
@@ -97,7 +97,7 @@ class ActionControllerTest {
     void count_shouldReturnTotalCount() {
         when(actionService.countByCriteria(any(ActionCriteria.class))).thenReturn(14L);
 
-        ResponseEntity<Long> response = actionController.count(null, null, null);
+        ResponseEntity<Long> response = actionController.countBy(null, null, null);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(14L);
@@ -107,7 +107,7 @@ class ActionControllerTest {
     void count_withFilters_shouldPassCriteriaToService() {
         when(actionService.countByCriteria(any(ActionCriteria.class))).thenReturn(3L);
 
-        ResponseEntity<Long> response = actionController.count("USER", null, ActionType.READ);
+        ResponseEntity<Long> response = actionController.countBy("USER", null, ActionType.READ);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(3L);

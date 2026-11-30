@@ -42,7 +42,7 @@ public class InterfaceConfigurationControllerImpl implements InterfaceConfigurat
     }
 
     @Override
-    public ResponseEntity<Page<InterfaceDTO>> findByCriteria(
+    public ResponseEntity<Page<InterfaceDTO>> findBy(
             int page,
             int size,
             String name,

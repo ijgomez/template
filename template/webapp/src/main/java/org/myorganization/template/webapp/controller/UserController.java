@@ -40,7 +40,7 @@ public interface UserController {
      * @return 200 OK with paginated user list
      */
     @GetMapping
-    ResponseEntity<Page<UserDTO>> findAll(
+    ResponseEntity<Page<UserDTO>> findBy(
             @RequestParam(required = false) String username,
             @RequestParam(required = false) String firstName,
             @RequestParam(required = false) String lastName,
@@ -61,7 +61,7 @@ public interface UserController {
      * @return 200 OK with the total count
      */
     @GetMapping("/count")
-    ResponseEntity<Long> count(
+    ResponseEntity<Long> countBy(
             @RequestParam(required = false) String username,
             @RequestParam(required = false) String firstName,
             @RequestParam(required = false) String lastName,

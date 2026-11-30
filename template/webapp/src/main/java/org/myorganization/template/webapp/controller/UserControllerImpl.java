@@ -38,7 +38,7 @@ public class UserControllerImpl implements UserController {
 
 
     @Override
-    public ResponseEntity<Page<UserDTO>> findAll(
+    public ResponseEntity<Page<UserDTO>> findBy(
             String username,
             String firstName,
             String lastName,
@@ -54,7 +54,7 @@ public class UserControllerImpl implements UserController {
     }
 
     @Override
-    public ResponseEntity<Long> count(
+    public ResponseEntity<Long> countBy(
             String username,
             String firstName,
             String lastName,

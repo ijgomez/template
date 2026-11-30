@@ -35,7 +35,7 @@ public interface AuditController {
      * @return 200 OK with paginated list of audit log entries
      */
     @GetMapping
-    ResponseEntity<Page<AuditLogDTO>> findAll(
+    ResponseEntity<Page<AuditLogDTO>> findBy(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime fromDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime toDate,
             @RequestParam(required = false) String username,
@@ -54,7 +54,7 @@ public interface AuditController {
      * @return 200 OK with the total count
      */
     @GetMapping("/count")
-    ResponseEntity<Long> count(
+    ResponseEntity<Long> countBy(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime fromDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime toDate,
             @RequestParam(required = false) String username,

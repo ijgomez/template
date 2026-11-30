@@ -36,7 +36,7 @@ public interface ActionController {
      * @return 200 OK with paginated action list
      */
     @GetMapping
-    ResponseEntity<Page<ActionDTO>> findAll(
+    ResponseEntity<Page<ActionDTO>> findBy(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String code,
@@ -53,7 +53,7 @@ public interface ActionController {
      * @return 200 OK with the total count
      */
     @GetMapping("/count")
-    ResponseEntity<Long> count(
+    ResponseEntity<Long> countBy(
             @RequestParam(required = false) String code,
             @RequestParam(required = false) String name,
             @RequestParam(required = false) ActionType type);

@@ -1,10 +1,9 @@
-package org.myorganization.template.webapp.controller;
+package org.myorganization.template.core.helper;
 
 import java.util.Set;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.domain.exception.ValidationException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;

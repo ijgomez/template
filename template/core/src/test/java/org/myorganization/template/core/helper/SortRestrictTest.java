@@ -1,4 +1,4 @@
-package org.myorganization.template.webapp.controller;
+package org.myorganization.template.core.helper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -8,7 +8,6 @@ import java.util.Set;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.domain.exception.ValidationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

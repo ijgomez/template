@@ -49,7 +49,7 @@ class ProfileControllerTest {
         Page<ProfileDTO> page = new PageImpl<>(List.of(dto), pageable, 1);
         when(profileService.findByCriteria(any(ProfileCriteria.class), eq(pageable))).thenReturn(page);
 
-        ResponseEntity<Page<ProfileDTO>> response = profileController.findAll(null, pageable);
+        ResponseEntity<Page<ProfileDTO>> response = profileController.findBy(null, pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
@@ -63,7 +63,7 @@ class ProfileControllerTest {
         Page<ProfileDTO> page = new PageImpl<>(List.of(), pageable, 0);
         when(profileService.findByCriteria(any(ProfileCriteria.class), eq(pageable))).thenReturn(page);
 
-        ResponseEntity<Page<ProfileDTO>> response = profileController.findAll("Admin", pageable);
+        ResponseEntity<Page<ProfileDTO>> response = profileController.findBy("Admin", pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         verify(profileService).findByCriteria(any(ProfileCriteria.class), eq(pageable));
@@ -73,7 +73,7 @@ class ProfileControllerTest {
     void count_shouldReturnTotalCount() {
         when(profileService.countByCriteria(any(ProfileCriteria.class))).thenReturn(5L);
 
-        ResponseEntity<Long> response = profileController.count(null);
+        ResponseEntity<Long> response = profileController.countBy(null);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(5L);
@@ -83,7 +83,7 @@ class ProfileControllerTest {
     void count_withNameFilter_shouldPassCriteriaToService() {
         when(profileService.countByCriteria(any(ProfileCriteria.class))).thenReturn(2L);
 
-        ResponseEntity<Long> response = profileController.count("Admin");
+        ResponseEntity<Long> response = profileController.countBy("Admin");
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(2L);

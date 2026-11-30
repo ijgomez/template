@@ -40,7 +40,7 @@ public interface InterfaceConfigurationController {
      * @return 200 OK with the paginated interface list
      */
     @GetMapping("/search")
-    ResponseEntity<Page<InterfaceDTO>> findByCriteria(
+    ResponseEntity<Page<InterfaceDTO>> findBy(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String name,

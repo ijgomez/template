@@ -48,7 +48,7 @@ class InterfaceMonitorControllerTest {
         Page<InterfaceLogDTO> page = new PageImpl<>(List.of(logDto), pageable, 1);
         when(interfaceService.findLogsByCriteria(any(InterfaceLogCriteria.class), eq(pageable))).thenReturn(page);
 
-        ResponseEntity<Page<InterfaceLogDTO>> response = controller.findLogs(0, 10, null, null, null, null, null, null);
+        ResponseEntity<Page<InterfaceLogDTO>> response = controller.findBy(0, 10, null, null, null, null, null, null);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
@@ -64,7 +64,7 @@ class InterfaceMonitorControllerTest {
         OffsetDateTime to = OffsetDateTime.now();
         when(interfaceService.findLogsByCriteria(any(InterfaceLogCriteria.class), eq(pageable))).thenReturn(page);
 
-        ResponseEntity<Page<InterfaceLogDTO>> response = controller.findLogs(
+        ResponseEntity<Page<InterfaceLogDTO>> response = controller.findBy(
                 0, 10, from, to, InterfaceOperationType.GET, "REST", InterfaceLogStatus.SUCCESS, null);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
@@ -73,7 +73,7 @@ class InterfaceMonitorControllerTest {
 
     @Test
     void findLogs_withInvalidSort_shouldThrowValidationException() {
-        assertThatThrownBy(() -> controller.findLogs(0, 10, null, null, null, null, null, "campoInexistente,asc"))
+        assertThatThrownBy(() -> controller.findBy(0, 10, null, null, null, null, null, "campoInexistente,asc"))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("campoInexistente");
         verify(interfaceService, never()).findLogsByCriteria(any(InterfaceLogCriteria.class), any(Pageable.class));
@@ -83,7 +83,7 @@ class InterfaceMonitorControllerTest {
     void countLogs_shouldReturnTotalCount() {
         when(interfaceService.countLogsByCriteria(any(InterfaceLogCriteria.class))).thenReturn(42L);
 
-        ResponseEntity<Long> response = controller.countLogs(null, null, null, null, null);
+        ResponseEntity<Long> response = controller.countBy(null, null, null, null, null);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(42L);
@@ -94,7 +94,7 @@ class InterfaceMonitorControllerTest {
         OffsetDateTime from = OffsetDateTime.now().minusDays(1);
         when(interfaceService.countLogsByCriteria(any(InterfaceLogCriteria.class))).thenReturn(5L);
 
-        ResponseEntity<Long> response = controller.countLogs(
+        ResponseEntity<Long> response = controller.countBy(
                 from, null, InterfaceOperationType.POST, "SOAP", InterfaceLogStatus.ERROR);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);

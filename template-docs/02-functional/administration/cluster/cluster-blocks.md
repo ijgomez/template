@@ -4,7 +4,7 @@ Documentación funcional y técnica de la pantalla de administración de bloqueo
 
 - **Ruta frontend:** `/administration/cluster/blocks`
 - **Componente:** `BlockListComponent` (listado); el listado muestra todas las métricas de cada bloqueo, por lo que no existe pantalla de detalle
-- **Endpoint backend base:** `/api/v1/administration/cluster/blocks` (`ClusterController`)
+- **Endpoint backend base:** `/api/v1/administration/cluster/blocks` (`ClusterBlockController`)
 - **Acceso:** requiere sesión y `CLUSTER_LOCK_READ`; la pantalla es de solo lectura, no existe permiso de escritura
 
 ---
@@ -193,7 +193,7 @@ flowchart TD
 | Frontend | `BlockListComponent`                       | Consulta paginada, filtros del servidor, ordenación y exportación CSV. Muestra todas las métricas en el listado, sin vista de detalle. |
 | Frontend | `ClusterService`                           | Llamadas REST de bloqueos para paginado, conteo y exportación.                                                                         |
 | Frontend | `TpDataTableComponent`                     | Tabla reutilizable para ordenación, selección y paginación.                                                                            |
-| Backend  | `ClusterControllerImpl`                    | Endpoints REST de lectura de bloqueos.                                                                                                 |
+| Backend  | `ClusterBlockControllerImpl`                    | Endpoints REST de lectura de bloqueos.                                                                                                 |
 | Backend  | `ClusterBlockService`                      | Consultas por criterios y por id; las operaciones CUD quedan prohibidas.                                                               |
 | Backend  | `ClusterLockService`                       | Adquisición/liberación de locks y actualización automática de métricas.                                                                |
 | Backend  | `ClusterBlockRepository`                   | JPA + Specifications + consultas nativas para advisory locks y hora de base de datos.                                                  |
@@ -335,7 +335,7 @@ El controlador delega lectura en `ClusterService` (que a su vez usa `ClusterBloc
 |-----------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
 | `core/src/test/java/org/myorganization/template/core/service/ClusterBlockServiceTest.java`                | Lectura por id, por criterios y `MethodNotAllowedException` en CUD                |
 | `core/src/test/java/org/myorganization/template/core/service/ClusterLockServiceTest.java`                 | Flujos `acquireLock`, `releaseLock`, `isLocked` y cálculo de métricas acumuladas  |
-| `webapp/src/test/java/org/myorganization/template/webapp/controller/ClusterControllerTest.java`           | Contrato de los endpoints de bloqueos (paginado, count, por id, 405 en escritura) |
+| `webapp/src/test/java/org/myorganization/template/webapp/controller/ClusterBlockControllerTest.java`           | Contrato de los endpoints de bloqueos (paginado, count, por id, 405 en escritura) |
 | `webapp/src/test/java/org/myorganization/template/webapp/integration/AuditAndClusterIntegrationTest.java` | Integración de locks y bloqueos en escenarios multi-componente                    |
 
 ### 4.2. Cobertura unitaria (frontend)

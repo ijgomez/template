@@ -1,4 +1,4 @@
-package org.myorganization.template.webapp.controller;
+package org.myorganization.template.webapp.exceptions;
 
 import java.time.Instant;
 
@@ -14,7 +14,6 @@ import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.MethodNotAllowedException;
 import org.myorganization.template.domain.exception.ReportExportException;
 import org.myorganization.template.domain.exception.ValidationException;
-import org.myorganization.template.webapp.exceptions.GlobalExceptionHandler;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
