@@ -37,16 +37,14 @@ public class ActionControllerImpl implements ActionController {
 
     @Override
     public ResponseEntity<Page<ActionDTO>> findBy(
-            int page,
-            int size,
             String code,
             String name,
             ActionType type,
-            String sort) {
+            Pageable pageable) {
 
         ActionCriteria criteria = new ActionCriteria(code, name, type);
-        Pageable pageable = SortWhitelist.buildPageable(page, size, sort, ALLOWED_SORT_FIELDS);
-        Page<ActionDTO> result = actionService.findByCriteria(criteria, pageable);
+        Page<ActionDTO> result = actionService.findByCriteria(criteria,
+                SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
         return ResponseEntity.ok(result);
     }
 

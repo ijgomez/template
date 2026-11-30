@@ -21,8 +21,8 @@ import { AuditPage } from '../../pages/audit.page';
 
 const AUDIT_PATH = '/administration/audit';
 const ADMIN = testUsers.valid;
-/** Tamaño de página que usa `AuditService.findAllByCriteria` para exportar sin paginación. */
-const EXPORT_PAGE_SIZE = 100000;
+/** Tamaño de lote que usa `AuditService.findAllByCriteria` para exportar (pagina de 100 en 100 hasta completar el resultado). */
+const EXPORT_PAGE_SIZE = 100;
 
 interface AuditLogJson {
   timestamp: string;

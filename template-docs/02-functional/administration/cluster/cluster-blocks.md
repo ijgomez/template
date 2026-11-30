@@ -51,7 +51,7 @@ Identificadores locales de este documento: `RF-CLB-*` (requisitos funcionales) y
 
 **Criterios de aceptación:**
 
-- AC4.1: La exportación incluye todos los resultados filtrados, no solo la página visible (usa tamaño de página 100000 para recuperar el conjunto completo).
+- AC4.1: La exportación incluye todos los resultados filtrados, no solo la página visible (recorre todas las páginas de 100 filas, el máximo del backend, y las concatena).
 - AC4.2: El fichero se descarga como `cluster_blocks_YYYY-MM-DD.csv`, donde la fecha es la del día de la exportación.
 - AC4.3: El CSV incluye las columnas visibles del listado, con fechas convertidas a hora local y separador `,` con BOM UTF-8.
 - AC4.4: Cuando el conjunto filtrado está vacío, se notifica error y no se descarga ningún fichero.

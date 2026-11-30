@@ -89,14 +89,14 @@ describe('UserService', () => {
   });
 
   describe('findAllByCriteria', () => {
-    it('should request a large page size and return only the content array', () => {
+    it('should request pages of 100 rows and return only the content array', () => {
       service.findAllByCriteria({ username: 'jdoe' }, 'username,asc').subscribe((users) => {
         expect(users).toEqual([mockUser]);
       });
 
       const req = httpMock.expectOne((r) => r.url === baseUrl);
       expect(req.request.params.get('page')).toBe('0');
-      expect(req.request.params.get('size')).toBe('100000');
+      expect(req.request.params.get('size')).toBe('100');
       expect(req.request.params.get('sort')).toBe('username,asc');
       expect(req.request.params.get('username')).toBe('jdoe');
       req.flush(mockPage);

@@ -1,15 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import { InterfaceConfig, InterfaceConfigCriteria, InterfaceLog, InterfaceLogCriteria } from '../models/interface.model';
 import { Page } from '../models/page.model';
+import { fetchAllPages } from '../utils/fetch-all-pages';
 import { DateService } from './date.service';
-
-/** Page size used to fetch the full filtered list for exports (bypasses UI pagination). */
-const EXPORT_PAGE_SIZE = 100000;
 
 /**
  * Service for querying interface configurations and operation logs.
@@ -96,7 +93,7 @@ export class InterfaceService {
    * Used for exports so the exported file reflects all filtered rows, not just the current page.
    */
   findAllLogsByCriteria(criteria: InterfaceLogCriteria, sort?: string): Observable<InterfaceLog[]> {
-    return this.findLogsByCriteria(criteria, 0, EXPORT_PAGE_SIZE, sort).pipe(map((page) => page.content));
+    return fetchAllPages((page, size) => this.findLogsByCriteria(criteria, page, size, sort));
   }
 
   /**

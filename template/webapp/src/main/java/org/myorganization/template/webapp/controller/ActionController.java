@@ -3,6 +3,7 @@ package org.myorganization.template.webapp.controller;
 import org.myorganization.template.domain.dto.ActionDTO;
 import org.myorganization.template.domain.enums.ActionType;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,21 +29,18 @@ public interface ActionController {
     /**
      * Lists actions with pagination and optional filters.
      *
-     * @param page zero-indexed page number
-     * @param size page size
-     * @param code filter by action code (partial match)
-     * @param name filter by action name (partial match)
-     * @param type filter by action type
+     * @param code     filter by action code (partial match)
+     * @param name     filter by action name (partial match)
+     * @param type     filter by action type
+     * @param pageable pagination parameters (page, size, sort)
      * @return 200 OK with paginated action list
      */
     @GetMapping
     ResponseEntity<Page<ActionDTO>> findBy(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String code,
             @RequestParam(required = false) String name,
             @RequestParam(required = false) ActionType type,
-            @RequestParam(required = false) String sort);
+            Pageable pageable);
 
     /**
      * Counts actions matching the given filters.

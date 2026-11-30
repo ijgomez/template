@@ -191,13 +191,13 @@ describe('ClusterService', () => {
       req.flush(mockBlockPage);
     });
 
-    it('findAllBlocksByCriteria should request a large page size and return content', () => {
+    it('findAllBlocksByCriteria should request pages of 100 rows and return content', () => {
       service.findAllBlocksByCriteria({ name: 'JOB' }).subscribe((blocks) => {
         expect(blocks).toEqual([mockBlock]);
       });
 
       const req = httpMock.expectOne((r) => r.url === blocksUrl);
-      expect(req.request.params.get('size')).toBe('100000');
+      expect(req.request.params.get('size')).toBe('100');
       expect(req.request.params.get('name')).toBe('JOB');
       req.flush(mockBlockPage);
     });

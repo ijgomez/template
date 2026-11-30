@@ -51,7 +51,7 @@ class ActionControllerTest {
         Page<ActionDTO> page = new PageImpl<>(List.of(dto), pageable, 1);
         when(actionService.findByCriteria(any(ActionCriteria.class), eq(pageable))).thenReturn(page);
 
-        ResponseEntity<Page<ActionDTO>> response = actionController.findBy(0, 10, null, null, null, null);
+        ResponseEntity<Page<ActionDTO>> response = actionController.findBy(null, null, null, pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
@@ -65,7 +65,7 @@ class ActionControllerTest {
         Page<ActionDTO> page = new PageImpl<>(List.of(), pageable, 0);
         when(actionService.findByCriteria(any(ActionCriteria.class), eq(pageable))).thenReturn(page);
 
-        ResponseEntity<Page<ActionDTO>> response = actionController.findBy(0, 10, "USER", "Read", ActionType.READ, null);
+        ResponseEntity<Page<ActionDTO>> response = actionController.findBy("USER", "Read", ActionType.READ, pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         verify(actionService).findByCriteria(any(ActionCriteria.class), eq(pageable));
@@ -73,7 +73,8 @@ class ActionControllerTest {
 
     @Test
     void findAll_withInvalidSort_shouldThrowValidationException() {
-        assertThatThrownBy(() -> actionController.findBy(0, 10, null, null, null, "campoInexistente,asc"))
+        assertThatThrownBy(() -> actionController.findBy(null, null, null,
+                PageRequest.of(0, 10, Sort.by("campoInexistente"))))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("campoInexistente");
         verify(actionService, never()).findByCriteria(any(ActionCriteria.class), any(Pageable.class));
@@ -84,7 +85,8 @@ class ActionControllerTest {
         Page<ActionDTO> page = new PageImpl<>(List.of(), PageRequest.of(0, 10), 0);
         when(actionService.findByCriteria(any(ActionCriteria.class), any(Pageable.class))).thenReturn(page);
 
-        actionController.findBy(0, 10, null, null, null, "code,desc");
+        actionController.findBy(null, null, null,
+                PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "code")));
 
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
         verify(actionService).findByCriteria(any(ActionCriteria.class), captor.capture());

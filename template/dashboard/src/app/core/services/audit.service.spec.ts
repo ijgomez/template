@@ -92,13 +92,13 @@ describe('AuditService', () => {
   });
 
   describe('findAllByCriteria', () => {
-    it('should request a large page size and return only the content array', () => {
+    it('should request pages of 100 rows and return only the content array', () => {
       service.findAllByCriteria({ username: 'admin' }).subscribe((logs) => {
         expect(logs).toEqual([mockLog]);
       });
 
       const req = httpMock.expectOne((r) => r.url === baseUrl);
-      expect(req.request.params.get('size')).toBe('100000');
+      expect(req.request.params.get('size')).toBe('100');
       expect(req.request.params.get('username')).toBe('admin');
       req.flush(mockPage);
     });

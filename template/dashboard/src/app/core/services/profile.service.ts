@@ -2,14 +2,11 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import { Action, Profile, ProfileCriteria } from '../../features/security/models/profile.model';
 import { Page } from '../models/page.model';
-
-/** Page size used to fetch the full filtered list for exports (bypasses UI pagination). */
-const EXPORT_PAGE_SIZE = 100000;
+import { fetchAllPages } from '../utils/fetch-all-pages';
 
 /**
  * Service for managing security profiles via the backend API.
@@ -45,7 +42,7 @@ export class ProfileService {
    * Used for exports so the exported file reflects all filtered rows, not just the current page.
    */
   findAllByCriteria(criteria: ProfileCriteria, sort?: string): Observable<Profile[]> {
-    return this.findByCriteria(criteria, 0, EXPORT_PAGE_SIZE, sort).pipe(map((page) => page.content));
+    return fetchAllPages((page, size) => this.findByCriteria(criteria, page, size, sort));
   }
 
   /**

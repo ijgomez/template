@@ -53,7 +53,7 @@ Identificadores locales de este documento: `RF-IFM-*` (funcionales) y `RNF-IFM-*
 **Descripción:** el sistema debe permitir exportar a CSV todos los registros que cumplan los filtros activos, independientemente de la paginación de la UI.
 
 **Criterios de aceptación:**
-- AC4.1: Al pulsar *Exportar CSV* (`interface-list-export-csv`), el frontend consulta todos los registros filtrados mediante `findAllLogsByCriteria` (tamaño de lote para exportación `EXPORT_PAGE_SIZE = 100000`).
+- AC4.1: Al pulsar *Exportar CSV* (`interface-list-export-csv`), el frontend consulta todos los registros filtrados mediante `findAllLogsByCriteria` (recorre todas las páginas con un lote `EXPORT_PAGE_SIZE = 100`, el máximo del backend, mediante `fetchAllPages`).
 - AC4.2: Si no existen registros coincidentes, muestra una notificación de aviso (`notification.export.empty`).
 - AC4.3: El fichero generado incluye BOM UTF-8 (`\uFEFF`), cabeceras traducidas y campos escapados con comillas dobles si contienen comas, comillas o saltos de línea.
 - AC4.4: El nombre del fichero descargado sigue el patrón `interfaces_monitor_YYYY-MM-DD.csv`.
@@ -202,7 +202,7 @@ sequenceDiagram
     else Exportación CSV
         U->>MC: Clic en "Exportar CSV"
         MC->>IS: findAllLogsByCriteria(criteria)
-        IS->>IC: GET /api/v1/interfaces/monitor?size=100000
+        IS->>IC: GET /api/v1/interfaces/monitor?page=0&size=100 (y siguientes páginas)
         IC-->>MC: 200 OK (List<InterfaceLog>)
         MC->>MC: Genera Blob CSV con BOM UTF-8
         MC->>U: Descarga fichero "interfaces_monitor_YYYY-MM-DD.csv"
