@@ -3,7 +3,7 @@
 Documentación funcional y técnica de la pantalla de **Listado de Interfaces**, dentro del módulo de **Interfaces**. Permite supervisar la trazabilidad de las operaciones de integración del sistema con servicios y clientes externos (entrantes y salientes), consultar su detalle técnico (payloads de petición y respuesta, estado y errores) y exportar los registros filtrados a formato CSV.
 
 - **Ruta frontend:** `/interfaces/monitor` (`InterfaceListComponent`)
-- **Endpoint backend base:** `/api/v1/interfaces/monitor` (`InterfaceController` / `InterfaceControllerImpl`)
+- **Endpoint backend base:** `/api/v1/interfaces/monitor` (`InterfaceMonitorController` / `InterfaceMonitorControllerImpl`)
 - **Acceso:** requiere sesión activa y la acción `INTERFACES_READ`
 - **Naturaleza:** vista de solo lectura (`read-only`) sobre registros inmutables (`append-only`)
 
@@ -175,7 +175,7 @@ sequenceDiagram
     participant MC as InterfaceListComponent
     participant SEL as TpInterfaceSelectComponent
     participant IS as InterfaceService (TS)
-    participant IC as InterfaceController (Spring)
+    participant IC as InterfaceMonitorController (Spring)
     participant S as InterfaceService (Java)
     participant DB as PostgreSQL (interface_log)
 
@@ -222,7 +222,7 @@ sequenceDiagram
 | Frontend | `TpInterfaceSelectComponent`    | Combo reutilizable (`ControlValueAccessor`) del filtro de interfaz; carga las interfaces desde `InterfaceService.findAllConfigurations()` y emite el nombre de la interfaz seleccionada. |
 | Frontend | `TpDataTableComponent`          | Tabla reutilizable con ordenación, paginación y plantillas de visualización.                                                                                                             |
 | Frontend | `LocalDatePipe` y `DateService` | Formateo de fechas a la zona horaria del usuario.                                                                                                                                        |
-| Backend  | `InterfaceControllerImpl`       | Endpoints REST bajo `/api/v1/interfaces` para consultas de logs y configuración.                                                                                                         |
+| Backend  | `InterfaceMonitorControllerImpl` | Endpoints REST bajo `/api/v1/interfaces/monitor` para consultas de logs.                                                                                                         |
 | Backend  | `InterfaceService`              | Lógica de consulta paginada con `Specification`, conteo y registro programático `logOperation`.                                                                                          |
 | Backend  | `InterfaceLogRepository`        | Repositorio Spring Data JPA con soporte de `JpaSpecificationExecutor`.                                                                                                                   |
 | Domain   | `InterfaceLog`                  | Entidad JPA mapeada a la tabla `interface_log`.                                                                                                                                          |
@@ -365,7 +365,7 @@ No existen endpoints ni métodos que permitan alterar o borrar registros existen
 | Ubicación                                                                                         | Alcance                                                                                                                                              |
 |---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `core/src/test/java/org/myorganization/template/core/service/InterfaceServiceTest.java`           | Pruebas unitarias de servicio: filtrado con `Specification`, conteo, rechazo de operaciones CUD (`MethodNotAllowedException`), logging programático. |
-| `webapp/src/test/java/org/myorganization/template/webapp/controller/InterfaceControllerTest.java` | Pruebas de endpoints REST `/monitor`, `/monitor/count`, `/monitor/{id}` y `/configuration`.                                                          |
+| `webapp/src/test/java/org/myorganization/template/webapp/controller/InterfaceMonitorControllerTest.java` | Pruebas de endpoints REST `/monitor`, `/monitor/count` y `/monitor/{id}`.                                                          |
 | `webapp/src/test/java/org/myorganization/template/webapp/security/SecurityConfigTest.java`        | Verificación de protección con `INTERFACES_READ` y denegación de verbos POST/PUT/DELETE sobre `/api/v1/interfaces/**`.                               |
 
 ### 4.2. Cobertura unitaria (frontend)

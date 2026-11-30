@@ -193,7 +193,7 @@ flowchart TD
 | Frontend | `BlockListComponent`                       | Consulta paginada, filtros del servidor, ordenación y exportación CSV. Muestra todas las métricas en el listado, sin vista de detalle. |
 | Frontend | `ClusterService`                           | Llamadas REST de bloqueos para paginado, conteo y exportación.                                                                         |
 | Frontend | `TpDataTableComponent`                     | Tabla reutilizable para ordenación, selección y paginación.                                                                            |
-| Backend  | `ClusterController`                        | Endpoints REST de lectura de bloqueos.                                                                                                 |
+| Backend  | `ClusterControllerImpl`                    | Endpoints REST de lectura de bloqueos.                                                                                                 |
 | Backend  | `ClusterBlockService`                      | Consultas por criterios y por id; las operaciones CUD quedan prohibidas.                                                               |
 | Backend  | `ClusterLockService`                       | Adquisición/liberación de locks y actualización automática de métricas.                                                                |
 | Backend  | `ClusterBlockRepository`                   | JPA + Specifications + consultas nativas para advisory locks y hora de base de datos.                                                  |

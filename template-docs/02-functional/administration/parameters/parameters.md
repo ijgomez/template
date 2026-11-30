@@ -305,7 +305,7 @@ flowchart TD
 | Frontend | `ParameterService`       | Llamadas CRUD y validación de criterios del formulario.                    |
 | Frontend | `TpDataTableComponent`   | Tabla reutilizable para ordenación, paginación y selección.                |
 | Frontend | `AuthService`            | Comprobación de permisos según la acción del usuario.                      |
-| Backend  | `ParameterController`    | Exposición de endpoints CRUD para administración de parámetros.            |
+| Backend  | `ParameterControllerImpl` | Exposición de endpoints CRUD para administración de parámetros.            |
 | Backend  | `ParameterService`       | Lógica de negocio, validación y persistencia del parámetro.                |
 | Domain   | `Parameter`              | Entidad principal del sistema para configuración dinámica.                 |
 | Domain   | `ParameterType`          | Enumerado que tipifica el valor del parámetro.                             |

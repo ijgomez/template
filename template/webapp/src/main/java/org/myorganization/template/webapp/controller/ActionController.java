@@ -10,7 +10,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import jakarta.validation.Valid;
 
 /**
  * REST controller contract for action (permission) management.
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
  * description and type are permitted. Creation and deletion are not allowed
  * and return 405 Method Not Allowed.
  */
+@RequestMapping("/api/v1/administration/security/actions")
 public interface ActionController {
 
     /**
@@ -71,7 +75,7 @@ public interface ActionController {
      * @return 200 OK with the updated action
      */
     @PutMapping("/{id}")
-    ResponseEntity<ActionDTO> update(@PathVariable Long id, @RequestBody ActionDTO dto);
+    ResponseEntity<ActionDTO> update(@PathVariable Long id, @Valid @RequestBody ActionDTO dto);
 
     /**
      * Rejects action creation with 405 Method Not Allowed.

@@ -152,7 +152,7 @@ flowchart TD
 | Frontend | `AuthService`    | Invocación del endpoint, almacenamiento del access token y gestión de la sesión.  |
 | Frontend | `authGuard`      | Protección de rutas privadas y redirección a `/login` cuando la sesión no existe. |
 | Frontend | `actionGuard`    | Verificación de permisos por acción antes de permitir el acceso a la vista.       |
-| Backend  | `AuthController` | Exposición de los endpoints `/login`, `/refresh` y `/logout`.                     |
+| Backend  | `AuthControllerImpl` | Exposición de los endpoints `/login`, `/refresh` y `/logout`.                     |
 | Backend  | `AuthService`    | Autenticación con credenciales, emisión y renovación de tokens.                   |
 | Domain   | `User`           | Entidad principal para la autenticación y asociación con perfil y permisos.       |
 | Security | `SecurityConfig` | Reglas de autorización y protección de rutas del módulo de autenticación.         |
@@ -182,7 +182,7 @@ public record LoginRequestDTO(
     String password
 ) {}
 
-public record AccessTokenResponseDTO(
+public record AccessTokenResponse(
     String accessToken
 ) {}
 ```

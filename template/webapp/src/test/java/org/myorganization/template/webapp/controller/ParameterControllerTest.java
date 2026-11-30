@@ -29,17 +29,17 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit tests for {@link ParameterController}.
+ * Unit tests for {@link ParameterControllerImpl}.
  */
 class ParameterControllerTest {
 
     private ParameterService parameterService;
-    private ParameterController parameterController;
+    private ParameterControllerImpl parameterController;
 
     @BeforeEach
     void setUp() {
         parameterService = mock(ParameterService.class);
-        parameterController = new ParameterController(parameterService);
+        parameterController = new ParameterControllerImpl(parameterService);
     }
 
     @Test

@@ -30,17 +30,17 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit tests for {@link UserController}.
+ * Unit tests for {@link UserControllerImpl}.
  */
 class UserControllerTest {
 
     private UserService userService;
-    private UserController userController;
+    private UserControllerImpl userController;
 
     @BeforeEach
     void setUp() {
         userService = mock(UserService.class);
-        userController = new UserController(userService);
+        userController = new UserControllerImpl(userService);
     }
 
     @AfterEach

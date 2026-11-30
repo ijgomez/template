@@ -4,7 +4,7 @@ Documentación funcional y técnica de la pantalla de configuración de interfac
 
 - **Ruta frontend:** `/interfaces/configuration`
 - **Componentes:** `ConfigurationListComponent` (listado, en `pages/configuration-list/`) y `ConfigurationFormComponent` (detalle de solo lectura reutilizable, en `pages/configuration-form/`)
-- **Endpoint backend base:** `/api/v1/interfaces/configuration` (`InterfaceController`)
+- **Endpoint backend base:** `/api/v1/interfaces/configuration` (`InterfaceConfigurationController`)
 - **Acceso:** requiere sesión y la acción `INTERFACES_READ`
 - **Restricción de negocio:** no está permitido crear, editar ni eliminar interfaces desde la interfaz de usuario; las interfaces se gestionan externamente y solo se consultan
 
@@ -248,7 +248,7 @@ flowchart TD
 | Frontend | `InterfaceService`           | Consulta de configuraciones de interfaz y transformación de la respuesta.                                                            |
 | Frontend | `TpDataTableComponent`       | Tabla reutilizable para ordenación, paginación y selección de filas.                                                                 |
 | Frontend | `NotificationService`        | Notificaciones de progreso, avisos y errores.                                                                                        |
-| Backend  | `InterfaceControllerImpl`    | Exposición de los endpoints de consulta de interfaces en modo solo lectura.                                                          |
+| Backend  | `InterfaceConfigurationControllerImpl` | Exposición de los endpoints de consulta de interfaces en modo solo lectura.                                                          |
 | Backend  | `InterfaceService`           | Recuperación de definiciones y estado actual de cada interfaz.                                                                       |
 | Domain   | `Interface`                  | Entidad JPA que representa la configuración de una interfaz del sistema.                                                             |
 | Security | `SecurityConfig`             | Protección de la API y validación de permisos `INTERFACES_READ`.                                                                     |
@@ -371,7 +371,7 @@ La suite actual cubre tanto la lógica de servicio como el comportamiento HTTP d
 | Ubicación                                                                                                  | Alcance                                                                                                                            |
 |------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
 | `template/core/src/test/java/org/myorganization/template/core/service/InterfaceServiceTest.java`           | Consulta, detalle, estado y reglas del servicio de interfaces, además de la validación de la naturaleza de solo lectura del módulo |
-| `template/webapp/src/test/java/org/myorganization/template/webapp/controller/InterfaceControllerTest.java` | Respuestas HTTP de listado y detalle, y validación del acceso/negación de operaciones de escritura                                 |
+| `template/webapp/src/test/java/org/myorganization/template/webapp/controller/InterfaceConfigurationControllerTest.java` | Respuestas HTTP de listado y detalle, y validación del acceso/negación de operaciones de escritura                                 |
 
 Estas pruebas cubren la lógica principal del módulo y complementan la validación E2E del frontend para la pantalla de configuración.
 

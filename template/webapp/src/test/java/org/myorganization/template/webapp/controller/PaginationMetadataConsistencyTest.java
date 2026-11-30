@@ -102,12 +102,12 @@ class PaginationMetadataConsistencyTest {
     class UserControllerPagination {
 
         private UserService userService;
-        private UserController userController;
+        private UserControllerImpl userController;
 
         @BeforeEach
         void setUp() {
             userService = mock(UserService.class);
-            userController = new UserController(userService);
+            userController = new UserControllerImpl(userService);
         }
 
         @Test
@@ -193,12 +193,12 @@ class PaginationMetadataConsistencyTest {
     class ProfileControllerPagination {
 
         private ProfileService profileService;
-        private ProfileController profileController;
+        private ProfileControllerImpl profileController;
 
         @BeforeEach
         void setUp() {
             profileService = mock(ProfileService.class);
-            profileController = new ProfileController(profileService);
+            profileController = new ProfileControllerImpl(profileService);
         }
 
         @Test
@@ -250,12 +250,12 @@ class PaginationMetadataConsistencyTest {
     class ParameterControllerPagination {
 
         private ParameterService parameterService;
-        private ParameterController parameterController;
+        private ParameterControllerImpl parameterController;
 
         @BeforeEach
         void setUp() {
             parameterService = mock(ParameterService.class);
-            parameterController = new ParameterController(parameterService);
+            parameterController = new ParameterControllerImpl(parameterService);
         }
 
         @Test
@@ -372,12 +372,12 @@ class PaginationMetadataConsistencyTest {
     class ClusterControllerPagination {
 
         private ClusterService clusterService;
-        private ClusterController clusterController;
+        private ClusterControllerImpl clusterController;
 
         @BeforeEach
         void setUp() {
             clusterService = mock(ClusterService.class);
-            clusterController = new ClusterController(clusterService, mock(ClusterJobService.class));
+            clusterController = new ClusterControllerImpl(clusterService, mock(ClusterJobService.class));
         }
 
         @Test

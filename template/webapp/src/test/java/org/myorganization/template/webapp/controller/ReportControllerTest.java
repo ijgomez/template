@@ -35,19 +35,19 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit tests for {@link ReportController}.
+ * Unit tests for {@link ReportControllerImpl}.
  */
 class ReportControllerTest {
 
     private ReportService reportService;
     private UserService userService;
-    private ReportController reportController;
+    private ReportControllerImpl reportController;
 
     @BeforeEach
     void setUp() {
         reportService = mock(ReportService.class);
         userService = mock(UserService.class);
-        reportController = new ReportController(reportService, userService);
+        reportController = new ReportControllerImpl(reportService, userService);
     }
 
     @AfterEach

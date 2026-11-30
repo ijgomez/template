@@ -12,17 +12,8 @@ import org.myorganization.template.domain.enums.ActionType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -34,7 +25,6 @@ import lombok.RequiredArgsConstructor;
  * {@link org.myorganization.template.domain.exception.MethodNotAllowedException}.
  */
 @RestController
-@RequestMapping("/api/v1/administration/security/actions")
 @RequiredArgsConstructor
 public class ActionControllerImpl implements ActionController {
 
@@ -46,14 +36,13 @@ public class ActionControllerImpl implements ActionController {
     private final ActionService actionService;
 
     @Override
-    @GetMapping
     public ResponseEntity<Page<ActionDTO>> findAll(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false) String code,
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) ActionType type,
-            @RequestParam(required = false) String sort) {
+            int page,
+            int size,
+            String code,
+            String name,
+            ActionType type,
+            String sort) {
 
         ActionCriteria criteria = new ActionCriteria(code, name, type);
         Pageable pageable = SortWhitelist.buildPageable(page, size, sort, ALLOWED_SORT_FIELDS);
@@ -62,11 +51,10 @@ public class ActionControllerImpl implements ActionController {
     }
 
     @Override
-    @GetMapping("/count")
     public ResponseEntity<Long> count(
-            @RequestParam(required = false) String code,
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) ActionType type) {
+            String code,
+            String name,
+            ActionType type) {
 
         ActionCriteria criteria = new ActionCriteria(code, name, type);
         long total = actionService.countByCriteria(criteria);
@@ -74,30 +62,26 @@ public class ActionControllerImpl implements ActionController {
     }
 
     @Override
-    @GetMapping("/{id}")
-    public ResponseEntity<ActionDTO> findById(@PathVariable Long id) {
+    public ResponseEntity<ActionDTO> findById(Long id) {
         ActionDTO action = actionService.findById(id);
         return ResponseEntity.ok(action);
     }
 
     @Override
-    @PutMapping("/{id}")
-    public ResponseEntity<ActionDTO> update(@PathVariable Long id, @Valid @RequestBody ActionDTO dto) {
+    public ResponseEntity<ActionDTO> update(Long id, ActionDTO dto) {
         ActionDTO updated = actionService.update(id, dto);
         return ResponseEntity.ok(updated);
     }
 
     @Override
-    @PostMapping
-    public ResponseEntity<ActionDTO> create(@RequestBody ActionDTO dto) {
+    public ResponseEntity<ActionDTO> create(ActionDTO dto) {
         // Delegates to ActionService which throws MethodNotAllowedException
         ActionDTO created = actionService.create(dto);
         return ResponseEntity.ok(created);
     }
 
     @Override
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(Long id) {
         // Delegates to ActionService which throws MethodNotAllowedException
         actionService.delete(id);
         return ResponseEntity.noContent().build();

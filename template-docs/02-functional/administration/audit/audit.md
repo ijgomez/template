@@ -234,7 +234,7 @@ flowchart TD
 | Frontend | `TpDataTableComponent`          | Tabla reutilizable para ordenación, selección y paginación.                    |
 | Frontend | `LocalDatePipe` y `DateService` | Presentación local de fechas y serialización para CSV.                         |
 | Frontend | `NotificationService`           | Feedback de carga, error y progreso en la exportación.                         |
-| Backend  | `AuditController`               | Exposición de endpoints REST de consulta de registros.                         |
+| Backend  | `AuditControllerImpl`           | Exposición de endpoints REST de consulta de registros.                         |
 | Backend  | `AuditService`                  | Consulta por criterios y persistencia interna de entradas.                     |
 | Backend  | `AuditAspect` y `@Auditable`    | Creación automática de registros al completar operaciones auditables.          |
 | Domain   | `AuditLog`                      | Entidad append-only para guardar los eventos de auditoría.                     |

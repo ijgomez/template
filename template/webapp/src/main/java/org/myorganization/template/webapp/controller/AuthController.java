@@ -1,21 +1,14 @@
 package org.myorganization.template.webapp.controller;
 
-import org.myorganization.template.core.service.AuthService;
 import org.myorganization.template.domain.dto.LoginRequest;
-import org.myorganization.template.domain.dto.TokenResponse;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseCookie;
+import org.myorganization.template.webapp.dto.AccessTokenResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 /**
  * REST controller for authentication operations.
@@ -25,23 +18,8 @@ import lombok.RequiredArgsConstructor;
  * it is never exposed to client-side JavaScript.
  * All endpoints are publicly accessible (configured in SecurityConfig).
  */
-@RestController
 @RequestMapping("/api/v1/auth")
-@RequiredArgsConstructor
-public class AuthController {
-
-    private final AuthService authService;
-    @Value("${auth.cookie.name:refresh-token}")
-    private final String cookieName;
-    @Value("${auth.cookie.path:/template/api/v1/auth}")
-    private final String cookiePath;
-    @Value("${auth.cookie.max-age-seconds:604800}")
-    private final long cookieMaxAge;
-    @Value("${auth.cookie.secure:true}")
-    private final boolean cookieSecure;
-    @Value("${auth.cookie.same-site:Strict}")
-    private final String cookieSameSite;
-
+public interface AuthController {
 
     /**
      * Authenticates a user and returns the access token in the response body.
@@ -51,15 +29,7 @@ public class AuthController {
      * @return 200 OK with access token in body; refresh token in Set-Cookie header
      */
     @PostMapping("/login")
-    public ResponseEntity<AccessTokenResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
-        TokenResponse tokenResponse = authService.authenticate(loginRequest);
-
-        ResponseCookie cookie = buildRefreshTokenCookie(tokenResponse.refreshToken(), cookieMaxAge);
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(new AccessTokenResponse(tokenResponse.accessToken()));
-    }
+    ResponseEntity<AccessTokenResponse> login(@Valid @RequestBody LoginRequest loginRequest);
 
     /**
      * Refreshes the token pair using the refresh token from the HttpOnly cookie.
@@ -69,21 +39,7 @@ public class AuthController {
      * @return 200 OK with new access token; rotated refresh token in Set-Cookie header
      */
     @PostMapping("/refresh")
-    public ResponseEntity<AccessTokenResponse> refresh(HttpServletRequest request) {
-        String refreshToken = extractRefreshTokenFromCookie(request);
-
-        if (refreshToken == null || refreshToken.isBlank()) {
-            return ResponseEntity.status(401).build();
-        }
-
-        TokenResponse tokenResponse = authService.refreshToken(refreshToken);
-
-        ResponseCookie cookie = buildRefreshTokenCookie(tokenResponse.refreshToken(), cookieMaxAge);
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(new AccessTokenResponse(tokenResponse.accessToken()));
-    }
+    ResponseEntity<AccessTokenResponse> refresh(HttpServletRequest request);
 
     /**
      * Invalidates the refresh token and clears the cookie (logout).
@@ -92,54 +48,6 @@ public class AuthController {
      * @return 200 OK with cleared cookie
      */
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(HttpServletRequest request) {
-        String refreshToken = extractRefreshTokenFromCookie(request);
+    ResponseEntity<Void> logout(HttpServletRequest request);
 
-        if (refreshToken != null && !refreshToken.isBlank()) {
-            authService.logout(refreshToken);
-        }
-
-        // Clear the cookie by setting maxAge to 0
-        ResponseCookie clearCookie = buildRefreshTokenCookie("", 0);
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, clearCookie.toString())
-                .build();
-    }
-
-    /**
-     * Extracts the refresh token value from the request cookies.
-     */
-    private String extractRefreshTokenFromCookie(HttpServletRequest request) {
-        Cookie[] cookies = request.getCookies();
-        if (cookies == null) {
-            return null;
-        }
-        for (Cookie cookie : cookies) {
-            if (cookieName.equals(cookie.getName())) {
-                return cookie.getValue();
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Builds the refresh token cookie with the configured security attributes.
-     */
-    private ResponseCookie buildRefreshTokenCookie(String value, long maxAge) {
-        return ResponseCookie.from(cookieName, value)
-                .httpOnly(true)
-                .secure(cookieSecure)
-                .path(cookiePath)
-                .maxAge(maxAge)
-                .sameSite(cookieSameSite)
-                .build();
-    }
-
-    /**
-     * Response containing only the access token.
-     * The refresh token is never included in the response body.
-     */
-    public record AccessTokenResponse(String accessToken) {
-    }
 }

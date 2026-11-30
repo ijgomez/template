@@ -136,7 +136,7 @@ Claves en `es.json` y `en.json`: `globalSearch.placeholder`, `globalSearch.group
 | Frontend  | `InterfaceService.findConfigurationsByCriteria`  | Cliente del nuevo endpoint (`InterfaceConfigCriteria`).                         |
 | Frontend  | `layout.component.html`                          | Integra el componente en la barra superior.                                     |
 | Backend   | `InterfaceCriteria`, `InterfaceRepository`, `InterfaceService.findByCriteria` | Criterios y consulta paginada (`JpaSpecificationExecutor`). |
-| Backend   | `InterfaceController`                            | Expone `GET /configuration/search`.                                             |
+| Backend   | `InterfaceConfigurationController`               | Expone `GET /configuration/search`.                                             |
 
 ### 3.2. Endpoint nuevo
 
@@ -171,7 +171,7 @@ El facade usa `AuthService.hasAction` con cualquiera de las acciones de la ruta 
 
 ### 4.1. Cobertura unitaria (backend)
 
-`InterfaceServiceTest` (criterios) e `InterfaceControllerTest` (endpoint `search`).
+`InterfaceServiceTest` (criterios) e `InterfaceConfigurationControllerTest` (endpoint `search`).
 
 ### 4.2. Cobertura unitaria (frontend)
 

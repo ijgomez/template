@@ -44,13 +44,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Unit tests for {@link ClusterController}.
+ * Unit tests for {@link ClusterControllerImpl}.
  */
 class ClusterControllerTest {
 
     private ClusterService clusterService;
     private ClusterJobService clusterJobService;
-    private ClusterController clusterController;
+    private ClusterControllerImpl clusterController;
     private MockMvc mockMvc;
 
     private static final String NODES_URL = "/api/v1/administration/cluster/nodes";
@@ -59,7 +59,7 @@ class ClusterControllerTest {
     void setUp() {
         clusterService = mock(ClusterService.class);
         clusterJobService = mock(ClusterJobService.class);
-        clusterController = new ClusterController(clusterService, clusterJobService);
+        clusterController = new ClusterControllerImpl(clusterService, clusterJobService);
         mockMvc = MockMvcBuilders.standaloneSetup(clusterController)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
@@ -120,8 +120,15 @@ class ClusterControllerTest {
                     .orElseThrow();
             assertThat(method.getAnnotation(PreAuthorize.class)).isNull();
             assertThat(method.getAnnotation(GetMapping.class)).isNotNull();
+
+            Method implMethod = java.util.Arrays.stream(ClusterControllerImpl.class.getDeclaredMethods())
+                    .filter(m -> m.getName().equals(methodName))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(implMethod.getAnnotation(PreAuthorize.class)).isNull();
         }
         assertThat(ClusterController.class.getAnnotation(PreAuthorize.class)).isNull();
+        assertThat(ClusterControllerImpl.class.getAnnotation(PreAuthorize.class)).isNull();
     }
 
     // =====================================================================

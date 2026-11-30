@@ -29,17 +29,17 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit tests for {@link ProfileController}.
+ * Unit tests for {@link ProfileControllerImpl}.
  */
 class ProfileControllerTest {
 
     private ProfileService profileService;
-    private ProfileController profileController;
+    private ProfileControllerImpl profileController;
 
     @BeforeEach
     void setUp() {
         profileService = mock(ProfileService.class);
-        profileController = new ProfileController(profileService);
+        profileController = new ProfileControllerImpl(profileService);
     }
 
     @Test

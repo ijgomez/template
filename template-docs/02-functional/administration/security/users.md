@@ -348,7 +348,7 @@ El estado mostrado en el listado agrega ambos bloqueos: una cuenta aparece como 
 | Frontend | `UserService`          | Llamadas CRUD y carga de datos de referencia como perfiles.                     |
 | Frontend | `TpDataTableComponent` | Tabla reutilizable para ordenación, paginación y selección.                    |
 | Frontend | `AuthService`          | Comprobación de permisos por acción y acceso según el perfil activo.           |
-| Backend  | `UserController`       | Exposición de endpoints CRUD y `/me` para autoservicio del usuario.            |
+| Backend  | `UserControllerImpl`   | Exposición de endpoints CRUD y `/me` para autoservicio del usuario.            |
 | Backend  | `UserService`          | Lógica de negocio, validación y persistencia del usuario.                      |
 | Domain   | `User`                 | Entidad principal del sistema con perfil, credenciales y relaciones asociadas. |
 | Security | `SecurityConfig`       | Reglas de autorización y protección de rutas del módulo de usuarios.           |

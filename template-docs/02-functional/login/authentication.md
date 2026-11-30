@@ -189,7 +189,7 @@ flowchart TD
 | Frontend | `AuthService`    | Gestión del flujo de login, refresh, logout y almacenamiento del access token.               |
 | Frontend | Interceptor HTTP | Detección de sesiones expiradas, renovación proactiva y encolado de peticiones concurrentes. |
 | Frontend | `authGuard`      | Protección de rutas privadas y espera a la recuperación de sesión antes de rechazar.         |
-| Backend  | `AuthController` | Exposición de los endpoints `/login`, `/refresh` y `/logout`.                                |
+| Backend  | `AuthControllerImpl` | Exposición de los endpoints `/login`, `/refresh` y `/logout`.                                |
 | Backend  | `AuthService`    | Autenticación, emisión, renovación y revocación de tokens.                                   |
 | Domain   | `User`           | Entidad principal del proceso de autenticación y sesión.                                     |
 | Domain   | `RefreshToken`   | Persistencia del refresh token para la renovación de sesiones.                               |

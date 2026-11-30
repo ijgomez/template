@@ -314,7 +314,7 @@ flowchart TD
 | Frontend | `TpActionSelectedComponent` | Selección multi-acción del perfil en el formulario.                             |
 | Frontend | `TpReportSelectedListComponent` | Selección multi-informe del perfil en el formulario (catálogo vía `ReportService`). |
 | Frontend | `AuthService`                | Comprobación de permisos del usuario antes de acceder al módulo.                |
-| Backend  | `ProfileController`          | Exposición de endpoints CRUD y de referencias de perfiles.                      |
+| Backend  | `ProfileControllerImpl`      | Exposición de endpoints CRUD y de referencias de perfiles.                      |
 | Backend  | `ProfileService`             | Lógica de negocio, validaciones y persistencia del perfil.                      |
 | Domain   | `Profile`                    | Entidad principal del rol de usuario y asociación con acciones.                 |
 | Domain   | `Action`                     | Entidad de permisos que se vincula al perfil mediante relación muchos a muchos. |

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.myorganization.template.core.service.AuthService;
 import org.myorganization.template.domain.dto.LoginRequest;
 import org.myorganization.template.domain.dto.TokenResponse;
+import org.myorganization.template.webapp.dto.AccessTokenResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -20,12 +21,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit tests for {@link AuthController}.
+ * Unit tests for {@link AuthControllerImpl}.
  */
 class AuthControllerTest {
 
     private AuthService authService;
-    private AuthController authController;
+    private AuthControllerImpl authController;
 
     private static final String COOKIE_NAME = "refresh-token";
     private static final String COOKIE_PATH = "/template/api/v1/auth";
@@ -36,7 +37,7 @@ class AuthControllerTest {
     @BeforeEach
     void setUp() {
         authService = mock(AuthService.class);
-        authController = new AuthController(authService,
+        authController = new AuthControllerImpl(authService,
                 COOKIE_NAME, COOKIE_PATH, COOKIE_MAX_AGE, COOKIE_SECURE, COOKIE_SAME_SITE);
     }
 
@@ -46,7 +47,7 @@ class AuthControllerTest {
         TokenResponse tokenResponse = new TokenResponse("access-token", "opaque-refresh-token");
         when(authService.authenticate(loginRequest)).thenReturn(tokenResponse);
 
-        ResponseEntity<AuthController.AccessTokenResponse> response = authController.login(loginRequest);
+        ResponseEntity<AccessTokenResponse> response = authController.login(loginRequest);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
@@ -83,7 +84,7 @@ class AuthControllerTest {
         TokenResponse tokenResponse = new TokenResponse("new-access-token", "rotated-refresh-token");
         when(authService.refreshToken("valid-refresh-token")).thenReturn(tokenResponse);
 
-        ResponseEntity<AuthController.AccessTokenResponse> response = authController.refresh(request);
+        ResponseEntity<AccessTokenResponse> response = authController.refresh(request);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
@@ -102,7 +103,7 @@ class AuthControllerTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         // No cookies set
 
-        ResponseEntity<AuthController.AccessTokenResponse> response = authController.refresh(request);
+        ResponseEntity<AccessTokenResponse> response = authController.refresh(request);
 
         assertThat(response.getStatusCode().value()).isEqualTo(401);
         assertThat(response.getBody()).isNull();
@@ -159,7 +160,7 @@ class AuthControllerTest {
         TokenResponse tokenResponse = new TokenResponse("access-token", "refresh");
         when(authService.authenticate(loginRequest)).thenReturn(tokenResponse);
 
-        ResponseEntity<AuthController.AccessTokenResponse> response = authController.login(loginRequest);
+        ResponseEntity<AccessTokenResponse> response = authController.login(loginRequest);
 
         String setCookie = response.getHeaders().getFirst(HttpHeaders.SET_COOKIE);
         // In local profile (secure=false), cookie should NOT have Secure flag

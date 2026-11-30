@@ -99,7 +99,7 @@ Identificadores locales: `RF-RPT-*` (funcionales) y `RNF-RPT-*` (no funcionales)
 - **RNF-RPT-2 (Integridad de filtros):** doble validación (HTML5 required en formulario + `validateMandatoryFilters` backend) antes de consultar datos.
 - **RNF-RPT-3 (Paginación servidor):** resultados, búsqueda modal y ejecuciones usan siempre `Pageable`; no se emula paginación en cliente.
 - **RNF-RPT-4 (i18n):** textos de la pantalla bajo claves `reports.*`, `common.*` y `selected-reports.*`.
-- **RNF-RPT-5 (Sesión):** `ReportController.getAuthenticatedUserId()` resuelve el usuario a partir del `Authentication` de Spring Security y consulta `UserService.findByUsername`.
+- **RNF-RPT-5 (Sesión):** `ReportControllerImpl.getAuthenticatedUserId()` resuelve el usuario a partir del `Authentication` de Spring Security y consulta `UserService.findByUsername`.
 - **RNF-RPT-6 (Feedback):** `NotificationService` informa de progreso, éxito y error en ejecuciones y exportaciones.
 - **RNF-RPT-7 (Codificación exportación):**
   - CSV UTF-8 sin BOM; campos con `,`, `"` o `\n` se entrecomillan y doblan comillas internas.
@@ -230,7 +230,7 @@ sequenceDiagram
 | Frontend | `ReportListComponent`                        | Pantalla de ejecución paramétrica y consulta de resultados.                      |
 | Frontend | `TpReportSelectedListComponent`                 | CVA reutilizable de selección múltiple para informes asignados.                  |
 | Frontend | `ReportService` (TS)                         | Cliente HTTP para `/reports`, filtros y exportación.                             |
-| Backend  | `ReportController`                           | Exposición de endpoints `/api/v1/reports` para listado, ejecución y exportación. |
+| Backend  | `ReportControllerImpl`                       | Exposición de endpoints `/api/v1/reports` para listado, ejecución y exportación. |
 | Backend  | `ReportService`                              | Listado, asignación, ejecución y exportación de informes.                        |
 | Backend  | `ReportRepository` y `Profile2ReportRepository` | Acceso a datos para informes y relaciones perfil–informe.                     |
 | Domain   | `Report`                                     | Entidad principal con metadatos del informe.                                     |

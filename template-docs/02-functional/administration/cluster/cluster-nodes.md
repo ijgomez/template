@@ -401,7 +401,7 @@ flowchart TD
 | Frontend | `ClusterService`                | Llamadas REST de nodos y actualización del liderazgo.                             |
 | Frontend | `TpDataTableComponent`          | Tabla reutilizable para ordenación, selección y paginación.                       |
 | Frontend | `PropertyTableComponent`        | Tabla clave-valor de solo lectura con filtro propio (`tp-property-table`, en `shared/components/property-table/`). |
-| Backend  | `ClusterController`             | Endpoints REST de lectura de nodos y actualización del maestro.                   |
+| Backend  | `ClusterControllerImpl`         | Endpoints REST de lectura de nodos y actualización del maestro.                   |
 | Backend  | `ClusterService`                | Consulta, heartbeat, detección de inactivos y elección de maestro.                |
 | Domain   | `ClusterNode`                   | Entidad JPA que representa el estado live de cada nodo del clúster.               |
 | Domain   | `ClusterNodeDTO` y `NodeStatus` | Transporte y estado del nodo en el frontend y backend.                            |
