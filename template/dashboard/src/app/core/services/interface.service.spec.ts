@@ -60,14 +60,22 @@ describe('InterfaceService', () => {
   });
 
   describe('configurations', () => {
-    it('findAllConfigurations should GET the config URL', () => {
-      service.findAllConfigurations().subscribe((configs) => {
-        expect(configs).toEqual([mockConfig]);
-      });
+    it('findAllConfigurations should GET /search page by page and concatenate the content', () => {
+      const second: InterfaceConfig = { ...mockConfig, id: 2, name: 'Second' };
+      let result: InterfaceConfig[] = [];
 
-      const req = httpMock.expectOne(configUrl);
-      expect(req.request.method).toBe('GET');
-      req.flush([mockConfig]);
+      service.findAllConfigurations().subscribe((configs) => (result = configs));
+
+      const first = httpMock.expectOne((r) => r.url === `${configUrl}/search` && r.params.get('page') === '0');
+      expect(first.request.method).toBe('GET');
+      expect(first.request.params.get('size')).toBe('100');
+      expect(first.request.params.get('sort')).toBe('id,asc');
+      first.flush({ content: [mockConfig], page: { size: 100, number: 0, totalElements: 2, totalPages: 2 } });
+
+      const next = httpMock.expectOne((r) => r.url === `${configUrl}/search` && r.params.get('page') === '1');
+      next.flush({ content: [second], page: { size: 100, number: 1, totalElements: 2, totalPages: 2 } });
+
+      expect(result).toEqual([mockConfig, second]);
     });
 
     it('findConfigurationsByCriteria should GET /search with pagination and filters', () => {

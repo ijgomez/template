@@ -13,7 +13,12 @@ import { environment } from '../../../environments/environment';
 describe('DashboardComponent', () => {
   const nodesUrl = `${environment.apiUrl}/administration/cluster/nodes`;
   const usersUrl = `${environment.apiUrl}/administration/security/users/count`;
-  const interfacesUrl = `${environment.apiUrl}/interfaces/configuration`;
+  const interfacesUrl = `${environment.apiUrl}/interfaces/configuration/search`;
+  const interfacesRequest = (r: { url: string }) => r.url === interfacesUrl;
+  const interfacesPage = <T>(content: T[]) => ({
+    content,
+    page: { size: 100, number: 0, totalElements: content.length, totalPages: 1 },
+  });
 
   const ALL = ['USER_READ', 'INTERFACES_READ', 'CLUSTER_NODE_READ'];
 
@@ -58,7 +63,7 @@ describe('DashboardComponent', () => {
     const { component, httpMock } = setup();
     httpMock.expectOne(nodesUrl).flush([]);
     httpMock.expectOne(usersUrl).flush(0);
-    httpMock.expectOne(interfacesUrl).flush([]);
+    httpMock.expectOne(interfacesRequest).flush(interfacesPage([]));
     expect(component).toBeTruthy();
   });
 
@@ -66,13 +71,13 @@ describe('DashboardComponent', () => {
     const { component, httpMock } = setup([]);
     httpMock.expectNone(nodesUrl);
     httpMock.expectNone(usersUrl);
-    httpMock.expectNone(interfacesUrl);
+    httpMock.expectNone(interfacesRequest);
     expect(component.nodesLoading()).toBe(false);
   });
 
   it('should hide cards without permission but keep their empty slot', () => {
     const { fixture, httpMock } = setup(['INTERFACES_READ']);
-    httpMock.expectOne(interfacesUrl).flush([]);
+    httpMock.expectOne(interfacesRequest).flush(interfacesPage([]));
     fixture.detectChanges();
 
     const el: HTMLElement = fixture.nativeElement;
@@ -86,7 +91,7 @@ describe('DashboardComponent', () => {
     const { component, httpMock } = setup(['USER_WRITE', 'CLUSTER_NODE_WRITE']);
     httpMock.expectOne(nodesUrl).flush([]);
     httpMock.expectOne(usersUrl).flush(3);
-    httpMock.expectNone(interfacesUrl);
+    httpMock.expectNone(interfacesRequest);
     expect(component.canReadUsers).toBe(true);
     expect(component.canReadNodes).toBe(true);
     expect(component.canReadInterfaces).toBe(false);
@@ -118,11 +123,11 @@ describe('DashboardComponent', () => {
   it('should show real users and interface counts including interfaces in error', () => {
     const { fixture, component, httpMock } = setup(['USER_READ', 'INTERFACES_READ']);
     httpMock.expectOne(usersUrl).flush(148);
-    httpMock.expectOne(interfacesUrl).flush([
+    httpMock.expectOne(interfacesRequest).flush(interfacesPage([
       buildInterface(1, 'ACTIVE'),
       buildInterface(2, 'ERROR'),
       buildInterface(3, 'INACTIVE'),
-    ]);
+    ]));
     fixture.detectChanges();
 
     expect(component.totalUsers()).toBe(148);
@@ -137,7 +142,7 @@ describe('DashboardComponent', () => {
     const { fixture, httpMock } = setup();
     httpMock.expectOne(nodesUrl).flush([]);
     httpMock.expectOne(usersUrl).flush(1);
-    httpMock.expectOne(interfacesUrl).flush([]);
+    httpMock.expectOne(interfacesRequest).flush(interfacesPage([]));
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[data-testid="stat-reports"]')).toBeNull();
@@ -148,7 +153,7 @@ describe('DashboardComponent', () => {
     const { component, httpMock } = setup();
     httpMock.expectOne(nodesUrl).flush([buildNode(1, 'ACTIVE')]);
     httpMock.expectOne(usersUrl).error(new ProgressEvent('error'));
-    httpMock.expectOne(interfacesUrl).flush([]);
+    httpMock.expectOne(interfacesRequest).flush(interfacesPage([]));
 
     expect(component.usersError()).toBe(true);
     expect(component.usersLoading()).toBe(false);

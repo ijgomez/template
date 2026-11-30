@@ -321,8 +321,7 @@ Ruta base: `/api/v1/interfaces/configuration`.
 
 | Método y ruta                | Descripción                                          | Respuesta                                   |
 |------------------------------|------------------------------------------------------|---------------------------------------------|
-| `GET /configuration`         | Listado de todas las interfaces con su estado actual | 200 OK con `List<InterfaceDTO>`             |
-| `GET /configuration/search`  | Búsqueda paginada por criterios (`name`, `protocol`, `status`, `page`, `size`, `sort`); `name` y `protocol` son parciales e insensibles a mayúsculas. Usado por el buscador global | 200 OK con `Page<InterfaceDTO>`             |
+| `GET /configuration/search`  | Búsqueda paginada por criterios (`name`, `protocol`, `status`, `page`, `size`, `sort`); `name` y `protocol` son parciales e insensibles a mayúsculas. Sin filtros devuelve todas las interfaces, paginadas (máximo 100 por página); el frontend recorre las páginas para obtener el listado completo (`findAllConfigurations`). Usado también por el buscador global | 200 OK con `Page<InterfaceDTO>`             |
 | `GET /configuration/{id}`    | Interfaz por identificador                           | 200 OK con `InterfaceDTO` (o 404 Not Found) |
 | `POST /configuration`        | No disponible                                        | No expuesto por la API (solo lectura)       |
 | `PUT /configuration/{id}`    | No disponible                                        | No expuesto por la API (solo lectura)       |
@@ -338,7 +337,7 @@ Ruta base: `/api/v1/interfaces/configuration`.
 ### 3.5. Exportación
 
 - El botón de exportación funciona igual que en el resto de pantallas del módulo: está siempre disponible y exporta la totalidad de registros que cumplen los filtros activos.
-- Para construir el CSV se reutiliza la misma consulta del listado contra el mismo método backend (`GET /api/v1/interfaces/configuration`) con los filtros activos.
+- Para construir el CSV se reutiliza la misma consulta del listado contra el mismo método backend (`GET /api/v1/interfaces/configuration/search`) con los filtros activos.
 - La exportación incluye **todos los registros que cumplen los filtros activos**, no solo la página visible en pantalla.
 - Si no existen filas coincidentes, la UI informa del caso y evita generar un archivo vacío.
 

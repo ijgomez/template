@@ -140,7 +140,7 @@ Claves en `es.json` y `en.json`: `globalSearch.placeholder`, `globalSearch.group
 
 ### 3.2. Endpoint nuevo
 
-`GET /api/v1/interfaces/configuration/search` con `page`, `size`, `name`, `protocol`, `status` y `sort`. `name` y `protocol` son parciales e insensibles a mayúsculas; `status` es exacto. Respuesta 200 con `Page<InterfaceDTO>`. Requiere `INTERFACES_READ` (regla `GET /api/v1/interfaces/**` en `SecurityConfig`). `GET /configuration` no cambia. Ver [configuración de interfaces](../interfaces/configuration/configuration.md#33-endpoints) y [API](../../03-technical/backend/api.md).
+`GET /api/v1/interfaces/configuration/search` con `page`, `size`, `name`, `protocol`, `status` y `sort`. `name` y `protocol` son parciales e insensibles a mayúsculas; `status` es exacto. Respuesta 200 con `Page<InterfaceDTO>`. Requiere `INTERFACES_READ` (regla `GET /api/v1/interfaces/**` en `SecurityConfig`). Ver [configuración de interfaces](../interfaces/configuration/configuration.md#33-endpoints) y [API](../../03-technical/backend/api.md).
 
 ### 3.3. Filtros de listado desde la URL
 

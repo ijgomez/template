@@ -20,10 +20,11 @@ export class InterfaceService {
   private readonly monitorUrl = `${environment.apiUrl}/interfaces/monitor`;
 
   /**
-   * Retrieves all interface configurations with their current status.
+   * Retrieves all interface configurations with their current status,
+   * paging through the search endpoint until every page has been fetched.
    */
   findAllConfigurations(): Observable<InterfaceConfig[]> {
-    return this.http.get<InterfaceConfig[]>(this.configUrl);
+    return fetchAllPages((page, size) => this.findConfigurationsByCriteria({}, page, size, 'id,asc'));
   }
 
   /**

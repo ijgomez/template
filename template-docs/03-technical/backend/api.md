@@ -236,7 +236,7 @@ El [buscador global](../../02-functional/global-search/global-search.md) del hea
 |--------------------------------------------------|---------------------------------------------------------|------------------------|-------------------|
 | `GET /api/v1/interfaces/configuration/search`    | `page`, `size`, `name`, `protocol`, `status`, `sort`    | 200 con `Page<InterfaceDTO>` | `INTERFACES_READ` |
 
-`name` y `protocol` son parciales e insensibles a mayúsculas; `status` es exacto. `GET /api/v1/interfaces/configuration` (lista completa) no cambia. Detalle en [configuración de interfaces](../../02-functional/interfaces/configuration/configuration.md#33-endpoints).
+`name` y `protocol` son parciales e insensibles a mayúsculas; `status` es exacto. El listado sin paginar `GET /api/v1/interfaces/configuration` se eliminó: el frontend obtiene la lista completa recorriendo las páginas de este endpoint (máximo 100 por página). Detalle en [configuración de interfaces](../../02-functional/interfaces/configuration/configuration.md#33-endpoints).
 
 ---
 

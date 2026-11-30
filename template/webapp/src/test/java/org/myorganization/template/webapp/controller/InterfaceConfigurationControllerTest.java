@@ -43,27 +43,13 @@ class InterfaceConfigurationControllerTest {
     }
 
     @Test
-    void findAll_shouldReturnListOfInterfaces() {
-        InterfaceDTO dto1 = sampleInterface(1L, "REST API");
-        InterfaceDTO dto2 = sampleInterface(2L, "SOAP Service");
-        when(interfaceService.findAll()).thenReturn(List.of(dto1, dto2));
-
-        ResponseEntity<List<InterfaceDTO>> response = controller.findAll();
-
-        assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody()).hasSize(2);
-        assertThat(response.getBody().get(0).name()).isEqualTo("REST API");
-        assertThat(response.getBody().get(1).name()).isEqualTo("SOAP Service");
-    }
-
-    @Test
     void findByCriteria_shouldReturnPageOfInterfaces() {
         Pageable pageable = PageRequest.of(0, 5);
         Page<InterfaceDTO> page = new PageImpl<>(List.of(sampleInterface(1L, "REST API")), pageable, 1);
         when(interfaceService.findByCriteria(any(InterfaceCriteria.class), eq(pageable))).thenReturn(page);
 
         ResponseEntity<Page<InterfaceDTO>> response =
-                controller.findBy(0, 5, "rest", null, InterfaceStatus.ACTIVE, null);
+                controller.findBy("rest", null, InterfaceStatus.ACTIVE, pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
@@ -74,7 +60,8 @@ class InterfaceConfigurationControllerTest {
 
     @Test
     void findByCriteria_withInvalidSort_shouldThrowValidationException() {
-        assertThatThrownBy(() -> controller.findBy(0, 5, null, null, null, "campoInexistente,asc"))
+        assertThatThrownBy(() -> controller.findBy(null, null, null,
+                PageRequest.of(0, 5, Sort.by("campoInexistente"))))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("campoInexistente");
         verify(interfaceService, never()).findByCriteria(any(InterfaceCriteria.class), any(Pageable.class));
@@ -85,23 +72,14 @@ class InterfaceConfigurationControllerTest {
         Page<InterfaceDTO> page = new PageImpl<>(List.of(), PageRequest.of(0, 5), 0);
         when(interfaceService.findByCriteria(any(InterfaceCriteria.class), any(Pageable.class))).thenReturn(page);
 
-        controller.findBy(0, 5, null, null, null, "checkFrequency,desc");
+        controller.findBy(null, null, null,
+                PageRequest.of(0, 5, Sort.by(Sort.Direction.DESC, "checkFrequency")));
 
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
         verify(interfaceService).findByCriteria(any(InterfaceCriteria.class), captor.capture());
         Sort.Order order = captor.getValue().getSort().getOrderFor("checkFrequency");
         assertThat(order).isNotNull();
         assertThat(order.getDirection()).isEqualTo(Sort.Direction.DESC);
-    }
-
-    @Test
-    void findAll_empty_shouldReturnEmptyList() {
-        when(interfaceService.findAll()).thenReturn(List.of());
-
-        ResponseEntity<List<InterfaceDTO>> response = controller.findAll();
-
-        assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody()).isEmpty();
     }
 
     @Test

@@ -56,37 +56,6 @@ class InterfaceServiceTest {
         interfaceService = new InterfaceService(interfaceRepository, interfaceLogRepository);
     }
 
-    // ─── findAll ─────────────────────────────────────────────────────────────────
-
-    @Test
-    @DisplayName("findAll: returns all interfaces as DTOs")
-    void findAll_returnsAllInterfaces() {
-        Interface iface1 = createInterface(1L, "REST API", "External REST API", "https://api.example.com",
-                "REST", InterfaceStatus.ACTIVE, 60);
-        Interface iface2 = createInterface(2L, "SOAP Service", "Legacy SOAP service", "https://soap.example.com",
-                "SOAP", InterfaceStatus.ERROR, 120);
-
-        when(interfaceRepository.findAll()).thenReturn(List.of(iface1, iface2));
-
-        List<InterfaceDTO> result = interfaceService.findAll();
-
-        assertThat(result).hasSize(2);
-        assertThat(result.get(0).name()).isEqualTo("REST API");
-        assertThat(result.get(0).status()).isEqualTo(InterfaceStatus.ACTIVE);
-        assertThat(result.get(1).name()).isEqualTo("SOAP Service");
-        assertThat(result.get(1).status()).isEqualTo(InterfaceStatus.ERROR);
-    }
-
-    @Test
-    @DisplayName("findAll: returns empty list when no interfaces exist")
-    void findAll_emptyList() {
-        when(interfaceRepository.findAll()).thenReturn(List.of());
-
-        List<InterfaceDTO> result = interfaceService.findAll();
-
-        assertThat(result).isEmpty();
-    }
-
     // ─── findByCriteria ──────────────────────────────────────────────────────────
 
     @Test

@@ -1,6 +1,5 @@
 package org.myorganization.template.webapp.controller;
 
-import java.util.List;
 import java.util.Set;
 
 import org.myorganization.template.core.helper.SortWhitelist;
@@ -36,22 +35,14 @@ public class InterfaceConfigurationControllerImpl implements InterfaceConfigurat
     private final InterfaceService interfaceService;
 
     @Override
-    public ResponseEntity<List<InterfaceDTO>> findAll() {
-        List<InterfaceDTO> interfaces = interfaceService.findAll();
-        return ResponseEntity.ok(interfaces);
-    }
-
-    @Override
     public ResponseEntity<Page<InterfaceDTO>> findBy(
-            int page,
-            int size,
             String name,
             String protocol,
             InterfaceStatus status,
-            String sort) {
+            Pageable pageable) {
         InterfaceCriteria criteria = new InterfaceCriteria(name, protocol, status);
-        Pageable pageable = SortWhitelist.buildPageable(page, size, sort, ALLOWED_SORT_FIELDS);
-        return ResponseEntity.ok(interfaceService.findByCriteria(criteria, pageable));
+        return ResponseEntity.ok(interfaceService.findByCriteria(criteria,
+                SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS)));
     }
 
     @Override

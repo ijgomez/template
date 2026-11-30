@@ -42,18 +42,6 @@ public class InterfaceService {
     // ─── Interface (configuration) ───────────────────────────────────────────────
 
     /**
-     * Lists all registered interfaces with their current status.
-     *
-     * @return list of all interfaces as DTOs
-     */
-    @Transactional(readOnly = true)
-    public List<InterfaceDTO> findAll() {
-        return interfaceRepository.findAll().stream()
-                .map(this::toInterfaceDTO)
-                .toList();
-    }
-
-    /**
      * Finds interfaces matching the given criteria with pagination.
      *
      * @param criteria the filter criteria (name, protocol, status)
