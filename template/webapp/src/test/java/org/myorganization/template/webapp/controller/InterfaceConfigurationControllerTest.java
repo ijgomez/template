@@ -6,7 +6,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.myorganization.template.core.service.InterfaceService;
+import org.myorganization.template.core.service.InterfaceConfigurationService;
 import org.myorganization.template.domain.criteria.InterfaceCriteria;
 import org.myorganization.template.domain.dto.InterfaceDTO;
 import org.myorganization.template.domain.enums.InterfaceStatus;
@@ -33,20 +33,20 @@ import static org.mockito.Mockito.when;
  */
 class InterfaceConfigurationControllerTest {
 
-    private InterfaceService interfaceService;
+    private InterfaceConfigurationService interfaceConfigurationService;
     private InterfaceConfigurationControllerImpl controller;
 
     @BeforeEach
     void setUp() {
-        interfaceService = mock(InterfaceService.class);
-        controller = new InterfaceConfigurationControllerImpl(interfaceService);
+        interfaceConfigurationService = mock(InterfaceConfigurationService.class);
+        controller = new InterfaceConfigurationControllerImpl(interfaceConfigurationService);
     }
 
     @Test
     void findByCriteria_shouldReturnPageOfInterfaces() {
         Pageable pageable = PageRequest.of(0, 5);
         Page<InterfaceDTO> page = new PageImpl<>(List.of(sampleInterface(1L, "REST API")), pageable, 1);
-        when(interfaceService.findByCriteria(any(InterfaceCriteria.class), eq(pageable))).thenReturn(page);
+        when(interfaceConfigurationService.findByCriteria(any(InterfaceCriteria.class), eq(pageable))).thenReturn(page);
 
         ResponseEntity<Page<InterfaceDTO>> response =
                 controller.findBy("rest", null, InterfaceStatus.ACTIVE, pageable);
@@ -54,7 +54,7 @@ class InterfaceConfigurationControllerTest {
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().getContent()).hasSize(1);
-        verify(interfaceService).findByCriteria(
+        verify(interfaceConfigurationService).findByCriteria(
                 eq(new InterfaceCriteria("rest", null, InterfaceStatus.ACTIVE)), eq(pageable));
     }
 
@@ -64,19 +64,19 @@ class InterfaceConfigurationControllerTest {
                 PageRequest.of(0, 5, Sort.by("campoInexistente"))))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("campoInexistente");
-        verify(interfaceService, never()).findByCriteria(any(InterfaceCriteria.class), any(Pageable.class));
+        verify(interfaceConfigurationService, never()).findByCriteria(any(InterfaceCriteria.class), any(Pageable.class));
     }
 
     @Test
     void findByCriteria_withValidSort_shouldPassSortedPageableToService() {
         Page<InterfaceDTO> page = new PageImpl<>(List.of(), PageRequest.of(0, 5), 0);
-        when(interfaceService.findByCriteria(any(InterfaceCriteria.class), any(Pageable.class))).thenReturn(page);
+        when(interfaceConfigurationService.findByCriteria(any(InterfaceCriteria.class), any(Pageable.class))).thenReturn(page);
 
         controller.findBy(null, null, null,
                 PageRequest.of(0, 5, Sort.by(Sort.Direction.DESC, "checkFrequency")));
 
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        verify(interfaceService).findByCriteria(any(InterfaceCriteria.class), captor.capture());
+        verify(interfaceConfigurationService).findByCriteria(any(InterfaceCriteria.class), captor.capture());
         Sort.Order order = captor.getValue().getSort().getOrderFor("checkFrequency");
         assertThat(order).isNotNull();
         assertThat(order.getDirection()).isEqualTo(Sort.Direction.DESC);
@@ -85,7 +85,7 @@ class InterfaceConfigurationControllerTest {
     @Test
     void findById_shouldReturnInterface() {
         InterfaceDTO dto = sampleInterface(1L, "REST API");
-        when(interfaceService.findById(1L)).thenReturn(dto);
+        when(interfaceConfigurationService.findById(1L)).thenReturn(dto);
 
         ResponseEntity<InterfaceDTO> response = controller.findById(1L);
 
@@ -97,7 +97,7 @@ class InterfaceConfigurationControllerTest {
 
     @Test
     void findById_notFound_shouldThrowEntityNotFoundException() {
-        when(interfaceService.findById(99L)).thenThrow(new EntityNotFoundException("Interface", 99L));
+        when(interfaceConfigurationService.findById(99L)).thenThrow(new EntityNotFoundException("Interface", 99L));
 
         assertThatThrownBy(() -> controller.findById(99L))
                 .isInstanceOf(EntityNotFoundException.class);

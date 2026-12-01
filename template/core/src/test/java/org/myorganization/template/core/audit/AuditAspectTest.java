@@ -132,6 +132,27 @@ class AuditAspectTest {
     }
 
     @Test
+    @DisplayName("Entity ID published through AuditDetailContext overrides the inferred one")
+    void afterAuditableMethod_contextEntityId_overridesInferredId() {
+        // Arrange
+        setUpAuthentication("admin");
+        AuditDetailContext.setEntityId("1:10");
+        AuditDetailContext.set("custom detail");
+
+        Auditable auditable = createAuditable(OperationType.UPDATE, AuditSection.CLUSTER, "ClusterJob");
+
+        // Act
+        auditAspect.afterAuditableMethod(joinPoint, auditable, null);
+
+        // Assert
+        ArgumentCaptor<AuditLogEntry> captor = ArgumentCaptor.forClass(AuditLogEntry.class);
+        verify(auditService).log(captor.capture());
+        assertThat(captor.getValue().entityId()).isEqualTo("1:10");
+        assertThat(captor.getValue().detail()).isEqualTo("custom detail");
+        assertThat(AuditDetailContext.consumeEntityId()).isNull();
+    }
+
+    @Test
     @DisplayName("Entity ID is extracted from String argument for code-based entities")
     void afterAuditableMethod_stringArgument_extractsIdFromArgs() {
         // Arrange

@@ -278,7 +278,7 @@ Ruta base: `/api/v1/administration/cluster/blocks`.
 | `PATCH /{id}`  | Modificación parcial no permitida                                                                                       | 405 Method Not Allowed                  |
 | `DELETE /{id}` | Eliminación no permitida                                                                                                | 405 Method Not Allowed                  |
 
-El controlador delega lectura en `ClusterService` (que a su vez usa `ClusterBlockService`). Las operaciones CUD se interceptan en `SecurityConfig.denyAll()` y adicionalmente `ClusterBlockService` lanza `MethodNotAllowedException` por si la invocación llegase al servicio.
+El controlador delega lectura en `ClusterNodeService` (que a su vez usa `ClusterBlockService`). Las operaciones CUD se interceptan en `SecurityConfig.denyAll()` y adicionalmente `ClusterBlockService` lanza `MethodNotAllowedException` por si la invocación llegase al servicio.
 
 ### 3.4. Validaciones
 

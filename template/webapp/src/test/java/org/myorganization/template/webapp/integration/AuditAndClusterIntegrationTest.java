@@ -13,7 +13,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.myorganization.template.core.repository.AuditLogRepository;
 import org.myorganization.template.core.repository.ClusterNodeRepository;
 import org.myorganization.template.core.service.UserService;
-import org.myorganization.template.core.service.ClusterService;
+import org.myorganization.template.core.service.ClusterNodeService;
 import org.myorganization.template.domain.dto.UserDTO;
 import org.myorganization.template.domain.entity.AuditLog;
 import org.myorganization.template.domain.entity.ClusterNode;
@@ -73,7 +73,7 @@ class AuditAndClusterIntegrationTest {
     private UserService userService;
 
     @Autowired
-    private ClusterService clusterService;
+    private ClusterNodeService clusterNodeService;
 
     @Autowired
     private AuditLogRepository auditLogRepository;
@@ -128,7 +128,7 @@ class AuditAndClusterIntegrationTest {
     void clusterNodeAutoRegistersOnStartup() {
         // Manually register a node (HeartbeatWorker scheduled task does this in
         // production)
-        clusterService.registerNode();
+        clusterNodeService.registerNode();
 
         List<ClusterNode> nodes = clusterNodeRepository.findAll();
         assertThat(nodes).isNotEmpty();
@@ -141,7 +141,7 @@ class AuditAndClusterIntegrationTest {
     @Test
     void clusterHeartbeatUpdatesNodeStatus() {
         // Ensure a node is registered
-        clusterService.registerNode();
+        clusterNodeService.registerNode();
 
         List<ClusterNode> nodes = clusterNodeRepository.findAll();
         assertThat(nodes).isNotEmpty();
@@ -159,7 +159,7 @@ class AuditAndClusterIntegrationTest {
         }
 
         ClusterNode node = nodes.get(0);
-        clusterService.setMaster(node.getId());
+        clusterNodeService.setMaster(node.getId());
 
         List<ClusterNode> allNodes = clusterNodeRepository.findAll();
         long masterCount = allNodes.stream().filter(ClusterNode::isMaster).count();

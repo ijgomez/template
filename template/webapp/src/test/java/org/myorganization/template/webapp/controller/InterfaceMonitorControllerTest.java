@@ -5,7 +5,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.myorganization.template.core.service.InterfaceService;
+import org.myorganization.template.core.service.InterfaceMonitorService;
 import org.myorganization.template.domain.criteria.InterfaceLogCriteria;
 import org.myorganization.template.domain.dto.InterfaceLogDTO;
 import org.myorganization.template.domain.enums.InterfaceLogStatus;
@@ -32,13 +32,13 @@ import static org.mockito.Mockito.when;
  */
 class InterfaceMonitorControllerTest {
 
-    private InterfaceService interfaceService;
+    private InterfaceMonitorService interfaceMonitorService;
     private InterfaceMonitorControllerImpl controller;
 
     @BeforeEach
     void setUp() {
-        interfaceService = mock(InterfaceService.class);
-        controller = new InterfaceMonitorControllerImpl(interfaceService);
+        interfaceMonitorService = mock(InterfaceMonitorService.class);
+        controller = new InterfaceMonitorControllerImpl(interfaceMonitorService);
     }
 
     @Test
@@ -46,7 +46,7 @@ class InterfaceMonitorControllerTest {
         Pageable pageable = PageRequest.of(0, 10);
         InterfaceLogDTO logDto = sampleLog(1L);
         Page<InterfaceLogDTO> page = new PageImpl<>(List.of(logDto), pageable, 1);
-        when(interfaceService.findLogsByCriteria(any(InterfaceLogCriteria.class), eq(pageable))).thenReturn(page);
+        when(interfaceMonitorService.findLogsByCriteria(any(InterfaceLogCriteria.class), eq(pageable))).thenReturn(page);
 
         ResponseEntity<Page<InterfaceLogDTO>> response = controller.findBy(0, 10, null, null, null, null, null, null);
 
@@ -62,13 +62,13 @@ class InterfaceMonitorControllerTest {
         Page<InterfaceLogDTO> page = new PageImpl<>(List.of(), pageable, 0);
         OffsetDateTime from = OffsetDateTime.now().minusDays(7);
         OffsetDateTime to = OffsetDateTime.now();
-        when(interfaceService.findLogsByCriteria(any(InterfaceLogCriteria.class), eq(pageable))).thenReturn(page);
+        when(interfaceMonitorService.findLogsByCriteria(any(InterfaceLogCriteria.class), eq(pageable))).thenReturn(page);
 
         ResponseEntity<Page<InterfaceLogDTO>> response = controller.findBy(
                 0, 10, from, to, InterfaceOperationType.GET, "REST", InterfaceLogStatus.SUCCESS, null);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        verify(interfaceService).findLogsByCriteria(any(InterfaceLogCriteria.class), eq(pageable));
+        verify(interfaceMonitorService).findLogsByCriteria(any(InterfaceLogCriteria.class), eq(pageable));
     }
 
     @Test
@@ -76,12 +76,12 @@ class InterfaceMonitorControllerTest {
         assertThatThrownBy(() -> controller.findBy(0, 10, null, null, null, null, null, "campoInexistente,asc"))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("campoInexistente");
-        verify(interfaceService, never()).findLogsByCriteria(any(InterfaceLogCriteria.class), any(Pageable.class));
+        verify(interfaceMonitorService, never()).findLogsByCriteria(any(InterfaceLogCriteria.class), any(Pageable.class));
     }
 
     @Test
     void countLogs_shouldReturnTotalCount() {
-        when(interfaceService.countLogsByCriteria(any(InterfaceLogCriteria.class))).thenReturn(42L);
+        when(interfaceMonitorService.countLogsByCriteria(any(InterfaceLogCriteria.class))).thenReturn(42L);
 
         ResponseEntity<Long> response = controller.countBy(null, null, null, null, null);
 
@@ -92,20 +92,20 @@ class InterfaceMonitorControllerTest {
     @Test
     void countLogs_withFilters_shouldPassCriteriaToService() {
         OffsetDateTime from = OffsetDateTime.now().minusDays(1);
-        when(interfaceService.countLogsByCriteria(any(InterfaceLogCriteria.class))).thenReturn(5L);
+        when(interfaceMonitorService.countLogsByCriteria(any(InterfaceLogCriteria.class))).thenReturn(5L);
 
         ResponseEntity<Long> response = controller.countBy(
                 from, null, InterfaceOperationType.POST, "SOAP", InterfaceLogStatus.ERROR);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(5L);
-        verify(interfaceService).countLogsByCriteria(any(InterfaceLogCriteria.class));
+        verify(interfaceMonitorService).countLogsByCriteria(any(InterfaceLogCriteria.class));
     }
 
     @Test
     void findLogById_shouldReturnLogDetail() {
         InterfaceLogDTO logDto = sampleLog(1L);
-        when(interfaceService.findLogById(1L)).thenReturn(logDto);
+        when(interfaceMonitorService.findLogById(1L)).thenReturn(logDto);
 
         ResponseEntity<InterfaceLogDTO> response = controller.findLogById(1L);
 
@@ -117,7 +117,7 @@ class InterfaceMonitorControllerTest {
 
     @Test
     void findLogById_notFound_shouldThrowEntityNotFoundException() {
-        when(interfaceService.findLogById(99L)).thenThrow(new EntityNotFoundException("InterfaceLog", 99L));
+        when(interfaceMonitorService.findLogById(99L)).thenThrow(new EntityNotFoundException("InterfaceLog", 99L));
 
         assertThatThrownBy(() -> controller.findLogById(99L))
                 .isInstanceOf(EntityNotFoundException.class);

@@ -56,7 +56,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class ClusterServiceTest {
+class ClusterNodeServiceTest {
 
     @Mock
     private ClusterNodeRepository clusterNodeRepository;
@@ -70,11 +70,11 @@ class ClusterServiceTest {
     @Mock
     private NodeEnvironmentProbe environmentProbe;
 
-    private ClusterService clusterService;
+    private ClusterNodeService clusterNodeService;
 
     @BeforeEach
     void setUp() {
-        clusterService = new ClusterService(clusterNodeRepository, clusterBlockRepository, auditService, environmentProbe);
+        clusterNodeService = new ClusterNodeService(clusterNodeRepository, clusterBlockRepository, auditService, environmentProbe);
     }
 
     // =====================================================================
@@ -93,7 +93,7 @@ class ClusterServiceTest {
 
             when(clusterNodeRepository.findAll()).thenReturn(List.of(node1, node2));
 
-            List<ClusterNodeDTO> result = clusterService.findAllNodes();
+            List<ClusterNodeDTO> result = clusterNodeService.findAllNodes();
 
             assertThat(result).hasSize(2);
             assertThat(result.get(0).id()).isEqualTo(1L);
@@ -110,7 +110,7 @@ class ClusterServiceTest {
         void returnsEmptyListWhenNoNodes() {
             when(clusterNodeRepository.findAll()).thenReturn(List.of());
 
-            List<ClusterNodeDTO> result = clusterService.findAllNodes();
+            List<ClusterNodeDTO> result = clusterNodeService.findAllNodes();
 
             assertThat(result).isEmpty();
         }
@@ -126,7 +126,7 @@ class ClusterServiceTest {
             ClusterNode node = createNode(1L, "host1", NodeStatus.ACTIVE, true);
             when(clusterNodeRepository.findById(1L)).thenReturn(Optional.of(node));
 
-            ClusterNodeDTO result = clusterService.findNodeById(1L);
+            ClusterNodeDTO result = clusterNodeService.findNodeById(1L);
 
             assertThat(result.id()).isEqualTo(1L);
             assertThat(result.hostname()).isEqualTo("host1");
@@ -139,7 +139,7 @@ class ClusterServiceTest {
         void nonExistingNodeThrowsException() {
             when(clusterNodeRepository.findById(999L)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> clusterService.findNodeById(999L))
+            assertThatThrownBy(() -> clusterNodeService.findNodeById(999L))
                     .isInstanceOf(EntityNotFoundException.class)
                     .hasMessageContaining("ClusterNode")
                     .hasMessageContaining("999");
@@ -158,7 +158,7 @@ class ClusterServiceTest {
             when(clusterNodeRepository.save(any(ClusterNode.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
 
-            ClusterNodeDTO result = clusterService.setMaster(2L);
+            ClusterNodeDTO result = clusterNodeService.setMaster(2L);
 
             verify(clusterNodeRepository).deactivateAllMasters();
             assertThat(result.master()).isTrue();
@@ -170,7 +170,7 @@ class ClusterServiceTest {
         void throwsExceptionWhenNodeNotFound() {
             when(clusterNodeRepository.findById(999L)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> clusterService.setMaster(999L))
+            assertThatThrownBy(() -> clusterNodeService.setMaster(999L))
                     .isInstanceOf(EntityNotFoundException.class)
                     .hasMessageContaining("ClusterNode")
                     .hasMessageContaining("999");
@@ -195,7 +195,7 @@ class ClusterServiceTest {
             when(clusterNodeRepository.save(any(ClusterNode.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
 
-            clusterService.detectDeadNodes();
+            clusterNodeService.detectDeadNodes();
 
             ArgumentCaptor<ClusterNode> captor = ArgumentCaptor.forClass(ClusterNode.class);
             verify(clusterNodeRepository).save(captor.capture());
@@ -209,7 +209,7 @@ class ClusterServiceTest {
                     eq(NodeStatus.ACTIVE), any(OffsetDateTime.class)))
                     .thenReturn(List.of());
 
-            clusterService.detectDeadNodes();
+            clusterNodeService.detectDeadNodes();
 
             verify(clusterNodeRepository, never()).save(any());
         }
@@ -231,7 +231,7 @@ class ClusterServiceTest {
             when(clusterNodeRepository.save(any(ClusterNode.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
 
-            clusterService.electMaster();
+            clusterNodeService.electMaster();
 
             verify(clusterNodeRepository).deactivateAllMasters();
             ArgumentCaptor<ClusterNode> captor = ArgumentCaptor.forClass(ClusterNode.class);
@@ -251,7 +251,7 @@ class ClusterServiceTest {
             when(clusterNodeRepository.save(any(ClusterNode.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
 
-            clusterService.electMaster();
+            clusterNodeService.electMaster();
 
             verify(clusterNodeRepository).deactivateAllMasters();
             assertThat(self.getMaster()).isTrue();
@@ -266,7 +266,7 @@ class ClusterServiceTest {
             when(clusterNodeRepository.findByMasterTrueAndStatusOrderByIdAsc(NodeStatus.ACTIVE))
                     .thenReturn(List.of(master));
 
-            clusterService.electMaster();
+            clusterNodeService.electMaster();
 
             verify(clusterNodeRepository, never()).deactivateAllMasters();
             verify(clusterNodeRepository, never()).save(any());
@@ -279,7 +279,7 @@ class ClusterServiceTest {
             ClusterNode second = createNode(2L, "host2", NodeStatus.ACTIVE, true);
             when(clusterNodeRepository.findByMasterTrueAndStatusOrderByIdAsc(NodeStatus.ACTIVE))
                     .thenReturn(List.of(first, second));
-            clusterService.electMaster();
+            clusterNodeService.electMaster();
             assertThat(first.getMaster()).isTrue();
             assertThat(second.getMaster()).isFalse();
             verify(clusterNodeRepository).save(second);
@@ -293,7 +293,7 @@ class ClusterServiceTest {
             when(clusterNodeRepository.findFirstByStatusOrderByIdAsc(NodeStatus.ACTIVE))
                     .thenReturn(Optional.empty());
 
-            clusterService.electMaster();
+            clusterNodeService.electMaster();
 
             verify(clusterNodeRepository, never()).deactivateAllMasters();
             verify(clusterNodeRepository, never()).save(any());
@@ -307,7 +307,7 @@ class ClusterServiceTest {
         @Test
         @DisplayName("createNode throws MethodNotAllowedException")
         void createNodeThrowsMethodNotAllowed() {
-            assertThatThrownBy(() -> clusterService.createNode(null))
+            assertThatThrownBy(() -> clusterNodeService.createNode(null))
                     .isInstanceOf(MethodNotAllowedException.class)
                     .hasMessageContaining("creation is not allowed");
         }
@@ -315,7 +315,7 @@ class ClusterServiceTest {
         @Test
         @DisplayName("deleteNode throws MethodNotAllowedException")
         void deleteNodeThrowsMethodNotAllowed() {
-            assertThatThrownBy(() -> clusterService.deleteNode(1L))
+            assertThatThrownBy(() -> clusterNodeService.deleteNode(1L))
                     .isInstanceOf(MethodNotAllowedException.class)
                     .hasMessageContaining("deletion is not allowed");
         }
@@ -339,7 +339,7 @@ class ClusterServiceTest {
 
             when(clusterBlockRepository.findAll(ArgumentMatchers.<Specification<ClusterBlock>>any(), eq(pageable))).thenReturn(page);
 
-            Page<ClusterBlockDTO> result = clusterService.findBlocksByCriteria(criteria, pageable);
+            Page<ClusterBlockDTO> result = clusterNodeService.findBlocksByCriteria(criteria, pageable);
 
             assertThat(result.getTotalElements()).isEqualTo(1);
             assertThat(result.getContent()).hasSize(1);
@@ -357,7 +357,7 @@ class ClusterServiceTest {
             ClusterBlockCriteria criteria = new ClusterBlockCriteria("NODOS");
             when(clusterBlockRepository.count(ArgumentMatchers.<Specification<ClusterBlock>>any())).thenReturn(3L);
 
-            long count = clusterService.countBlocksByCriteria(criteria);
+            long count = clusterNodeService.countBlocksByCriteria(criteria);
 
             assertThat(count).isEqualTo(3L);
         }
@@ -373,7 +373,7 @@ class ClusterServiceTest {
             ClusterBlock block = createBlock(1L, "NODOS", 150L, 100L, 200L, 10L);
             when(clusterBlockRepository.findById(1L)).thenReturn(Optional.of(block));
 
-            ClusterBlockDTO result = clusterService.findBlockById(1L);
+            ClusterBlockDTO result = clusterNodeService.findBlockById(1L);
 
             assertThat(result.id()).isEqualTo(1L);
             assertThat(result.name()).isEqualTo("NODOS");
@@ -388,7 +388,7 @@ class ClusterServiceTest {
         void nonExistingBlockThrowsException() {
             when(clusterBlockRepository.findById(999L)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> clusterService.findBlockById(999L))
+            assertThatThrownBy(() -> clusterNodeService.findBlockById(999L))
                     .isInstanceOf(EntityNotFoundException.class)
                     .hasMessageContaining("ClusterBlock")
                     .hasMessageContaining("999");
@@ -402,7 +402,7 @@ class ClusterServiceTest {
         @Test
         @DisplayName("createBlock throws MethodNotAllowedException")
         void createBlockThrowsMethodNotAllowed() {
-            assertThatThrownBy(() -> clusterService.createBlock(null))
+            assertThatThrownBy(() -> clusterNodeService.createBlock(null))
                     .isInstanceOf(MethodNotAllowedException.class)
                     .hasMessageContaining("creation is not allowed");
         }
@@ -410,7 +410,7 @@ class ClusterServiceTest {
         @Test
         @DisplayName("updateBlock throws MethodNotAllowedException")
         void updateBlockThrowsMethodNotAllowed() {
-            assertThatThrownBy(() -> clusterService.updateBlock(1L, null))
+            assertThatThrownBy(() -> clusterNodeService.updateBlock(1L, null))
                     .isInstanceOf(MethodNotAllowedException.class)
                     .hasMessageContaining("update is not allowed");
         }
@@ -418,7 +418,7 @@ class ClusterServiceTest {
         @Test
         @DisplayName("deleteBlock throws MethodNotAllowedException")
         void deleteBlockThrowsMethodNotAllowed() {
-            assertThatThrownBy(() -> clusterService.deleteBlock(1L))
+            assertThatThrownBy(() -> clusterNodeService.deleteBlock(1L))
                     .isInstanceOf(MethodNotAllowedException.class)
                     .hasMessageContaining("deletion is not allowed");
         }
@@ -443,7 +443,7 @@ class ClusterServiceTest {
         @BeforeEach
         void setUpLogs() throws Exception {
             hostname = InetAddress.getLocalHost().getHostName();
-            serviceLogger = (Logger) LoggerFactory.getLogger(ClusterService.class);
+            serviceLogger = (Logger) LoggerFactory.getLogger(ClusterNodeService.class);
             previousLevel = serviceLogger.getLevel();
             serviceLogger.setLevel(Level.DEBUG);
             appender = new ListAppender<>();
@@ -473,7 +473,7 @@ class ClusterServiceTest {
                 n.setId(10L);
                 return n;
             });
-            clusterService.registerNode();
+            clusterNodeService.registerNode();
             ArgumentCaptor<ClusterNode> captor = ArgumentCaptor.forClass(ClusterNode.class);
             verify(clusterNodeRepository).save(captor.capture());
             return captor.getValue();
@@ -517,7 +517,7 @@ class ClusterServiceTest {
             existing.setEnvironmentProperties("{\"old\":\"y\"}");
             when(clusterNodeRepository.findByHostname(hostname)).thenReturn(Optional.of(existing));
 
-            clusterService.registerNode();
+            clusterNodeService.registerNode();
 
             assertThat(existing.getProcessors()).isEqualTo(4);
             assertThat(existing.getFsTotalSpace()).isEqualTo(2000L);
@@ -597,7 +597,7 @@ class ClusterServiceTest {
             node.setEnvironmentProperties("{\"c\":\"d\"}");
             when(clusterNodeRepository.findByHostname(hostname)).thenReturn(Optional.of(node));
 
-            clusterService.heartbeat();
+            clusterNodeService.heartbeat();
 
             assertThat(node.getFsTotalSpace()).isEqualTo(7000L);
             assertThat(node.getFsFreeSpace()).isEqualTo(3000L);
@@ -625,7 +625,7 @@ class ClusterServiceTest {
             when(clusterNodeRepository.findByHostname(hostname)).thenReturn(Optional.of(node));
             when(environmentProbe.fileSystemSpace()).thenThrow(new IllegalStateException("io"));
 
-            clusterService.heartbeat();
+            clusterNodeService.heartbeat();
 
             assertThat(node.getFsTotalSpace()).isNull();
             assertThat(node.getFsFreeSpace()).isNull();
@@ -645,7 +645,7 @@ class ClusterServiceTest {
             when(clusterNodeRepository.findByHostname(hostname)).thenReturn(Optional.of(node));
 
             for (int i = 0; i < 10; i++) {
-                clusterService.heartbeat();
+                clusterNodeService.heartbeat();
             }
 
             verify(clusterNodeRepository, times(10)).save(node);

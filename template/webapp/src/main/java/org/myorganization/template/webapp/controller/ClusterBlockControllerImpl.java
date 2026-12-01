@@ -3,7 +3,7 @@ package org.myorganization.template.webapp.controller;
 import java.util.Set;
 
 import org.myorganization.template.core.helper.SortWhitelist;
-import org.myorganization.template.core.service.ClusterService;
+import org.myorganization.template.core.service.ClusterNodeService;
 import org.myorganization.template.domain.criteria.ClusterBlockCriteria;
 import org.myorganization.template.domain.dto.ClusterBlockDTO;
 import org.myorganization.template.domain.entity.BaseEntity_;
@@ -26,7 +26,7 @@ public class ClusterBlockControllerImpl implements ClusterBlockController {
             BaseEntity_.ID, ClusterBlock_.NAME, ClusterBlock_.START_DATE, ClusterBlock_.AVG_TIME,
             ClusterBlock_.MIN_TIME, ClusterBlock_.MAX_TIME, ClusterBlock_.TOTAL);
 
-    private final ClusterService clusterService;
+    private final ClusterNodeService clusterNodeService;
 
     // =====================================================================
     // Block endpoints
@@ -38,7 +38,7 @@ public class ClusterBlockControllerImpl implements ClusterBlockController {
             Pageable pageable) {
 
         ClusterBlockCriteria criteria = new ClusterBlockCriteria(name);
-        Page<ClusterBlockDTO> page = clusterService.findBlocksByCriteria(criteria,
+        Page<ClusterBlockDTO> page = clusterNodeService.findBlocksByCriteria(criteria,
                 SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
         return ResponseEntity.ok(page);
     }
@@ -46,13 +46,13 @@ public class ClusterBlockControllerImpl implements ClusterBlockController {
     @Override
     public ResponseEntity<Long> countBlocks(String name) {
         ClusterBlockCriteria criteria = new ClusterBlockCriteria(name);
-        long total = clusterService.countBlocksByCriteria(criteria);
+        long total = clusterNodeService.countBlocksByCriteria(criteria);
         return ResponseEntity.ok(total);
     }
 
     @Override
     public ResponseEntity<ClusterBlockDTO> findBlockById(Long id) {
-        ClusterBlockDTO block = clusterService.findBlockById(id);
+        ClusterBlockDTO block = clusterNodeService.findBlockById(id);
         return ResponseEntity.ok(block);
     }
 

@@ -34,11 +34,11 @@ import static org.mockito.Mockito.when;
 
 /**
  * Property-based tests for the extended node information persisted by
- * {@link ClusterService#registerNode()}.
+ * {@link ClusterNodeService#registerNode()}.
  *
  * <p><b>Validates: Requirements 1.2, 1.5, 2.2, 3.2, 3.3, 4.5</b></p>
  */
-class ClusterServiceExtendedInfoPropertyTest {
+class ClusterNodeServiceExtendedInfoPropertyTest {
 
     private static final String[] SENSITIVE_KEY_PATTERNS = {
             "app.PassWord.%d", "db.passwd.%d", "x.SECRET.%d", "auth.Token.%d",
@@ -49,7 +49,7 @@ class ClusterServiceExtendedInfoPropertyTest {
         final ClusterNodeRepository repository = Mockito.mock(ClusterNodeRepository.class);
         final AuditService auditService = Mockito.mock(AuditService.class);
         final NodeEnvironmentProbe probe = Mockito.mock(NodeEnvironmentProbe.class);
-        final ClusterService service = new ClusterService(
+        final ClusterNodeService service = new ClusterNodeService(
                 repository, Mockito.mock(ClusterBlockRepository.class), auditService, probe);
     }
 

@@ -29,7 +29,7 @@ class ClusterJobControllerTest {
     @Test
     void findJobsByNode_shouldReturnListOfJobs() {
         ClusterJobDTO job = new ClusterJobDTO(1L, 10L, 1, true);
-        when(clusterJobService.findJobsByNode(1L)).thenReturn(List.of(job));
+        when(clusterJobService.findByNode(1L)).thenReturn(List.of(job));
 
         ResponseEntity<List<ClusterJobDTO>> response = clusterJobController.findJobsByNode(1L);
 
@@ -37,7 +37,7 @@ class ClusterJobControllerTest {
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody()).hasSize(1);
         assertThat(response.getBody().getFirst().clusterTaskId()).isEqualTo(10L);
-        verify(clusterJobService).findJobsByNode(1L);
+        verify(clusterJobService).findByNode(1L);
     }
 
     @Test
@@ -59,7 +59,7 @@ class ClusterJobControllerTest {
     void updateJob_shouldReturnUpdated() {
         ClusterJobDTO request = new ClusterJobDTO(null, 10L, 5, false);
         ClusterJobDTO updated = new ClusterJobDTO(1L, 10L, 5, false);
-        when(clusterJobService.updateJob(1L, 10L, request)).thenReturn(updated);
+        when(clusterJobService.update(1L, 10L, request)).thenReturn(updated);
 
         ResponseEntity<ClusterJobDTO> response = clusterJobController.updateJob(1L, 10L, request);
 
@@ -67,7 +67,7 @@ class ClusterJobControllerTest {
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().priority()).isEqualTo(5);
         assertThat(response.getBody().enabled()).isFalse();
-        verify(clusterJobService).updateJob(1L, 10L, request);
+        verify(clusterJobService).update(1L, 10L, request);
     }
 
     @Test
@@ -75,7 +75,7 @@ class ClusterJobControllerTest {
         ResponseEntity<Void> response = clusterJobController.deleteJob(1L, 10L);
 
         assertThat(response.getStatusCode().value()).isEqualTo(204);
-        verify(clusterJobService).deleteJob(1L, 10L);
+        verify(clusterJobService).delete(1L, 10L);
     }
 
 }

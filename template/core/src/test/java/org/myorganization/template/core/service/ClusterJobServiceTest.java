@@ -3,6 +3,7 @@ package org.myorganization.template.core.service;
 import java.util.List;
 import java.util.Optional;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -11,19 +12,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.myorganization.template.core.audit.AuditDetailContext;
 import org.myorganization.template.core.repository.ClusterJobRepository;
 import org.myorganization.template.core.repository.ClusterNodeRepository;
 import org.myorganization.template.core.repository.ClusterTaskRepository;
-import org.myorganization.template.domain.dto.AuditLogEntry;
 import org.myorganization.template.domain.dto.ClusterJobDTO;
-import org.myorganization.template.domain.dto.ClusterTaskDTO;
 import org.myorganization.template.domain.entity.ClusterJob;
 import org.myorganization.template.domain.entity.ClusterJobPK;
 import org.myorganization.template.domain.entity.ClusterNode;
 import org.myorganization.template.domain.entity.ClusterTask;
-import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.domain.enums.NodeStatus;
-import org.myorganization.template.domain.enums.OperationType;
 import org.myorganization.template.domain.exception.DuplicateEntityException;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.ValidationException;
@@ -47,15 +45,17 @@ class ClusterJobServiceTest {
     @Mock
     private ClusterJobRepository clusterJobRepository;
 
-    @Mock
-    private AuditService auditService;
-
     private ClusterJobService clusterJobService;
 
     @BeforeEach
     void setUp() {
         clusterJobService = new ClusterJobService(
-                clusterNodeRepository, clusterTaskRepository, clusterJobRepository, auditService);
+                clusterNodeRepository, clusterTaskRepository, clusterJobRepository);
+    }
+
+    @AfterEach
+    void clearAuditContext() {
+        AuditDetailContext.clear();
     }
 
     // =====================================================================
@@ -73,7 +73,7 @@ class ClusterJobServiceTest {
             when(clusterJobRepository.findByClusterNodeIdOrderByPriorityAsc(1L))
                     .thenReturn(List.of(job(1L, 10L, 1, true), job(1L, 20L, 2, false)));
 
-            List<ClusterJobDTO> result = clusterJobService.findJobsByNode(1L);
+            List<ClusterJobDTO> result = clusterJobService.findByNode(1L);
 
             assertThat(result).hasSize(2);
             assertThat(result.get(0).clusterTaskId()).isEqualTo(10L);
@@ -86,7 +86,7 @@ class ClusterJobServiceTest {
         void nodeNotFound() {
             when(clusterNodeRepository.findById(99L)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> clusterJobService.findJobsByNode(99L))
+            assertThatThrownBy(() -> clusterJobService.findByNode(99L))
                     .isInstanceOf(EntityNotFoundException.class)
                     .hasMessageContaining("ClusterNode");
         }
@@ -122,7 +122,7 @@ class ClusterJobServiceTest {
             assertThat(jobCaptor.getValue().getId().getClusterNodeId()).isEqualTo(1L);
             assertThat(jobCaptor.getValue().getEnabled()).isTrue();
 
-            assertAudit(OperationType.CREATE, "1:10");
+            assertAudit("1:10");
         }
 
         @Test
@@ -136,7 +136,7 @@ class ClusterJobServiceTest {
                     .isInstanceOf(ValidationException.class);
 
             verify(clusterJobRepository, never()).save(any());
-            verify(auditService, never()).log(any());
+            assertThat(AuditDetailContext.consumeEntityId()).isNull();
         }
 
         @Test
@@ -150,7 +150,7 @@ class ClusterJobServiceTest {
                     .isInstanceOf(ValidationException.class);
 
             verify(clusterJobRepository, never()).save(any());
-            verify(auditService, never()).log(any());
+            assertThat(AuditDetailContext.consumeEntityId()).isNull();
         }
 
         @Test
@@ -164,7 +164,7 @@ class ClusterJobServiceTest {
                     .isInstanceOf(ValidationException.class);
 
             verify(clusterJobRepository, never()).save(any());
-            verify(auditService, never()).log(any());
+            assertThat(AuditDetailContext.consumeEntityId()).isNull();
         }
 
         @Test
@@ -238,11 +238,11 @@ class ClusterJobServiceTest {
             when(clusterJobRepository.save(any(ClusterJob.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
 
-            ClusterJobDTO result = clusterJobService.updateJob(1L, 10L, new ClusterJobDTO(null, null, 7, false));
+            ClusterJobDTO result = clusterJobService.update(1L, 10L, new ClusterJobDTO(null, null, 7, false));
 
             assertThat(result.priority()).isEqualTo(7);
             assertThat(result.enabled()).isFalse();
-            assertAudit(OperationType.UPDATE, "1:10");
+            assertAudit("1:10");
         }
 
         @Test
@@ -253,7 +253,7 @@ class ClusterJobServiceTest {
 
             ClusterJobDTO dto = new ClusterJobDTO(null, null, 1, true);
 
-            assertThatThrownBy(() -> clusterJobService.updateJob(1L, 10L, dto))
+            assertThatThrownBy(() -> clusterJobService.update(1L, 10L, dto))
                     .isInstanceOf(EntityNotFoundException.class)
                     .hasMessageContaining("ClusterJob");
         }
@@ -265,7 +265,7 @@ class ClusterJobServiceTest {
 
             ClusterJobDTO dto = new ClusterJobDTO(null, 20L, 1, true);
 
-            assertThatThrownBy(() -> clusterJobService.updateJob(1L, 10L, dto))
+            assertThatThrownBy(() -> clusterJobService.update(1L, 10L, dto))
                     .isInstanceOf(ValidationException.class);
 
             verify(clusterJobRepository, never()).save(any());
@@ -278,7 +278,7 @@ class ClusterJobServiceTest {
 
             ClusterJobDTO dto = new ClusterJobDTO(null, 10L, 1, null);
 
-            assertThatThrownBy(() -> clusterJobService.updateJob(1L, 10L, dto))
+            assertThatThrownBy(() -> clusterJobService.update(1L, 10L, dto))
                     .isInstanceOf(ValidationException.class);
 
             verify(clusterJobRepository, never()).save(any());
@@ -291,7 +291,7 @@ class ClusterJobServiceTest {
 
             ClusterJobDTO dto = new ClusterJobDTO(null, 10L, -5, true);
 
-            assertThatThrownBy(() -> clusterJobService.updateJob(1L, 10L, dto))
+            assertThatThrownBy(() -> clusterJobService.update(1L, 10L, dto))
                     .isInstanceOf(ValidationException.class);
 
             verify(clusterJobRepository, never()).save(any());
@@ -304,7 +304,7 @@ class ClusterJobServiceTest {
 
             ClusterJobDTO dto = new ClusterJobDTO(null, 10L, null, true);
 
-            assertThatThrownBy(() -> clusterJobService.updateJob(1L, 10L, dto))
+            assertThatThrownBy(() -> clusterJobService.update(1L, 10L, dto))
                     .isInstanceOf(ValidationException.class);
 
             verify(clusterJobRepository, never()).save(any());
@@ -325,10 +325,10 @@ class ClusterJobServiceTest {
             ClusterJob existing = job(1L, 10L, 1, true);
             when(clusterJobRepository.findById(new ClusterJobPK(1L, 10L))).thenReturn(Optional.of(existing));
 
-            clusterJobService.deleteJob(1L, 10L);
+            clusterJobService.delete(1L, 10L);
 
             verify(clusterJobRepository).delete(existing);
-            assertAudit(OperationType.DELETE, "1:10");
+            assertAudit("1:10");
         }
 
         @Test
@@ -336,33 +336,12 @@ class ClusterJobServiceTest {
         void jobNotFound() {
             when(clusterJobRepository.findById(new ClusterJobPK(1L, 10L))).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> clusterJobService.deleteJob(1L, 10L))
+            assertThatThrownBy(() -> clusterJobService.delete(1L, 10L))
                     .isInstanceOf(EntityNotFoundException.class)
                     .hasMessageContaining("ClusterJob");
 
             verify(clusterJobRepository, never()).delete(any());
-            verify(auditService, never()).log(any());
-        }
-    }
-
-    // =====================================================================
-    // findAllTasks
-    // =====================================================================
-
-    @Nested
-    @DisplayName("findAllTasks")
-    class FindAllTasks {
-
-        @Test
-        @DisplayName("returns all tasks as DTOs")
-        void returnsTasks() {
-            when(clusterTaskRepository.findAll()).thenReturn(List.of(task(10L), task(20L)));
-
-            List<ClusterTaskDTO> result = clusterJobService.findAllTasks();
-
-            assertThat(result).hasSize(2);
-            assertThat(result.get(0).id()).isEqualTo(10L);
-            assertThat(result.get(0).name()).isEqualTo("TASK-10");
+            assertThat(AuditDetailContext.consumeEntityId()).isNull();
         }
     }
 
@@ -370,14 +349,9 @@ class ClusterJobServiceTest {
     // Helpers
     // =====================================================================
 
-    private void assertAudit(OperationType operationType, String entityId) {
-        ArgumentCaptor<AuditLogEntry> captor = ArgumentCaptor.forClass(AuditLogEntry.class);
-        verify(auditService).log(captor.capture());
-        AuditLogEntry entry = captor.getValue();
-        assertThat(entry.operationType()).isEqualTo(operationType);
-        assertThat(entry.section()).isEqualTo(AuditSection.CLUSTER);
-        assertThat(entry.entityId()).isEqualTo(entityId);
-        assertThat(entry.entityName()).isEqualTo("ClusterJob");
+    private void assertAudit(String entityId) {
+        assertThat(AuditDetailContext.consumeEntityId()).isEqualTo(entityId);
+        assertThat(AuditDetailContext.consume()).isNotBlank();
     }
 
     private ClusterNode node(Long id) {

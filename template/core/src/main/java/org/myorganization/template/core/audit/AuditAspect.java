@@ -49,7 +49,10 @@ public class AuditAspect {
     public void afterAuditableMethod(JoinPoint joinPoint, Auditable auditable, Object result) {
         try {
             String username = extractUsername();
-            String entityId = extractEntityId(result, joinPoint.getArgs());
+            String contextEntityId = AuditDetailContext.consumeEntityId();
+            String entityId = contextEntityId != null
+                    ? contextEntityId
+                    : extractEntityId(result, joinPoint.getArgs());
             String contextDetail = AuditDetailContext.consume();
             String detail = contextDetail != null
                     ? contextDetail

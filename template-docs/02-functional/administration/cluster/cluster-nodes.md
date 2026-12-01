@@ -402,7 +402,7 @@ flowchart TD
 | Frontend | `TpDataTableComponent`          | Tabla reutilizable para ordenación, selección y paginación.                       |
 | Frontend | `PropertyTableComponent`        | Tabla clave-valor de solo lectura con filtro propio (`tp-property-table`, en `shared/components/property-table/`). |
 | Backend  | `ClusterNodeControllerImpl`         | Endpoints REST de lectura de nodos y actualización del maestro.                   |
-| Backend  | `ClusterService`                | Consulta, heartbeat, detección de inactivos y elección de maestro.                |
+| Backend  | `ClusterNodeService`            | Consulta, heartbeat, detección de inactivos y elección de maestro.                |
 | Domain   | `ClusterNode`                   | Entidad JPA que representa el estado live de cada nodo del clúster.               |
 | Domain   | `ClusterNodeDTO` y `NodeStatus` | Transporte y estado del nodo en el frontend y backend.                            |
 | Security | `SecurityConfig`                | Reglas de autorización y protección del módulo de clúster.                        |
@@ -516,7 +516,7 @@ Ruta base: `/api/v1/administration/cluster/nodes`.
 | `POST /`       | Creación manual no permitida                                        | 405 Method Not Allowed               |
 | `DELETE /{id}` | Eliminación no permitida                                            | 405 Method Not Allowed               |
 
-El controlador delega la designación en `ClusterService.setMaster(id)`: el valor del cuerpo de petición no habilita otros cambios y la operación establece el indicador de maestro a verdadero.
+El controlador delega la designación en `ClusterNodeService.setMaster(id)`: el valor del cuerpo de petición no habilita otros cambios y la operación establece el indicador de maestro a verdadero.
 
 ### 3.4. Validaciones
 
@@ -587,7 +587,7 @@ Fichero: `template/domain/src/main/resources/db/changelog/migrations/v1.0.0/2025
 
 ### 3.12. `NodeEnvironmentProbe`
 
-Interfaz del módulo `core` que aísla las lecturas del entorno y permite sustituirlas en pruebas. `ClusterService` la recibe por constructor.
+Interfaz del módulo `core` que aísla las lecturas del entorno y permite sustituirlas en pruebas. `ClusterNodeService` la recibe por constructor.
 
 | Método                    | Fuente en `DefaultNodeEnvironmentProbe` (`@Component`)                                   |
 |---------------------------|-------------------------------------------------------------------------------------------|
@@ -612,7 +612,7 @@ Clase final sin estado en `core`. Usa una instancia propia de `com.fasterxml.jac
 - `toJson(Map)`: devuelve `Optional<String>`; vacío si falla la serialización o el JSON supera el límite.
 - `fromJson(String)`: devuelve un mapa vacío si la entrada es nula, no es JSON válido o no es un objeto de valores de texto; nunca lanza excepción.
 
-### 3.15. Lógica de `ClusterService`
+### 3.15. Lógica de `ClusterNodeService`
 
 `registerNode()` (nodo nuevo y existente) aplica `applyExtendedInfo`:
 
@@ -625,7 +625,7 @@ Clase final sin estado en `core`. Usa una instancia propia de `com.fasterxml.jac
 ```mermaid
 sequenceDiagram
   participant S as Arranque
-  participant CS as ClusterService
+  participant CS as ClusterNodeService
   participant P as NodeEnvironmentProbe
   participant M as SensitivePropertyMasker
   participant C as NodePropertiesJsonCodec
@@ -666,13 +666,13 @@ sequenceDiagram
 
 | Ubicación                                                                                                 | Alcance                                                            |
 |-----------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
-| `core/src/test/java/org/myorganization/template/core/service/ClusterServiceTest.java`                     | Consulta de nodos, designación de maestro y operaciones de cluster |
-| `core/src/test/java/org/myorganization/template/core/service/ClusterServiceSingleMasterPropertyTest.java` | Propiedad de un único maestro tras secuencias de cambios           |
+| `core/src/test/java/org/myorganization/template/core/service/ClusterNodeServiceTest.java`                     | Consulta de nodos, designación de maestro y operaciones de cluster |
+| `core/src/test/java/org/myorganization/template/core/service/ClusterNodeServiceSingleMasterPropertyTest.java` | Propiedad de un único maestro tras secuencias de cambios           |
 | `webapp/src/test/java/org/myorganization/template/webapp/controller/ClusterNodeControllerTest.java`           | Contrato de los endpoints de nodos                                 |
 | `webapp/src/test/java/org/myorganization/template/webapp/integration/AuditAndClusterIntegrationTest.java` | Invariante de maestro único en integración                         |
 | `core/src/test/java/org/myorganization/template/core/service/SensitivePropertyMaskerPropertyTest.java`    | Propiedades 1 y 2: enmascaramiento de claves sensibles e idempotencia (jqwik) |
 | `core/src/test/java/org/myorganization/template/core/service/NodePropertiesJsonCodecPropertyTest.java`    | Propiedades 3 a 5: ida y vuelta JSON, lectura tolerante y límite de 1 MiB (jqwik) |
-| `core/src/test/java/org/myorganization/template/core/service/ClusterServiceExtendedInfoPropertyTest.java` | Propiedades 6 a 10: registro, procesadores inválidos, heartbeat y conversión a DTO (jqwik) |
+| `core/src/test/java/org/myorganization/template/core/service/ClusterNodeServiceExtendedInfoPropertyTest.java` | Propiedades 6 a 10: registro, procesadores inválidos, heartbeat y conversión a DTO (jqwik) |
 | `domain/src/test/java/org/myorganization/template/domain/migration/ClusterNodeExtendedInfoMigrationIT.java` (Testcontainers PostgreSQL 18) | Migración Liquibase: tipos, filas existentes, `MARK_RAN` y `rollbackCount` de seis changesets |
 
 ### 4.2. Cobertura unitaria (frontend)
@@ -852,7 +852,7 @@ Precondición del ciclo: usuario con `CLUSTER_NODE_READ` (y `CLUSTER_NODE_WRITE`
 #### TC-CLN-13 · Política de actualización: registro y heartbeat
 
 - **Versión:** 1.0 · **Prioridad:** Alta · **Tipo:** Funcional, Unitaria · **Traza:** RF-CLN-7 (AC7.1–AC7.5), RF-CLN-8 (AC8.1–AC8.4), RNF-CLN-8 · **Independiente:** Sí · **Dependencias:** ninguna (pruebas automáticas con doble de `NodeEnvironmentProbe`)
-- **Setup:** `ClusterService` con repositorio, `AuditService` y `NodeEnvironmentProbe` simulados.
+- **Setup:** `ClusterNodeService` con repositorio, `AuditService` y `NodeEnvironmentProbe` simulados.
 - **Teardown:** No aplica.
 
 | # | Acción                                                                                      | Resultado esperado                                                                                                           |

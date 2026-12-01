@@ -2,7 +2,7 @@ package org.myorganization.template.webapp.controller;
 
 import java.util.List;
 
-import org.myorganization.template.core.service.ClusterService;
+import org.myorganization.template.core.service.ClusterNodeService;
 import org.myorganization.template.domain.dto.ClusterNodeDTO;
 import org.myorganization.template.webapp.dto.SetMasterRequest;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ClusterNodeControllerImpl implements ClusterNodeController {
 
-    private final ClusterService clusterService;
+    private final ClusterNodeService clusterNodeService;
 
     // =====================================================================
     // Node endpoints
@@ -25,32 +25,32 @@ public class ClusterNodeControllerImpl implements ClusterNodeController {
 
     @Override
     public ResponseEntity<List<ClusterNodeDTO>> findAllNodes() {
-        List<ClusterNodeDTO> nodes = clusterService.findAllNodes();
+        List<ClusterNodeDTO> nodes = clusterNodeService.findAllNodes();
         return ResponseEntity.ok(nodes);
     }
 
     @Override
     public ResponseEntity<ClusterNodeDTO> findNodeById(Long id) {
-        ClusterNodeDTO node = clusterService.findNodeById(id);
+        ClusterNodeDTO node = clusterNodeService.findNodeById(id);
         return ResponseEntity.ok(node);
     }
 
     @Override
     public ResponseEntity<ClusterNodeDTO> updateMaster(Long id,
                                                        SetMasterRequest request) {
-        ClusterNodeDTO updated = clusterService.setMaster(id);
+        ClusterNodeDTO updated = clusterNodeService.setMaster(id);
         return ResponseEntity.ok(updated);
     }
 
     @Override
     public ResponseEntity<ClusterNodeDTO> createNode(ClusterNodeDTO dto) {
-        ClusterNodeDTO created = clusterService.createNode(dto);
+        ClusterNodeDTO created = clusterNodeService.createNode(dto);
         return ResponseEntity.ok(created);
     }
 
     @Override
     public ResponseEntity<Void> deleteNode(Long id) {
-        clusterService.deleteNode(id);
+        clusterNodeService.deleteNode(id);
         return ResponseEntity.noContent().build();
     }
 

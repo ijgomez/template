@@ -10,7 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.myorganization.template.core.service.ActionService;
-import org.myorganization.template.core.service.ClusterService;
+import org.myorganization.template.core.service.ClusterNodeService;
 import org.myorganization.template.core.service.ParameterService;
 import org.myorganization.template.core.service.ProfileService;
 import org.myorganization.template.core.service.UserService;
@@ -370,13 +370,13 @@ class PaginationMetadataConsistencyTest {
     @DisplayName("ClusterController blocks pagination")
     class ClusterControllerPagination {
 
-        private ClusterService clusterService;
+        private ClusterNodeService clusterNodeService;
         private ClusterBlockControllerImpl clusterController;
 
         @BeforeEach
         void setUp() {
-            clusterService = mock(ClusterService.class);
-            clusterController = new ClusterBlockControllerImpl(clusterService);
+            clusterNodeService = mock(ClusterNodeService.class);
+            clusterController = new ClusterBlockControllerImpl(clusterNodeService);
         }
 
         @Test
@@ -386,7 +386,7 @@ class PaginationMetadataConsistencyTest {
             Pageable pageable = PageRequest.of(0, size);
             List<ClusterBlockDTO> blocks = createBlocks(5);
             Page<ClusterBlockDTO> page = new PageImpl<>(blocks, pageable, 8);
-            when(clusterService.findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable))).thenReturn(page);
+            when(clusterNodeService.findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable))).thenReturn(page);
 
             ResponseEntity<Page<ClusterBlockDTO>> response = clusterController.findAllBlocks(null, pageable);
 
@@ -401,7 +401,7 @@ class PaginationMetadataConsistencyTest {
             int size = 10;
             Pageable pageable = PageRequest.of(0, size);
             Page<ClusterBlockDTO> page = new PageImpl<>(List.of(), pageable, 0);
-            when(clusterService.findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable))).thenReturn(page);
+            when(clusterNodeService.findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable))).thenReturn(page);
 
             ResponseEntity<Page<ClusterBlockDTO>> response = clusterController.findAllBlocks(null, pageable);
 

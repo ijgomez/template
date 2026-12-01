@@ -43,7 +43,7 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @Service
-public class ClusterService implements HeartbeatClusterService {
+public class ClusterNodeService implements HeartbeatClusterService {
 
     private static final long DEAD_NODE_TIMEOUT_MINUTES = 5;
     private static final String CLUSTER_NODE = "ClusterNode";
@@ -54,7 +54,7 @@ public class ClusterService implements HeartbeatClusterService {
     private final AuditService auditService;
     private final NodeEnvironmentProbe environmentProbe;
 
-    public ClusterService(ClusterNodeRepository clusterNodeRepository,
+    public ClusterNodeService(ClusterNodeRepository clusterNodeRepository,
                           ClusterBlockRepository clusterBlockRepository,
                           AuditService auditService,
                           NodeEnvironmentProbe environmentProbe) {

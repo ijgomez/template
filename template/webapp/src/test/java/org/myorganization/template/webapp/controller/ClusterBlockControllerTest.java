@@ -5,7 +5,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.myorganization.template.core.service.ClusterService;
+import org.myorganization.template.core.service.ClusterNodeService;
 import org.myorganization.template.domain.criteria.ClusterBlockCriteria;
 import org.myorganization.template.domain.dto.ClusterBlockDTO;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
@@ -28,13 +28,13 @@ import static org.mockito.Mockito.when;
  */
 class ClusterBlockControllerTest {
 
-    private ClusterService clusterService;
+    private ClusterNodeService clusterNodeService;
     private ClusterBlockControllerImpl clusterBlockController;
 
     @BeforeEach
     void setUp() {
-        clusterService = mock(ClusterService.class);
-        clusterBlockController = new ClusterBlockControllerImpl(clusterService);
+        clusterNodeService = mock(ClusterNodeService.class);
+        clusterBlockController = new ClusterBlockControllerImpl(clusterNodeService);
     }
 
     @Test
@@ -42,7 +42,7 @@ class ClusterBlockControllerTest {
         Pageable pageable = PageRequest.of(0, 10);
         ClusterBlockDTO block = sampleBlock(1L);
         Page<ClusterBlockDTO> page = new PageImpl<>(List.of(block), pageable, 1);
-        when(clusterService.findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable))).thenReturn(page);
+        when(clusterNodeService.findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable))).thenReturn(page);
 
         ResponseEntity<Page<ClusterBlockDTO>> response = clusterBlockController.findAllBlocks(null, pageable);
 
@@ -56,17 +56,17 @@ class ClusterBlockControllerTest {
     void findAllBlocks_withNameFilter_shouldPassCriteriaToService() {
         Pageable pageable = PageRequest.of(0, 10);
         Page<ClusterBlockDTO> page = new PageImpl<>(List.of(), pageable, 0);
-        when(clusterService.findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable))).thenReturn(page);
+        when(clusterNodeService.findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable))).thenReturn(page);
 
         ResponseEntity<Page<ClusterBlockDTO>> response = clusterBlockController.findAllBlocks("HEART", pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        verify(clusterService).findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable));
+        verify(clusterNodeService).findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable));
     }
 
     @Test
     void countBlocks_shouldReturnTotalCount() {
-        when(clusterService.countBlocksByCriteria(any(ClusterBlockCriteria.class))).thenReturn(5L);
+        when(clusterNodeService.countBlocksByCriteria(any(ClusterBlockCriteria.class))).thenReturn(5L);
 
         ResponseEntity<Long> response = clusterBlockController.countBlocks(null);
 
@@ -76,7 +76,7 @@ class ClusterBlockControllerTest {
 
     @Test
     void countBlocks_withNameFilter_shouldPassCriteriaToService() {
-        when(clusterService.countBlocksByCriteria(any(ClusterBlockCriteria.class))).thenReturn(2L);
+        when(clusterNodeService.countBlocksByCriteria(any(ClusterBlockCriteria.class))).thenReturn(2L);
 
         ResponseEntity<Long> response = clusterBlockController.countBlocks("HEART");
 
@@ -87,7 +87,7 @@ class ClusterBlockControllerTest {
     @Test
     void findBlockById_shouldReturnBlock() {
         ClusterBlockDTO block = sampleBlock(1L);
-        when(clusterService.findBlockById(1L)).thenReturn(block);
+        when(clusterNodeService.findBlockById(1L)).thenReturn(block);
 
         ResponseEntity<ClusterBlockDTO> response = clusterBlockController.findBlockById(1L);
 
@@ -99,7 +99,7 @@ class ClusterBlockControllerTest {
 
     @Test
     void findBlockById_notFound_shouldThrowEntityNotFoundException() {
-        when(clusterService.findBlockById(99L)).thenThrow(new EntityNotFoundException("ClusterBlock", 99L));
+        when(clusterNodeService.findBlockById(99L)).thenThrow(new EntityNotFoundException("ClusterBlock", 99L));
 
         assertThatThrownBy(() -> clusterBlockController.findBlockById(99L))
                 .isInstanceOf(EntityNotFoundException.class);

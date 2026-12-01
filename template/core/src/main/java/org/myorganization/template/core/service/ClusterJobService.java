@@ -2,12 +2,12 @@ package org.myorganization.template.core.service;
 
 import java.util.List;
 
+import org.myorganization.template.core.audit.AuditDetailContext;
+import org.myorganization.template.core.audit.Auditable;
 import org.myorganization.template.core.repository.ClusterJobRepository;
 import org.myorganization.template.core.repository.ClusterNodeRepository;
 import org.myorganization.template.core.repository.ClusterTaskRepository;
-import org.myorganization.template.domain.dto.AuditLogEntry;
 import org.myorganization.template.domain.dto.ClusterJobDTO;
-import org.myorganization.template.domain.dto.ClusterTaskDTO;
 import org.myorganization.template.domain.entity.ClusterJob;
 import org.myorganization.template.domain.entity.ClusterJobPK;
 import org.myorganization.template.domain.entity.ClusterNode;
@@ -17,8 +17,6 @@ import org.myorganization.template.domain.enums.OperationType;
 import org.myorganization.template.domain.exception.DuplicateEntityException;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.ValidationException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,9 +27,9 @@ import lombok.RequiredArgsConstructor;
  * <p>
  * Nodes themselves are read-only from the API perspective (auto-registered by the
  * system); this service only manages the jobs (task assignments) associated to a node
- * and exposes the task catalog. All write operations are audited manually via
- * {@link AuditService} (no {@code @Auditable}), because the audited entity id is the
- * composite {@code nodeId:taskId}.
+ * . Write operations are audited with {@link Auditable}. Since the audited entity id
+ * is the composite {@code nodeId:taskId}, each method publishes it (and the detail)
+ * through {@link AuditDetailContext} just before returning.
  */
 @Service
 @RequiredArgsConstructor
@@ -42,7 +40,6 @@ public class ClusterJobService {
     private final ClusterNodeRepository clusterNodeRepository;
     private final ClusterTaskRepository clusterTaskRepository;
     private final ClusterJobRepository clusterJobRepository;
-    private final AuditService auditService;
 
     /**
      * Lists all jobs assigned to a node, ordered by priority ascending.
@@ -52,7 +49,7 @@ public class ClusterJobService {
      * @throws EntityNotFoundException if no node exists with the given id
      */
     @Transactional(readOnly = true)
-    public List<ClusterJobDTO> findJobsByNode(Long nodeId) {
+    public List<ClusterJobDTO> findByNode(Long nodeId) {
         requireNode(nodeId);
         return clusterJobRepository.findByClusterNodeIdOrderByPriorityAsc(nodeId).stream()
                 .map(this::toDTO)
@@ -75,6 +72,7 @@ public class ClusterJobService {
      * @throws DuplicateEntityException if the job already exists
      */
     @Transactional
+    @Auditable(operationType = OperationType.CREATE, section = AuditSection.CLUSTER, entityName = ENTITY_NAME)
     public ClusterJobDTO assignJob(Long nodeId, ClusterJobDTO dto) {
         ClusterNode node = requireNode(nodeId);
 
@@ -101,7 +99,7 @@ public class ClusterJobService {
 
         ClusterJob saved = clusterJobRepository.save(job);
 
-        audit(OperationType.CREATE, nodeId, taskId,
+        publishAudit(nodeId, taskId,
                 "Assigned task " + taskId + " to node " + nodeId
                         + " (priority=" + saved.getPriority() + ", enabled=" + saved.getEnabled() + ")");
 
@@ -123,7 +121,8 @@ public class ClusterJobService {
      * @throws ValidationException     if clusterTaskId mismatches, priority is null or negative, or enabled is null
      */
     @Transactional
-    public ClusterJobDTO updateJob(Long nodeId, Long taskId, ClusterJobDTO dto) {
+    @Auditable(operationType = OperationType.UPDATE, section = AuditSection.CLUSTER, entityName = ENTITY_NAME)
+    public ClusterJobDTO update(Long nodeId, Long taskId, ClusterJobDTO dto) {
         requireNode(nodeId);
 
         if (dto.clusterTaskId() != null && !dto.clusterTaskId().equals(taskId)) {
@@ -140,7 +139,7 @@ public class ClusterJobService {
 
         ClusterJob saved = clusterJobRepository.save(job);
 
-        audit(OperationType.UPDATE, nodeId, taskId,
+        publishAudit(nodeId, taskId,
                 "Updated job " + nodeId + ":" + taskId
                         + " (priority=" + saved.getPriority() + ", enabled=" + saved.getEnabled() + ")");
 
@@ -155,26 +154,15 @@ public class ClusterJobService {
      * @throws EntityNotFoundException if the job does not exist
      */
     @Transactional
-    public void deleteJob(Long nodeId, Long taskId) {
+    @Auditable(operationType = OperationType.DELETE, section = AuditSection.CLUSTER, entityName = ENTITY_NAME)
+    public void delete(Long nodeId, Long taskId) {
         ClusterJobPK pk = new ClusterJobPK(nodeId, taskId);
         ClusterJob job = clusterJobRepository.findById(pk)
                 .orElseThrow(() -> new EntityNotFoundException(ENTITY_NAME, nodeId + ":" + taskId));
 
         clusterJobRepository.delete(job);
 
-        audit(OperationType.DELETE, nodeId, taskId, "Deleted job " + nodeId + ":" + taskId);
-    }
-
-    /**
-     * Lists all cluster task definitions (catalog).
-     *
-     * @return all cluster tasks as DTOs
-     */
-    @Transactional(readOnly = true)
-    public List<ClusterTaskDTO> findAllTasks() {
-        return clusterTaskRepository.findAll().stream()
-                .map(this::toTaskDTO)
-                .toList();
+        publishAudit(nodeId, taskId, "Deleted job " + nodeId + ":" + taskId);
     }
 
     // =====================================================================
@@ -201,28 +189,9 @@ public class ClusterJobService {
         }
     }
 
-    private void audit(OperationType operationType, Long nodeId, Long taskId, String detail) {
-        auditService.log(new AuditLogEntry(
-                extractUsername(),
-                operationType,
-                AuditSection.CLUSTER,
-                nodeId + ":" + taskId,
-                ENTITY_NAME,
-                detail));
-    }
-
-    /**
-     * Extracts the username from the Spring Security context, replicating
-     * {@code AuditAspect.extractUsername()}.
-     *
-     * @return the authenticated username, or "SYSTEM" if no authentication is present
-     */
-    private String extractUsername() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.isAuthenticated()) {
-            return authentication.getName();
-        }
-        return "SYSTEM";
+    private void publishAudit(Long nodeId, Long taskId, String detail) {
+        AuditDetailContext.setEntityId(nodeId + ":" + taskId);
+        AuditDetailContext.set(detail);
     }
 
     private ClusterJobDTO toDTO(ClusterJob job) {
@@ -231,16 +200,6 @@ public class ClusterJobService {
                 job.getId().getClusterTaskId(),
                 job.getPriority(),
                 job.getEnabled()
-        );
-    }
-
-    private ClusterTaskDTO toTaskDTO(ClusterTask task) {
-        return new ClusterTaskDTO(
-                task.getId(),
-                task.getName(),
-                task.getDescription(),
-                task.getNodes(),
-                task.getMinNodes()
         );
     }
 }

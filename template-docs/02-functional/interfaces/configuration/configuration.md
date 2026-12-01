@@ -249,7 +249,7 @@ flowchart TD
 | Frontend | `TpDataTableComponent`       | Tabla reutilizable para ordenación, paginación y selección de filas.                                                                 |
 | Frontend | `NotificationService`        | Notificaciones de progreso, avisos y errores.                                                                                        |
 | Backend  | `InterfaceConfigurationControllerImpl` | Exposición de los endpoints de consulta de interfaces en modo solo lectura.                                                          |
-| Backend  | `InterfaceService`           | Recuperación de definiciones y estado actual de cada interfaz.                                                                       |
+| Backend  | `InterfaceConfigurationService` | Recuperación de definiciones y estado actual de cada interfaz.                                                                       |
 | Domain   | `Interface`                  | Entidad JPA que representa la configuración de una interfaz del sistema.                                                             |
 | Security | `SecurityConfig`             | Protección de la API y validación de permisos `INTERFACES_READ`.                                                                     |
 
@@ -369,7 +369,7 @@ La suite actual cubre tanto la lógica de servicio como el comportamiento HTTP d
 
 | Ubicación                                                                                                  | Alcance                                                                                                                            |
 |------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
-| `template/core/src/test/java/org/myorganization/template/core/service/InterfaceServiceTest.java`           | Consulta, detalle, estado y reglas del servicio de interfaces, además de la validación de la naturaleza de solo lectura del módulo |
+| `template/core/src/test/java/org/myorganization/template/core/service/InterfaceConfigurationServiceTest.java`           | Consulta, detalle, estado y reglas del servicio de interfaces, además de la validación de la naturaleza de solo lectura del módulo |
 | `template/webapp/src/test/java/org/myorganization/template/webapp/controller/InterfaceConfigurationControllerTest.java` | Respuestas HTTP de listado y detalle, y validación del acceso/negación de operaciones de escritura                                 |
 
 Estas pruebas cubren la lógica principal del módulo y complementan la validación E2E del frontend para la pantalla de configuración.

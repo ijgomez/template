@@ -16,8 +16,8 @@
 - **ReportService**: Servicio del backend que gestiona la generación, consulta y exportación de informes de la aplicación. Resuelve los informes visibles de un usuario a partir de los informes asociados a su perfil (`profile2report`).
 - **ParameterService**: Servicio del backend que gestiona las operaciones CRUD sobre los parámetros generales de operación de la aplicación (crear, consultar, modificar y eliminar). Cada parámetro tiene un código único, un tipo (STRING, INTEGER, BOOLEAN, DATE) y un valor almacenado como cadena.
 - **AuditService**: Servicio del backend que gestiona la consulta de los registros de auditoría almacenados en la tabla audit_log. El registro (escritura) de la auditoría se realiza de forma automática mediante AOP (aspectos), sin intervención directa de este servicio ni del código de negocio.
-- **InterfaceService**: Servicio del backend que gestiona la consulta y supervisión del estado, definición y trazabilidad de las interfaces y servicios integrados. Expone únicamente operaciones de lectura.
-- **ClusterService**: Servicio del backend que gestiona la consulta y edición de los nodos del cluster y la consulta de bloqueos en entornos de alta disponibilidad. Los nodos no pueden ser eliminados y los bloqueos solo pueden ser consultados.
+- **InterfaceConfigurationService** e **InterfaceMonitorService**: Servicios del backend que gestionan la consulta y supervisión del estado, definición y trazabilidad de las interfaces y servicios integrados. Expone únicamente operaciones de lectura.
+- **ClusterNodeService**: Servicio del backend que gestiona la consulta y edición de los nodos del cluster y la consulta de bloqueos en entornos de alta disponibilidad. Los nodos no pueden ser eliminados y los bloqueos solo pueden ser consultados.
 - **LayoutComponent**: Componente Angular que define la estructura visual de la aplicación (header, sidebar, content area, footer).
 - **Guard**: Mecanismo de Angular que protege rutas comprobando el estado de autenticación o los permisos del usuario.
 - **Interceptor**: Componente de Angular que intercepta las peticiones HTTP para adjuntar el token JWT y gestionar errores de autenticación.

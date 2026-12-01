@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.myorganization.template.core.service.ClusterService;
+import org.myorganization.template.core.service.ClusterNodeService;
 import org.myorganization.template.domain.dto.ClusterNodeDTO;
 import org.myorganization.template.domain.enums.NodeStatus;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
@@ -36,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 class ClusterNodeControllerTest {
 
-    private ClusterService clusterService;
+    private ClusterNodeService clusterNodeService;
     private ClusterNodeControllerImpl clusterController;
     private MockMvc mockMvc;
 
@@ -44,8 +44,8 @@ class ClusterNodeControllerTest {
 
     @BeforeEach
     void setUp() {
-        clusterService = mock(ClusterService.class);
-        clusterController = new ClusterNodeControllerImpl(clusterService);
+        clusterNodeService = mock(ClusterNodeService.class);
+        clusterController = new ClusterNodeControllerImpl(clusterNodeService);
         mockMvc = MockMvcBuilders.standaloneSetup(clusterController)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
@@ -57,7 +57,7 @@ class ClusterNodeControllerTest {
 
     @Test
     void findAllNodesMvc_shouldNotExposeExtendedFieldsWithValue() throws Exception {
-        when(clusterService.findAllNodes()).thenReturn(List.of(sampleNode(1L, true)));
+        when(clusterNodeService.findAllNodes()).thenReturn(List.of(sampleNode(1L, true)));
 
         mockMvc.perform(get(NODES_URL).accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -73,7 +73,7 @@ class ClusterNodeControllerTest {
 
     @Test
     void findNodeByIdMvc_shouldReturnAllExtendedFields() throws Exception {
-        when(clusterService.findNodeById(1L)).thenReturn(sampleDetailNode(1L));
+        when(clusterNodeService.findNodeById(1L)).thenReturn(sampleDetailNode(1L));
 
         mockMvc.perform(get(NODES_URL + "/1").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -88,7 +88,7 @@ class ClusterNodeControllerTest {
 
     @Test
     void findNodeByIdMvc_unknownId_shouldReturn404() throws Exception {
-        when(clusterService.findNodeById(99L)).thenThrow(new EntityNotFoundException("ClusterNode", 99L));
+        when(clusterNodeService.findNodeById(99L)).thenThrow(new EntityNotFoundException("ClusterNode", 99L));
 
         mockMvc.perform(get(NODES_URL + "/99").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
@@ -124,7 +124,7 @@ class ClusterNodeControllerTest {
     @Test
     void findAllNodes_shouldReturnListOfNodes() {
         ClusterNodeDTO node = sampleNode(1L, true);
-        when(clusterService.findAllNodes()).thenReturn(List.of(node));
+        when(clusterNodeService.findAllNodes()).thenReturn(List.of(node));
 
         ResponseEntity<List<ClusterNodeDTO>> response = clusterController.findAllNodes();
 
@@ -136,7 +136,7 @@ class ClusterNodeControllerTest {
 
     @Test
     void findAllNodes_empty_shouldReturnEmptyList() {
-        when(clusterService.findAllNodes()).thenReturn(List.of());
+        when(clusterNodeService.findAllNodes()).thenReturn(List.of());
 
         ResponseEntity<List<ClusterNodeDTO>> response = clusterController.findAllNodes();
 
@@ -148,7 +148,7 @@ class ClusterNodeControllerTest {
     @Test
     void findNodeById_shouldReturnNode() {
         ClusterNodeDTO node = sampleNode(1L, true);
-        when(clusterService.findNodeById(1L)).thenReturn(node);
+        when(clusterNodeService.findNodeById(1L)).thenReturn(node);
 
         ResponseEntity<ClusterNodeDTO> response = clusterController.findNodeById(1L);
 
@@ -160,7 +160,7 @@ class ClusterNodeControllerTest {
 
     @Test
     void findNodeById_notFound_shouldThrowEntityNotFoundException() {
-        when(clusterService.findNodeById(99L)).thenThrow(new EntityNotFoundException("ClusterNode", 99L));
+        when(clusterNodeService.findNodeById(99L)).thenThrow(new EntityNotFoundException("ClusterNode", 99L));
 
         assertThatThrownBy(() -> clusterController.findNodeById(99L))
                 .isInstanceOf(EntityNotFoundException.class);
@@ -169,7 +169,7 @@ class ClusterNodeControllerTest {
     @Test
     void updateMaster_shouldReturnUpdatedNode() {
         ClusterNodeDTO updated = sampleNode(1L, true);
-        when(clusterService.setMaster(1L)).thenReturn(updated);
+        when(clusterNodeService.setMaster(1L)).thenReturn(updated);
 
         SetMasterRequest request = new SetMasterRequest(true);
         ResponseEntity<ClusterNodeDTO> response = clusterController.updateMaster(1L, request);
@@ -177,12 +177,12 @@ class ClusterNodeControllerTest {
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().master()).isTrue();
-        verify(clusterService).setMaster(1L);
+        verify(clusterNodeService).setMaster(1L);
     }
 
     @Test
     void updateMaster_notFound_shouldThrowEntityNotFoundException() {
-        when(clusterService.setMaster(99L)).thenThrow(new EntityNotFoundException("ClusterNode", 99L));
+        when(clusterNodeService.setMaster(99L)).thenThrow(new EntityNotFoundException("ClusterNode", 99L));
 
         SetMasterRequest request = new SetMasterRequest(true);
         assertThatThrownBy(() -> clusterController.updateMaster(99L, request))
@@ -192,7 +192,7 @@ class ClusterNodeControllerTest {
     @Test
     void createNode_shouldThrowMethodNotAllowedException() {
         ClusterNodeDTO dto = sampleNode(null, false);
-        when(clusterService.createNode(dto)).thenThrow(
+        when(clusterNodeService.createNode(dto)).thenThrow(
                 new MethodNotAllowedException("Cluster node creation is not allowed. Nodes are auto-registered by the system."));
 
         assertThatThrownBy(() -> clusterController.createNode(dto))
@@ -203,7 +203,7 @@ class ClusterNodeControllerTest {
     @Test
     void deleteNode_shouldThrowMethodNotAllowedException() {
         doThrow(new MethodNotAllowedException("Cluster node deletion is not allowed."))
-                .when(clusterService).deleteNode(1L);
+                .when(clusterNodeService).deleteNode(1L);
 
         assertThatThrownBy(() -> clusterController.deleteNode(1L))
                 .isInstanceOf(MethodNotAllowedException.class)

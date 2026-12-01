@@ -25,7 +25,7 @@ public class ClusterJobControllerImpl implements ClusterJobController {
 
     @Override
     public ResponseEntity<List<ClusterJobDTO>> findJobsByNode(Long nodeId) {
-        List<ClusterJobDTO> jobs = clusterJobService.findJobsByNode(nodeId);
+        List<ClusterJobDTO> jobs = clusterJobService.findByNode(nodeId);
         return ResponseEntity.ok(jobs);
     }
 
@@ -40,13 +40,13 @@ public class ClusterJobControllerImpl implements ClusterJobController {
     public ResponseEntity<ClusterJobDTO> updateJob(Long nodeId,
                                                    Long taskId,
                                                    ClusterJobDTO dto) {
-        ClusterJobDTO updated = clusterJobService.updateJob(nodeId, taskId, dto);
+        ClusterJobDTO updated = clusterJobService.update(nodeId, taskId, dto);
         return ResponseEntity.ok(updated);
     }
 
     @Override
     public ResponseEntity<Void> deleteJob(Long nodeId, Long taskId) {
-        clusterJobService.deleteJob(nodeId, taskId);
+        clusterJobService.delete(nodeId, taskId);
         return ResponseEntity.noContent().build();
     }
 

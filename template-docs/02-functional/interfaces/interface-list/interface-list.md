@@ -67,7 +67,7 @@ Identificadores locales de este documento: `RF-IFM-*` (funcionales) y `RNF-IFM-*
   - Las operaciones de creación, modificación y eliminación (CUD) están explícitamente denegadas a nivel de Spring Security y lanzan `MethodNotAllowedException` en el servicio.
 - **RNF-IFM-2 (Inmutabilidad y trazabilidad):**
   - Los registros de `interface_log` son estrictamente inmutables (`append-only`).
-  - El registro de operaciones se realiza de forma programática y desacoplada mediante `InterfaceService.logOperation()`.
+  - El registro de operaciones se realiza de forma programática y desacoplada mediante `InterfaceMonitorService.logOperation()`.
 - **RNF-IFM-3 (Paginación en servidor y rendimiento):**
   - La consulta utiliza Spring Data `Pageable` y `Specification` dinámicas sobre JPA, garantizando alto rendimiento con grandes volúmenes de datos.
 - **RNF-IFM-4 (Internacionalización):**
@@ -176,7 +176,7 @@ sequenceDiagram
     participant SEL as TpInterfaceSelectComponent
     participant IS as InterfaceService (TS)
     participant IC as InterfaceMonitorController (Spring)
-    participant S as InterfaceService (Java)
+    participant S as InterfaceMonitorService (Java)
     participant DB as PostgreSQL (interface_log)
 
     U->>MC: Accede a /interfaces/monitor
@@ -223,7 +223,7 @@ sequenceDiagram
 | Frontend | `TpDataTableComponent`          | Tabla reutilizable con ordenación, paginación y plantillas de visualización.                                                                                                             |
 | Frontend | `LocalDatePipe` y `DateService` | Formateo de fechas a la zona horaria del usuario.                                                                                                                                        |
 | Backend  | `InterfaceMonitorControllerImpl` | Endpoints REST bajo `/api/v1/interfaces/monitor` para consultas de logs.                                                                                                         |
-| Backend  | `InterfaceService`              | Lógica de consulta paginada con `Specification`, conteo y registro programático `logOperation`.                                                                                          |
+| Backend  | `InterfaceMonitorService`       | Lógica de consulta paginada con `Specification`, conteo y registro programático `logOperation`.                                                                                          |
 | Backend  | `InterfaceLogRepository`        | Repositorio Spring Data JPA con soporte de `JpaSpecificationExecutor`.                                                                                                                   |
 | Domain   | `InterfaceLog`                  | Entidad JPA mapeada a la tabla `interface_log`.                                                                                                                                          |
 | Domain   | `InterfaceLogDTO`               | Record para transferencia de datos del listado.                                                                                                                                          |
@@ -324,7 +324,7 @@ public class InterfaceLog extends BaseEntity {
 - El filtro de interfaz se aplica por **igualdad exacta** sobre el nombre (`interfaceName`): el backend compara el nombre completo (`cb.equal`), no una coincidencia parcial.
 - El nombre de interfaz y el estado deben existir en el catálogo de configuración para que la consulta devuelva resultados coherentes.
 - La API exige que el usuario tenga la autoridad `INTERFACES_READ`; en caso contrario el acceso se deniega antes de procesar la consulta.
-- El backend no permite crear, editar ni borrar registros de `interface_log`; la operación de registro es programática y se ejecuta solo desde `InterfaceService.logOperation()`.
+- El backend no permite crear, editar ni borrar registros de `interface_log`; la operación de registro es programática y se ejecuta solo desde `InterfaceMonitorService.logOperation()`.
 
 ### 3.5. Exportación
 
@@ -335,7 +335,7 @@ public class InterfaceLog extends BaseEntity {
 
 ### 3.6. Inmutabilidad y registro programático
 
-Los registros de operaciones de interfaces son generados internamente por la capa de integración de la aplicación cuando interactúa con servicios externos. El método `InterfaceService.logOperation()` encapsula la persistencia:
+Los registros de operaciones de interfaces son generados internamente por la capa de integración de la aplicación cuando interactúa con servicios externos. El método `InterfaceMonitorService.logOperation()` encapsula la persistencia:
 
 ```java
 @Transactional
@@ -364,7 +364,7 @@ No existen endpoints ni métodos que permitan alterar o borrar registros existen
 
 | Ubicación                                                                                         | Alcance                                                                                                                                              |
 |---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `core/src/test/java/org/myorganization/template/core/service/InterfaceServiceTest.java`           | Pruebas unitarias de servicio: filtrado con `Specification`, conteo, rechazo de operaciones CUD (`MethodNotAllowedException`), logging programático. |
+| `core/src/test/java/org/myorganization/template/core/service/InterfaceMonitorServiceTest.java` | Pruebas unitarias de servicio: filtrado con `Specification`, conteo, rechazo de operaciones CUD (`MethodNotAllowedException`), logging programático. |
 | `webapp/src/test/java/org/myorganization/template/webapp/controller/InterfaceMonitorControllerTest.java` | Pruebas de endpoints REST `/monitor`, `/monitor/count` y `/monitor/{id}`.                                                          |
 | `webapp/src/test/java/org/myorganization/template/webapp/security/SecurityConfigTest.java`        | Verificación de protección con `INTERFACES_READ` y denegación de verbos POST/PUT/DELETE sobre `/api/v1/interfaces/**`.                               |
 

@@ -4,7 +4,7 @@ import java.time.OffsetDateTime;
 import java.util.Set;
 
 import org.myorganization.template.core.helper.SortWhitelist;
-import org.myorganization.template.core.service.InterfaceService;
+import org.myorganization.template.core.service.InterfaceMonitorService;
 import org.myorganization.template.domain.criteria.InterfaceLogCriteria;
 import org.myorganization.template.domain.dto.InterfaceLogDTO;
 import org.myorganization.template.domain.entity.InterfaceLog_;
@@ -33,7 +33,7 @@ public class InterfaceMonitorControllerImpl implements InterfaceMonitorControlle
                     InterfaceLog_.INTERFACE_NAME, InterfaceLog_.REQUEST_PAYLOAD,
                     InterfaceLog_.RESPONSE_PAYLOAD, InterfaceLog_.STATUS);
 
-    private final InterfaceService interfaceService;
+    private final InterfaceMonitorService interfaceMonitorService;
 
     @Override
     public ResponseEntity<Page<InterfaceLogDTO>> findBy(
@@ -48,7 +48,7 @@ public class InterfaceMonitorControllerImpl implements InterfaceMonitorControlle
 
         InterfaceLogCriteria criteria = new InterfaceLogCriteria(fromDate, toDate, operationType, interfaceName, status);
         Pageable pageable = SortWhitelist.buildPageable(page, size, sort, ALLOWED_LOG_SORT_FIELDS);
-        Page<InterfaceLogDTO> result = interfaceService.findLogsByCriteria(criteria, pageable);
+        Page<InterfaceLogDTO> result = interfaceMonitorService.findLogsByCriteria(criteria, pageable);
         return ResponseEntity.ok(result);
     }
 
@@ -61,13 +61,13 @@ public class InterfaceMonitorControllerImpl implements InterfaceMonitorControlle
             InterfaceLogStatus status) {
 
         InterfaceLogCriteria criteria = new InterfaceLogCriteria(fromDate, toDate, operationType, interfaceName, status);
-        long total = interfaceService.countLogsByCriteria(criteria);
+        long total = interfaceMonitorService.countLogsByCriteria(criteria);
         return ResponseEntity.ok(total);
     }
 
     @Override
     public ResponseEntity<InterfaceLogDTO> findLogById(Long id) {
-        InterfaceLogDTO dto = interfaceService.findLogById(id);
+        InterfaceLogDTO dto = interfaceMonitorService.findLogById(id);
         return ResponseEntity.ok(dto);
     }
 

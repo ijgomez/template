@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
  * <p>Property 11: For any sequence of setMaster operations, exactly one node
  * has master=true at any point in time.</p>
  */
-class ClusterServiceSingleMasterPropertyTest {
+class ClusterNodeServiceSingleMasterPropertyTest {
 
     @Property
     void singleMasterInvariantHoldsAfterAnySetMasterSequence(
@@ -43,7 +43,7 @@ class ClusterServiceSingleMasterPropertyTest {
         ClusterNodeRepository clusterNodeRepository = Mockito.mock(ClusterNodeRepository.class);
         ClusterBlockRepository clusterBlockRepository = Mockito.mock(ClusterBlockRepository.class);
 
-        ClusterService clusterService = new ClusterService(clusterNodeRepository, clusterBlockRepository, Mockito.mock(org.myorganization.template.core.service.AuditService.class), Mockito.mock(NodeEnvironmentProbe.class));
+        ClusterNodeService clusterNodeService = new ClusterNodeService(clusterNodeRepository, clusterBlockRepository, Mockito.mock(org.myorganization.template.core.service.AuditService.class), Mockito.mock(NodeEnvironmentProbe.class));
 
         // Mock findById to return node from in-memory list
         when(clusterNodeRepository.findById(any(Long.class))).thenAnswer(invocation -> {
@@ -69,7 +69,7 @@ class ClusterServiceSingleMasterPropertyTest {
         for (Integer index : masterSequence) {
             Long nodeId = nodes.get(index).getId();
 
-            clusterService.setMaster(nodeId);
+            clusterNodeService.setMaster(nodeId);
 
             // Verify: exactly one node has master=true
             long masterCount = nodes.stream()

@@ -3,7 +3,7 @@ package org.myorganization.template.webapp.controller;
 import java.util.Set;
 
 import org.myorganization.template.core.helper.SortWhitelist;
-import org.myorganization.template.core.service.InterfaceService;
+import org.myorganization.template.core.service.InterfaceConfigurationService;
 import org.myorganization.template.domain.criteria.InterfaceCriteria;
 import org.myorganization.template.domain.dto.InterfaceDTO;
 import org.myorganization.template.domain.entity.BaseEntity_;
@@ -32,7 +32,7 @@ public class InterfaceConfigurationControllerImpl implements InterfaceConfigurat
                     Interface_.STATUS, Interface_.CHECK_FREQUENCY, BaseEntity_.CREATED_AT,
                     BaseEntity_.LAST_MODIFIED_AT);
 
-    private final InterfaceService interfaceService;
+    private final InterfaceConfigurationService interfaceConfigurationService;
 
     @Override
     public ResponseEntity<Page<InterfaceDTO>> findBy(
@@ -41,13 +41,13 @@ public class InterfaceConfigurationControllerImpl implements InterfaceConfigurat
             InterfaceStatus status,
             Pageable pageable) {
         InterfaceCriteria criteria = new InterfaceCriteria(name, protocol, status);
-        return ResponseEntity.ok(interfaceService.findByCriteria(criteria,
+        return ResponseEntity.ok(interfaceConfigurationService.findByCriteria(criteria,
                 SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS)));
     }
 
     @Override
     public ResponseEntity<InterfaceDTO> findById(Long id) {
-        InterfaceDTO dto = interfaceService.findById(id);
+        InterfaceDTO dto = interfaceConfigurationService.findById(id);
         return ResponseEntity.ok(dto);
     }
 

@@ -43,7 +43,7 @@ class ClusterSingleMasterPropertyTest {
 
         ClusterNodeRepository nodeRepository = mock(ClusterNodeRepository.class);
         ClusterBlockRepository blockRepository = mock(ClusterBlockRepository.class);
-        ClusterService clusterService = new ClusterService(nodeRepository, blockRepository,
+        ClusterNodeService clusterNodeService = new ClusterNodeService(nodeRepository, blockRepository,
                 mock(org.myorganization.template.core.service.AuditService.class),
                 mock(NodeEnvironmentProbe.class));
 
@@ -68,7 +68,7 @@ class ClusterSingleMasterPropertyTest {
                 .when(nodeRepository).deactivateAllMasters();
         when(nodeRepository.save(any(ClusterNode.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        clusterService.setMaster(targetId);
+        clusterNodeService.setMaster(targetId);
 
         long masterCount = nodes.stream().filter(ClusterNode::isMaster).count();
         assertThat(masterCount).as("Exactly one master after setMaster(%d)", targetId).isEqualTo(1);
@@ -81,7 +81,7 @@ class ClusterSingleMasterPropertyTest {
 
         ClusterNodeRepository nodeRepository = mock(ClusterNodeRepository.class);
         ClusterBlockRepository blockRepository = mock(ClusterBlockRepository.class);
-        ClusterService clusterService = new ClusterService(nodeRepository, blockRepository,
+        ClusterNodeService clusterNodeService = new ClusterNodeService(nodeRepository, blockRepository,
                 mock(org.myorganization.template.core.service.AuditService.class),
                 mock(NodeEnvironmentProbe.class));
 
@@ -105,7 +105,7 @@ class ClusterSingleMasterPropertyTest {
         for (int targetIndex : sequence) {
             Long targetId = (long) (targetIndex + 1);
             when(nodeRepository.findById(targetId)).thenReturn(Optional.of(nodes.get(targetIndex)));
-            clusterService.setMaster(targetId);
+            clusterNodeService.setMaster(targetId);
 
             long masterCount = nodes.stream().filter(ClusterNode::isMaster).count();
             assertThat(masterCount).as("Invariant after setMaster(%d)", targetId).isEqualTo(1);
