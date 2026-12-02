@@ -56,9 +56,9 @@ class PaginationMetadataConsistencyPropertyTest {
     void totalPagesConsistencyThroughService(@ForAll("paginationScenarios") PaginationScenario scenario) {
         configureMock(scenario);
 
-        Page<UserDTO> result = userService.findByCriteria(
-                new UserCriteria(null, null, null, null, null, null),
-                PageRequest.of(scenario.pageNumber(), scenario.pageSize()));
+        UserCriteria criteria = new UserCriteria(null, null, null, null, null, null);
+        criteria.setPageable(PageRequest.of(scenario.pageNumber(), scenario.pageSize()));
+        Page<UserDTO> result = userService.findByCriteria(criteria);
 
         int expectedTotalPages = (int) Math.ceil((double) scenario.totalElements() / scenario.pageSize());
         assertThat(result.getTotalPages())
@@ -76,9 +76,9 @@ class PaginationMetadataConsistencyPropertyTest {
     void contentSizeNeverExceedsPageSizeThroughService(@ForAll("paginationScenarios") PaginationScenario scenario) {
         configureMock(scenario);
 
-        Page<UserDTO> result = userService.findByCriteria(
-                new UserCriteria(null, null, null, null, null, null),
-                PageRequest.of(scenario.pageNumber(), scenario.pageSize()));
+        UserCriteria criteria = new UserCriteria(null, null, null, null, null, null);
+        criteria.setPageable(PageRequest.of(scenario.pageNumber(), scenario.pageSize()));
+        Page<UserDTO> result = userService.findByCriteria(criteria);
 
         assertThat(result.getContent())
                 .as("content.size() should not exceed pageSize=%d", scenario.pageSize())
@@ -94,9 +94,9 @@ class PaginationMetadataConsistencyPropertyTest {
     void nonLastPageIsNonEmptyThroughService(@ForAll("nonLastPageScenarios") PaginationScenario scenario) {
         configureMock(scenario);
 
-        Page<UserDTO> result = userService.findByCriteria(
-                new UserCriteria(null, null, null, null, null, null),
-                PageRequest.of(scenario.pageNumber(), scenario.pageSize()));
+        UserCriteria criteria = new UserCriteria(null, null, null, null, null, null);
+        criteria.setPageable(PageRequest.of(scenario.pageNumber(), scenario.pageSize()));
+        Page<UserDTO> result = userService.findByCriteria(criteria);
 
         assertThat(result.getContent())
                 .as("Page %d should be non-empty (totalElements=%d, pageSize=%d, totalPages=%d)",
@@ -114,9 +114,9 @@ class PaginationMetadataConsistencyPropertyTest {
     void totalElementsIsPreservedThroughService(@ForAll("paginationScenarios") PaginationScenario scenario) {
         configureMock(scenario);
 
-        Page<UserDTO> result = userService.findByCriteria(
-                new UserCriteria(null, null, null, null, null, null),
-                PageRequest.of(scenario.pageNumber(), scenario.pageSize()));
+        UserCriteria criteria = new UserCriteria(null, null, null, null, null, null);
+        criteria.setPageable(PageRequest.of(scenario.pageNumber(), scenario.pageSize()));
+        Page<UserDTO> result = userService.findByCriteria(criteria);
 
         assertThat(result.getTotalElements())
                 .as("totalElements should match repository total")

@@ -49,7 +49,9 @@ class ClusterBlockServiceTest {
         when(clusterBlockRepository.findAll(ArgumentMatchers.<Specification<ClusterBlock>>any(), eq(pageable)))
                 .thenReturn(page);
 
-        Page<ClusterBlockDTO> result = clusterBlockService.findByCriteria(new ClusterBlockCriteria(null), pageable);
+        ClusterBlockCriteria criteria = new ClusterBlockCriteria(null);
+        criteria.setPageable(pageable);
+        Page<ClusterBlockDTO> result = clusterBlockService.findByCriteria(criteria);
 
         assertThat(result.getTotalElements()).isEqualTo(1L);
         assertThat(result.getContent()).hasSize(1);

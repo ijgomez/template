@@ -38,8 +38,9 @@ public class ParameterControllerImpl implements ParameterController {
             Pageable pageable) {
 
         ParameterCriteria criteria = new ParameterCriteria(code, description, type);
-        Page<ParameterDTO> page = parameterService.findByCriteria(criteria,
-                SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+        Page<ParameterDTO> page = parameterService.findByCriteria(criteria);
         return ResponseEntity.ok(page);
     }
 

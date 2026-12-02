@@ -43,8 +43,9 @@ public class ActionControllerImpl implements ActionController {
             Pageable pageable) {
 
         ActionCriteria criteria = new ActionCriteria(code, name, type);
-        Page<ActionDTO> result = actionService.findByCriteria(criteria,
-                SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+        Page<ActionDTO> result = actionService.findByCriteria(criteria);
         return ResponseEntity.ok(result);
     }
 

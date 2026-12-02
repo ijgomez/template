@@ -215,7 +215,8 @@ class ProfileServiceTest {
         when(profile2ActionRepository.findByIdProfileId(1L)).thenReturn(Collections.emptyList());
 
         ProfileCriteria criteria = new ProfileCriteria("ADMIN");
-        Page<ProfileDTO> result = profileService.findByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        Page<ProfileDTO> result = profileService.findByCriteria(criteria);
 
         assertThat(result.getTotalElements()).isEqualTo(1);
         assertThat(result.getContent().getFirst().name()).isEqualTo("ADMIN");
@@ -378,7 +379,9 @@ class ProfileServiceTest {
         ArgumentCaptor<Specification<Profile>> specCaptor = ArgumentCaptor.captor();
         when(profileRepository.findAll(specCaptor.capture(), any(Pageable.class))).thenReturn(page);
 
-        profileService.findByCriteria(new ProfileCriteria("ADMIN"), pageable);
+        ProfileCriteria criteria = new ProfileCriteria("ADMIN");
+        criteria.setPageable(pageable);
+        profileService.findByCriteria(criteria);
 
         Predicate predicate = evaluateSpecification(specCaptor.getValue());
         assertThat(predicate).isNotNull();
@@ -393,7 +396,9 @@ class ProfileServiceTest {
         ArgumentCaptor<Specification<Profile>> specCaptor = ArgumentCaptor.captor();
         when(profileRepository.findAll(specCaptor.capture(), any(Pageable.class))).thenReturn(page);
 
-        profileService.findByCriteria(new ProfileCriteria(null), pageable);
+        ProfileCriteria criteria = new ProfileCriteria(null);
+        criteria.setPageable(pageable);
+        profileService.findByCriteria(criteria);
 
         Predicate predicate = evaluateSpecification(specCaptor.getValue());
         assertThat(predicate).isNotNull();

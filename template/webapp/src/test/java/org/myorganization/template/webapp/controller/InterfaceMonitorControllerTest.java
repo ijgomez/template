@@ -21,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -46,7 +47,7 @@ class InterfaceMonitorControllerTest {
         Pageable pageable = PageRequest.of(0, 10);
         InterfaceLogDTO logDto = sampleLog(1L);
         Page<InterfaceLogDTO> page = new PageImpl<>(List.of(logDto), pageable, 1);
-        when(interfaceMonitorService.findLogsByCriteria(any(InterfaceLogCriteria.class), eq(pageable))).thenReturn(page);
+        when(interfaceMonitorService.findLogsByCriteria(argThat((InterfaceLogCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         ResponseEntity<Page<InterfaceLogDTO>> response = controller.findBy(0, 10, null, null, null, null, null, null);
 
@@ -62,13 +63,13 @@ class InterfaceMonitorControllerTest {
         Page<InterfaceLogDTO> page = new PageImpl<>(List.of(), pageable, 0);
         OffsetDateTime from = OffsetDateTime.now().minusDays(7);
         OffsetDateTime to = OffsetDateTime.now();
-        when(interfaceMonitorService.findLogsByCriteria(any(InterfaceLogCriteria.class), eq(pageable))).thenReturn(page);
+        when(interfaceMonitorService.findLogsByCriteria(argThat((InterfaceLogCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         ResponseEntity<Page<InterfaceLogDTO>> response = controller.findBy(
                 0, 10, from, to, InterfaceOperationType.GET, "REST", InterfaceLogStatus.SUCCESS, null);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        verify(interfaceMonitorService).findLogsByCriteria(any(InterfaceLogCriteria.class), eq(pageable));
+        verify(interfaceMonitorService).findLogsByCriteria(argThat((InterfaceLogCriteria c) -> pageable.equals(c.getPageable())));
     }
 
     @Test
@@ -76,7 +77,7 @@ class InterfaceMonitorControllerTest {
         assertThatThrownBy(() -> controller.findBy(0, 10, null, null, null, null, null, "campoInexistente,asc"))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("campoInexistente");
-        verify(interfaceMonitorService, never()).findLogsByCriteria(any(InterfaceLogCriteria.class), any(Pageable.class));
+        verify(interfaceMonitorService, never()).findLogsByCriteria(any(InterfaceLogCriteria.class));
     }
 
     @Test

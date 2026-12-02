@@ -57,8 +57,9 @@ class InterfaceConfigurationServiceTest {
         when(interfaceRepository.findAll(any(Specification.class), eq(pageable)))
                 .thenReturn(new PageImpl<>(List.of(iface), pageable, 1));
 
-        Page<InterfaceDTO> result = interfaceConfigurationService.findByCriteria(
-                new InterfaceCriteria("rest", null, InterfaceStatus.ACTIVE), pageable);
+        InterfaceCriteria criteria = new InterfaceCriteria("rest", null, InterfaceStatus.ACTIVE);
+        criteria.setPageable(pageable);
+        Page<InterfaceDTO> result = interfaceConfigurationService.findByCriteria(criteria);
 
         assertThat(result.getTotalElements()).isEqualTo(1);
         assertThat(result.getContent().get(0).name()).isEqualTo("REST API");
@@ -73,8 +74,9 @@ class InterfaceConfigurationServiceTest {
         when(interfaceRepository.findAll(any(Specification.class), eq(pageable)))
                 .thenReturn(new PageImpl<>(List.of(), pageable, 0));
 
-        Page<InterfaceDTO> result = interfaceConfigurationService.findByCriteria(
-                new InterfaceCriteria(null, null, null), pageable);
+        InterfaceCriteria criteria = new InterfaceCriteria(null, null, null);
+        criteria.setPageable(pageable);
+        Page<InterfaceDTO> result = interfaceConfigurationService.findByCriteria(criteria);
 
         assertThat(result.getContent()).isEmpty();
     }

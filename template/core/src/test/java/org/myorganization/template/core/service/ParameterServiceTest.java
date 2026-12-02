@@ -311,7 +311,8 @@ class ParameterServiceTest {
             when(parameterRepository.findAll(ArgumentMatchers.<Specification<Parameter>>any(), any(Pageable.class)))
                     .thenReturn(page);
 
-            Page<ParameterDTO> result = parameterService.findByCriteria(criteria, pageable);
+            criteria.setPageable(pageable);
+            Page<ParameterDTO> result = parameterService.findByCriteria(criteria);
 
             assertThat(result.getContent()).hasSize(1);
             assertThat(result.getContent().get(0).code()).isEqualTo("APP_NAME");
@@ -517,7 +518,8 @@ class ParameterServiceTest {
             ArgumentCaptor<Specification<Parameter>> specCaptor = ArgumentCaptor.captor();
             when(parameterRepository.findAll(specCaptor.capture(), any(Pageable.class))).thenReturn(page);
 
-            parameterService.findByCriteria(criteria, pageable);
+            criteria.setPageable(pageable);
+            parameterService.findByCriteria(criteria);
 
             Predicate predicate = evaluateSpecification(specCaptor.getValue());
             assertThat(predicate).isNotNull();
@@ -533,7 +535,8 @@ class ParameterServiceTest {
             ArgumentCaptor<Specification<Parameter>> specCaptor = ArgumentCaptor.captor();
             when(parameterRepository.findAll(specCaptor.capture(), any(Pageable.class))).thenReturn(page);
 
-            parameterService.findByCriteria(criteria, pageable);
+            criteria.setPageable(pageable);
+            parameterService.findByCriteria(criteria);
 
             Predicate predicate = evaluateSpecification(specCaptor.getValue());
             assertThat(predicate).isNotNull();

@@ -339,7 +339,8 @@ class ClusterNodeServiceTest {
 
             when(clusterBlockRepository.findAll(ArgumentMatchers.<Specification<ClusterBlock>>any(), eq(pageable))).thenReturn(page);
 
-            Page<ClusterBlockDTO> result = clusterNodeService.findBlocksByCriteria(criteria, pageable);
+            criteria.setPageable(pageable);
+            Page<ClusterBlockDTO> result = clusterNodeService.findBlocksByCriteria(criteria);
 
             assertThat(result.getTotalElements()).isEqualTo(1);
             assertThat(result.getContent()).hasSize(1);

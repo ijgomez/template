@@ -18,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -42,7 +43,7 @@ class ClusterBlockControllerTest {
         Pageable pageable = PageRequest.of(0, 10);
         ClusterBlockDTO block = sampleBlock(1L);
         Page<ClusterBlockDTO> page = new PageImpl<>(List.of(block), pageable, 1);
-        when(clusterNodeService.findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable))).thenReturn(page);
+        when(clusterNodeService.findBlocksByCriteria(argThat((ClusterBlockCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         ResponseEntity<Page<ClusterBlockDTO>> response = clusterBlockController.findAllBlocks(null, pageable);
 
@@ -56,12 +57,12 @@ class ClusterBlockControllerTest {
     void findAllBlocks_withNameFilter_shouldPassCriteriaToService() {
         Pageable pageable = PageRequest.of(0, 10);
         Page<ClusterBlockDTO> page = new PageImpl<>(List.of(), pageable, 0);
-        when(clusterNodeService.findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable))).thenReturn(page);
+        when(clusterNodeService.findBlocksByCriteria(argThat((ClusterBlockCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         ResponseEntity<Page<ClusterBlockDTO>> response = clusterBlockController.findAllBlocks("HEART", pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        verify(clusterNodeService).findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable));
+        verify(clusterNodeService).findBlocksByCriteria(argThat((ClusterBlockCriteria c) -> pageable.equals(c.getPageable())));
     }
 
     @Test

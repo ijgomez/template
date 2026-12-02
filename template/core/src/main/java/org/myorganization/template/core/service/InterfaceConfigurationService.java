@@ -31,13 +31,13 @@ public class InterfaceConfigurationService {
     /**
      * Finds interfaces matching the given criteria with pagination.
      *
-     * @param criteria the filter criteria (name, protocol, status)
-     * @param pageable the pagination information
+     * @param criteria the filter criteria (name, protocol, status) and pageable
      * @return a page of interface DTOs
      */
     @Transactional(readOnly = true)
-    public Page<InterfaceDTO> findByCriteria(InterfaceCriteria criteria, Pageable pageable) {
+    public Page<InterfaceDTO> findByCriteria(InterfaceCriteria criteria) {
         Specification<Interface> spec = buildSpecification(criteria);
+        Pageable pageable = criteria.getPageable() != null ? criteria.getPageable() : Pageable.unpaged();
         return interfaceRepository.findAll(spec, pageable).map(this::toDTO);
     }
 
@@ -89,18 +89,18 @@ public class InterfaceConfigurationService {
     private Specification<Interface> buildSpecification(InterfaceCriteria criteria) {
         Specification<Interface> spec = (root, query, cb) -> cb.conjunction();
 
-        if (criteria.name() != null && !criteria.name().isBlank()) {
-            String name = criteria.name().trim();
+        if (criteria.getName() != null && !criteria.getName().isBlank()) {
+            String name = criteria.getName().trim();
             spec = spec.and((root, query, cb) -> LikePatterns.containsIgnoreCase(cb, root.get(Interface_.NAME), name));
         }
 
-        if (criteria.protocol() != null && !criteria.protocol().isBlank()) {
-            String protocol = criteria.protocol().trim();
+        if (criteria.getProtocol() != null && !criteria.getProtocol().isBlank()) {
+            String protocol = criteria.getProtocol().trim();
             spec = spec.and((root, query, cb) -> LikePatterns.containsIgnoreCase(cb, root.get(Interface_.PROTOCOL), protocol));
         }
 
-        if (criteria.status() != null) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get(Interface_.STATUS), criteria.status()));
+        if (criteria.getStatus() != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get(Interface_.STATUS), criteria.getStatus()));
         }
 
         return spec;

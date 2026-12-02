@@ -60,7 +60,8 @@ class InterfaceMonitorServiceTest {
         when(interfaceLogRepository.findAll(ArgumentMatchers.<Specification<InterfaceLog>>any(), eq(pageable)))
                 .thenReturn(page);
 
-        Page<InterfaceLogDTO> result = interfaceMonitorService.findLogsByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        Page<InterfaceLogDTO> result = interfaceMonitorService.findLogsByCriteria(criteria);
 
         assertThat(result.getTotalElements()).isEqualTo(1);
         assertThat(result.getContent()).hasSize(1);
@@ -81,7 +82,8 @@ class InterfaceMonitorServiceTest {
         when(interfaceLogRepository.findAll(ArgumentMatchers.<Specification<InterfaceLog>>any(), eq(pageable)))
                 .thenReturn(emptyPage);
 
-        Page<InterfaceLogDTO> result = interfaceMonitorService.findLogsByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        Page<InterfaceLogDTO> result = interfaceMonitorService.findLogsByCriteria(criteria);
 
         assertThat(result.getTotalElements()).isZero();
         assertThat(result.getContent()).isEmpty();

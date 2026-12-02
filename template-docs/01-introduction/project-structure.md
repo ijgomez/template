@@ -217,6 +217,6 @@ Esta organización constituye la estructura de referencia para todos los proyect
 - Usar kebab-case para todos los nombres de directorios y módulos.
 - Mantener el modelo de ramas: `master` para código estable, `release/*` para candidatos a release.
 - No añadir lógica de negocio en `webapp`; delegar siempre a `core`.
-- No añadir dependencias de Spring en `domain`; debe ser un módulo Java puro (salvo JPA).
+- No añadir dependencias de Spring en `domain`; debe ser un módulo Java puro (salvo JPA y `Pageable` de `spring-data-commons`, usado por `AbstractCriteria`).
 - Los ficheros de propiedades sensibles (contraseñas, tokens) nunca se versionan; usar `template-properties` solo para plantillas o propiedades no sensibles.
 - Los changelogs de Liquibase se mantienen en formato **XML** dentro de `domain` (`template/template/domain/src/main/resources/db/changelog/**`).

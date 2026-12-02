@@ -41,8 +41,8 @@ public class InterfaceConfigurationControllerImpl implements InterfaceConfigurat
             InterfaceStatus status,
             Pageable pageable) {
         InterfaceCriteria criteria = new InterfaceCriteria(name, protocol, status);
-        return ResponseEntity.ok(interfaceConfigurationService.findByCriteria(criteria,
-                SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS)));
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+        return ResponseEntity.ok(interfaceConfigurationService.findByCriteria(criteria));
     }
 
     @Override

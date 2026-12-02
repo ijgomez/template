@@ -115,7 +115,8 @@ class ActionServiceTest {
 
         when(actionRepository.findAll(ArgumentMatchers.<Specification<Action>>any(), eq(pageable))).thenReturn(page);
 
-        Page<ActionDTO> result = actionService.findByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        Page<ActionDTO> result = actionService.findByCriteria(criteria);
 
         assertThat(result.getTotalElements()).isEqualTo(1);
         assertThat(result.getContent()).hasSize(1);
@@ -205,7 +206,8 @@ class ActionServiceTest {
 
         when(actionRepository.findAll(specCaptor.capture(), eq(pageable))).thenReturn(page);
 
-        actionService.findByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        actionService.findByCriteria(criteria);
 
         Predicate predicate = evaluateSpecification(specCaptor.getValue());
         assertThat(predicate).isNotNull();
@@ -220,7 +222,8 @@ class ActionServiceTest {
 
         when(actionRepository.findAll(specCaptor.capture(), eq(pageable))).thenReturn(page);
 
-        actionService.findByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        actionService.findByCriteria(criteria);
 
         Predicate predicate = evaluateSpecification(specCaptor.getValue());
         assertThat(predicate).isNotNull();

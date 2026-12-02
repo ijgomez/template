@@ -38,8 +38,9 @@ public class ClusterBlockControllerImpl implements ClusterBlockController {
             Pageable pageable) {
 
         ClusterBlockCriteria criteria = new ClusterBlockCriteria(name);
-        Page<ClusterBlockDTO> page = clusterNodeService.findBlocksByCriteria(criteria,
-                SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+        Page<ClusterBlockDTO> page = clusterNodeService.findBlocksByCriteria(criteria);
         return ResponseEntity.ok(page);
     }
 

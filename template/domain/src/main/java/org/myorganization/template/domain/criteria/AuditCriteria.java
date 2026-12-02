@@ -5,6 +5,11 @@ import java.time.OffsetDateTime;
 import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.domain.enums.OperationType;
 
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.ToString;
+
 /**
  * Filter criteria for AuditLog listings.
  *
@@ -14,11 +19,19 @@ import org.myorganization.template.domain.enums.OperationType;
  * @param operationType filter by operation type
  * @param section       filter by audit section
  */
-public record AuditCriteria(
-        OffsetDateTime fromDate,
-        OffsetDateTime toDate,
-        String username,
-        OperationType operationType,
-        AuditSection section
-) {
+@Getter
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
+@AllArgsConstructor
+public class AuditCriteria extends AbstractCriteria {
+
+    private final OffsetDateTime fromDate;
+
+    private final OffsetDateTime toDate;
+
+    private final String username;
+
+    private final OperationType operationType;
+
+    private final AuditSection section;
 }

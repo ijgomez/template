@@ -40,8 +40,9 @@ public class AuditControllerImpl implements AuditController {
             Pageable pageable) {
 
         AuditCriteria criteria = new AuditCriteria(fromDate, toDate, username, operationType, section);
-        Page<AuditLogDTO> page = auditService.findByCriteria(criteria,
-                SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+        Page<AuditLogDTO> page = auditService.findByCriteria(criteria);
         return ResponseEntity.ok(page);
     }
 

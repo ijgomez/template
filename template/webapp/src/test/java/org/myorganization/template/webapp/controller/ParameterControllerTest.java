@@ -21,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -47,7 +48,7 @@ class ParameterControllerTest {
         Pageable pageable = PageRequest.of(0, 10);
         ParameterDTO dto = sampleParameter("APP_NAME");
         Page<ParameterDTO> page = new PageImpl<>(List.of(dto), pageable, 1);
-        when(parameterService.findByCriteria(any(ParameterCriteria.class), eq(pageable))).thenReturn(page);
+        when(parameterService.findByCriteria(argThat((ParameterCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         ResponseEntity<Page<ParameterDTO>> response = parameterController.findBy(null, null, null, pageable);
 
@@ -61,13 +62,13 @@ class ParameterControllerTest {
     void findAll_withFilters_shouldPassCriteriaToService() {
         Pageable pageable = PageRequest.of(0, 10);
         Page<ParameterDTO> page = new PageImpl<>(List.of(), pageable, 0);
-        when(parameterService.findByCriteria(any(ParameterCriteria.class), eq(pageable))).thenReturn(page);
+        when(parameterService.findByCriteria(argThat((ParameterCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         ResponseEntity<Page<ParameterDTO>> response =
                 parameterController.findBy("APP", "Application", ParameterType.STRING, pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        verify(parameterService).findByCriteria(any(ParameterCriteria.class), eq(pageable));
+        verify(parameterService).findByCriteria(argThat((ParameterCriteria c) -> pageable.equals(c.getPageable())));
     }
 
     @Test

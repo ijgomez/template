@@ -44,9 +44,9 @@ public class ClusterBlockService extends AbstractCriteriaService<ClusterBlock, C
     protected Specification<ClusterBlock> buildSpecification(ClusterBlockCriteria criteria) {
         Specification<ClusterBlock> spec = (root, query, cb) -> cb.conjunction();
 
-        if (criteria != null && criteria.name() != null && !criteria.name().isBlank()) {
+        if (criteria != null && criteria.getName() != null && !criteria.getName().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get("name"), criteria.name()));
+                    LikePatterns.containsIgnoreCase(cb, root.get("name"), criteria.getName()));
         }
 
         return spec;

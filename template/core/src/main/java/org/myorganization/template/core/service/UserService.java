@@ -274,38 +274,38 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
     protected Specification<User> buildSpecification(UserCriteria criteria) {
         Specification<User> spec = (root, query, cb) -> cb.conjunction();
 
-        if (criteria.username() != null && !criteria.username().isBlank()) {
+        if (criteria.getUsername() != null && !criteria.getUsername().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get(User_.USERNAME), criteria.username()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(User_.USERNAME), criteria.getUsername()));
         }
 
-        if (criteria.firstName() != null && !criteria.firstName().isBlank()) {
+        if (criteria.getFirstName() != null && !criteria.getFirstName().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get(User_.FIRST_NAME), criteria.firstName()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(User_.FIRST_NAME), criteria.getFirstName()));
         }
 
-        if (criteria.lastName() != null && !criteria.lastName().isBlank()) {
+        if (criteria.getLastName() != null && !criteria.getLastName().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get(User_.LAST_NAME), criteria.lastName()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(User_.LAST_NAME), criteria.getLastName()));
         }
 
-        if (criteria.email() != null && !criteria.email().isBlank()) {
+        if (criteria.getEmail() != null && !criteria.getEmail().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get(User_.EMAIL), criteria.email()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(User_.EMAIL), criteria.getEmail()));
         }
 
-        if (criteria.profileId() != null) {
+        if (criteria.getProfileId() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get(User_.PROFILE).get(BaseEntity_.ID), criteria.profileId()));
+                    cb.equal(root.get(User_.PROFILE).get(BaseEntity_.ID), criteria.getProfileId()));
         }
 
-        if (criteria.locked() != null) {
+        if (criteria.getLocked() != null) {
             spec = spec.and((root, query, cb) -> {
                 OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
                 Expression<Boolean> administratorLock = root.get(User_.LOCKED);
                 Expression<OffsetDateTime> lockedUntil = root.get(User_.LOCKED_UNTIL);
 
-                if (Boolean.TRUE.equals(criteria.locked())) {
+                if (Boolean.TRUE.equals(criteria.getLocked())) {
                     return cb.or(
                             cb.isTrue(administratorLock),
                             cb.greaterThan(lockedUntil, now));

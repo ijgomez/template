@@ -41,8 +41,8 @@ public class ProfileControllerImpl implements ProfileController {
             String name,
             Pageable pageable) {
         ProfileCriteria criteria = new ProfileCriteria(name);
-        Page<ProfileDTO> page = profileService.findByCriteria(criteria,
-                SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+        Page<ProfileDTO> page = profileService.findByCriteria(criteria);
         return ResponseEntity.ok(page);
     }
 

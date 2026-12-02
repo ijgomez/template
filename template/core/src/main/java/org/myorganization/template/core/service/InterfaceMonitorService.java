@@ -30,13 +30,13 @@ public class InterfaceMonitorService {
     /**
      * Finds interface logs matching the given criteria with pagination.
      *
-     * @param criteria the filter criteria (fecha, tipo operación, interfaz, status)
-     * @param pageable the pagination information
+     * @param criteria the filter criteria (fecha, tipo operación, interfaz, status) and pageable
      * @return a page of interface log DTOs
      */
     @Transactional(readOnly = true)
-    public Page<InterfaceLogDTO> findLogsByCriteria(InterfaceLogCriteria criteria, Pageable pageable) {
+    public Page<InterfaceLogDTO> findLogsByCriteria(InterfaceLogCriteria criteria) {
         Specification<InterfaceLog> spec = buildSpecification(criteria);
+        Pageable pageable = criteria.getPageable() != null ? criteria.getPageable() : Pageable.unpaged();
         return interfaceLogRepository.findAll(spec, pageable).map(this::toDTO);
     }
 
@@ -94,29 +94,29 @@ public class InterfaceMonitorService {
     private Specification<InterfaceLog> buildSpecification(InterfaceLogCriteria criteria) {
         Specification<InterfaceLog> spec = (root, query, cb) -> cb.conjunction();
 
-        if (criteria.fromDate() != null) {
+        if (criteria.getFromDate() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.greaterThanOrEqualTo(root.get(InterfaceLog_.TIMESTAMP), criteria.fromDate()));
+                    cb.greaterThanOrEqualTo(root.get(InterfaceLog_.TIMESTAMP), criteria.getFromDate()));
         }
 
-        if (criteria.toDate() != null) {
+        if (criteria.getToDate() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.lessThan(root.get(InterfaceLog_.TIMESTAMP), criteria.toDate()));
+                    cb.lessThan(root.get(InterfaceLog_.TIMESTAMP), criteria.getToDate()));
         }
 
-        if (criteria.operationType() != null) {
+        if (criteria.getOperationType() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get(InterfaceLog_.OPERATION_TYPE), criteria.operationType()));
+                    cb.equal(root.get(InterfaceLog_.OPERATION_TYPE), criteria.getOperationType()));
         }
 
-        if (criteria.interfaceName() != null && !criteria.interfaceName().isBlank()) {
+        if (criteria.getInterfaceName() != null && !criteria.getInterfaceName().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get(InterfaceLog_.INTERFACE_NAME), criteria.interfaceName()));
+                    cb.equal(root.get(InterfaceLog_.INTERFACE_NAME), criteria.getInterfaceName()));
         }
 
-        if (criteria.status() != null) {
+        if (criteria.getStatus() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get(InterfaceLog_.STATUS), criteria.status()));
+                    cb.equal(root.get(InterfaceLog_.STATUS), criteria.getStatus()));
         }
 
         return spec;

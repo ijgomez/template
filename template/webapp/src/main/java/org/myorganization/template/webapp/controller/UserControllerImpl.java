@@ -48,8 +48,9 @@ public class UserControllerImpl implements UserController {
             Pageable pageable) {
 
         UserCriteria criteria = new UserCriteria(username, firstName, lastName, email, profileId, locked);
-        Page<UserDTO> page = userService.findByCriteria(criteria,
-                SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS, SORT_ALIASES));
+
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS, SORT_ALIASES));
+        Page<UserDTO> page = userService.findByCriteria(criteria);
         return ResponseEntity.ok(page);
     }
 

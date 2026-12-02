@@ -91,19 +91,19 @@ public class ActionService extends AbstractCriteriaService<Action, ActionDTO, Ac
     protected Specification<Action> buildSpecification(ActionCriteria criteria) {
         Specification<Action> spec = (root, query, cb) -> cb.conjunction();
 
-        if (criteria.code() != null && !criteria.code().isBlank()) {
+        if (criteria.getCode() != null && !criteria.getCode().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get(Action_.CODE), criteria.code()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(Action_.CODE), criteria.getCode()));
         }
 
-        if (criteria.name() != null && !criteria.name().isBlank()) {
+        if (criteria.getName() != null && !criteria.getName().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get(Action_.NAME), criteria.name()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(Action_.NAME), criteria.getName()));
         }
 
-        if (criteria.type() != null) {
+        if (criteria.getType() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get(Action_.TYPE), criteria.type()));
+                    cb.equal(root.get(Action_.TYPE), criteria.getType()));
         }
 
         return spec;

@@ -165,7 +165,8 @@ class UserServiceTest {
         when(userRepository.findAll(ArgumentMatchers.<Specification<User>>any(), any(Pageable.class)))
                 .thenReturn(page);
 
-        Page<UserDTO> result = userService.findByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        Page<UserDTO> result = userService.findByCriteria(criteria);
 
         assertThat(result.getContent()).hasSize(1);
         assertThat(result.getTotalElements()).isEqualTo(1);
@@ -435,7 +436,8 @@ class UserServiceTest {
         ArgumentCaptor<Specification<User>> specCaptor = ArgumentCaptor.captor();
         when(userRepository.findAll(specCaptor.capture(), any(Pageable.class))).thenReturn(page);
 
-        Page<UserDTO> result = userService.findByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        Page<UserDTO> result = userService.findByCriteria(criteria);
 
         assertThat(result.getContent()).hasSize(1);
 
@@ -456,7 +458,8 @@ class UserServiceTest {
         ArgumentCaptor<Specification<User>> specCaptor = ArgumentCaptor.captor();
         when(userRepository.findAll(specCaptor.capture(), any(Pageable.class))).thenReturn(page);
 
-        userService.findByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        userService.findByCriteria(criteria);
 
         Predicate predicate = evaluateSpecification(specCaptor.getValue());
         assertThat(predicate).isNotNull();
@@ -472,7 +475,8 @@ class UserServiceTest {
         ArgumentCaptor<Specification<User>> specCaptor = ArgumentCaptor.captor();
         when(userRepository.findAll(specCaptor.capture(), any(Pageable.class))).thenReturn(page);
 
-        userService.findByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        userService.findByCriteria(criteria);
 
         assertThat(evaluateSpecification(specCaptor.getValue())).isNotNull();
     }
@@ -487,7 +491,8 @@ class UserServiceTest {
         ArgumentCaptor<Specification<User>> specCaptor = ArgumentCaptor.captor();
         when(userRepository.findAll(specCaptor.capture(), any(Pageable.class))).thenReturn(page);
 
-        userService.findByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        userService.findByCriteria(criteria);
 
         assertThat(evaluateSpecification(specCaptor.getValue())).isNotNull();
     }

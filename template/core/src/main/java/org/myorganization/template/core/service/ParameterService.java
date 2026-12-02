@@ -217,19 +217,19 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
     protected Specification<Parameter> buildSpecification(ParameterCriteria criteria) {
         Specification<Parameter> spec = (root, query, cb) -> cb.conjunction();
 
-        if (criteria.code() != null && !criteria.code().isBlank()) {
+        if (criteria.getCode() != null && !criteria.getCode().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get(Parameter_.CODE), criteria.code()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(Parameter_.CODE), criteria.getCode()));
         }
 
-        if (criteria.description() != null && !criteria.description().isBlank()) {
+        if (criteria.getDescription() != null && !criteria.getDescription().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get(Parameter_.DESCRIPTION), criteria.description()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(Parameter_.DESCRIPTION), criteria.getDescription()));
         }
 
-        if (criteria.type() != null) {
+        if (criteria.getType() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get(Parameter_.TYPE), criteria.type()));
+                    cb.equal(root.get(Parameter_.TYPE), criteria.getType()));
         }
 
         return spec;

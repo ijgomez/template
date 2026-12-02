@@ -23,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -49,7 +50,7 @@ class ActionControllerTest {
         Pageable pageable = PageRequest.of(0, 10);
         ActionDTO dto = sampleAction(1L);
         Page<ActionDTO> page = new PageImpl<>(List.of(dto), pageable, 1);
-        when(actionService.findByCriteria(any(ActionCriteria.class), eq(pageable))).thenReturn(page);
+        when(actionService.findByCriteria(argThat((ActionCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         ResponseEntity<Page<ActionDTO>> response = actionController.findBy(null, null, null, pageable);
 
@@ -63,12 +64,12 @@ class ActionControllerTest {
     void findAll_withFilters_shouldPassCriteriaToService() {
         Pageable pageable = PageRequest.of(0, 10);
         Page<ActionDTO> page = new PageImpl<>(List.of(), pageable, 0);
-        when(actionService.findByCriteria(any(ActionCriteria.class), eq(pageable))).thenReturn(page);
+        when(actionService.findByCriteria(argThat((ActionCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         ResponseEntity<Page<ActionDTO>> response = actionController.findBy("USER", "Read", ActionType.READ, pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        verify(actionService).findByCriteria(any(ActionCriteria.class), eq(pageable));
+        verify(actionService).findByCriteria(argThat((ActionCriteria c) -> pageable.equals(c.getPageable())));
     }
 
     @Test
@@ -77,20 +78,20 @@ class ActionControllerTest {
                 PageRequest.of(0, 10, Sort.by("campoInexistente"))))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("campoInexistente");
-        verify(actionService, never()).findByCriteria(any(ActionCriteria.class), any(Pageable.class));
+        verify(actionService, never()).findByCriteria(any(ActionCriteria.class));
     }
 
     @Test
     void findAll_withValidSort_shouldPassSortedPageableToService() {
         Page<ActionDTO> page = new PageImpl<>(List.of(), PageRequest.of(0, 10), 0);
-        when(actionService.findByCriteria(any(ActionCriteria.class), any(Pageable.class))).thenReturn(page);
+        when(actionService.findByCriteria(any(ActionCriteria.class))).thenReturn(page);
 
         actionController.findBy(null, null, null,
                 PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "code")));
 
-        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        verify(actionService).findByCriteria(any(ActionCriteria.class), captor.capture());
-        Sort.Order order = captor.getValue().getSort().getOrderFor("code");
+        ArgumentCaptor<ActionCriteria> captor = ArgumentCaptor.forClass(ActionCriteria.class);
+        verify(actionService).findByCriteria(captor.capture());
+        Sort.Order order = captor.getValue().getPageable().getSort().getOrderFor("code");
         assertThat(order).isNotNull();
         assertThat(order.getDirection()).isEqualTo(Sort.Direction.DESC);
     }

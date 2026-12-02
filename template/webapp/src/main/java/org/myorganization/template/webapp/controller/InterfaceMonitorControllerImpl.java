@@ -11,7 +11,6 @@ import org.myorganization.template.domain.entity.InterfaceLog_;
 import org.myorganization.template.domain.enums.InterfaceLogStatus;
 import org.myorganization.template.domain.enums.InterfaceOperationType;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -47,8 +46,8 @@ public class InterfaceMonitorControllerImpl implements InterfaceMonitorControlle
             String sort) {
 
         InterfaceLogCriteria criteria = new InterfaceLogCriteria(fromDate, toDate, operationType, interfaceName, status);
-        Pageable pageable = SortWhitelist.buildPageable(page, size, sort, ALLOWED_LOG_SORT_FIELDS);
-        Page<InterfaceLogDTO> result = interfaceMonitorService.findLogsByCriteria(criteria, pageable);
+        criteria.setPageable(SortWhitelist.buildPageable(page, size, sort, ALLOWED_LOG_SORT_FIELDS));
+        Page<InterfaceLogDTO> result = interfaceMonitorService.findLogsByCriteria(criteria);
         return ResponseEntity.ok(result);
     }
 

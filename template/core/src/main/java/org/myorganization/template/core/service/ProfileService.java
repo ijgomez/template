@@ -321,8 +321,8 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
     @Override
     protected Specification<Profile> buildSpecification(ProfileCriteria criteria) {
         Specification<Profile> spec = (root, query, cb) -> cb.conjunction();
-        if (criteria != null && criteria.name() != null && !criteria.name().isBlank()) {
-            spec = spec.and((root, query, cb) -> LikePatterns.containsIgnoreCase(cb, root.get(Profile_.NAME), criteria.name()));
+        if (criteria != null && criteria.getName() != null && !criteria.getName().isBlank()) {
+            spec = spec.and((root, query, cb) -> LikePatterns.containsIgnoreCase(cb, root.get(Profile_.NAME), criteria.getName()));
         }
         return spec;
     }

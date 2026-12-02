@@ -28,7 +28,6 @@ import org.myorganization.template.domain.enums.OperationType;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.MethodNotAllowedException;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -273,13 +272,12 @@ public class ClusterNodeService implements HeartbeatClusterService {
     /**
      * Finds blocks matching the given criteria with pagination.
      *
-     * @param criteria the filter criteria (name)
-     * @param pageable the pagination information
+     * @param criteria the filter criteria (name) and pageable
      * @return a page of block DTOs
      */
     @Transactional(readOnly = true)
-    public Page<ClusterBlockDTO> findBlocksByCriteria(ClusterBlockCriteria criteria, Pageable pageable) {
-        return clusterBlockService.findByCriteria(criteria, pageable);
+    public Page<ClusterBlockDTO> findBlocksByCriteria(ClusterBlockCriteria criteria) {
+        return clusterBlockService.findByCriteria(criteria);
     }
 
     /**

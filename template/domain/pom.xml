@@ -15,7 +15,7 @@
     <packaging>jar</packaging>
 
     <name>Template - Domain</name>
-    <description>Domain model - JPA entities, DTOs and value objects (pure Java, no Spring)</description>
+    <description>Domain model - JPA entities, DTOs and value objects (pure Java; Spring Data Commons only for Pageable in criteria)</description>
 
     <dependencies>
         <!-- Module dependencies -->
@@ -30,6 +30,11 @@
             <artifactId>jakarta.persistence-api</artifactId>
         </dependency>
 
+        <!-- Spring Data Commons: only Pageable, used by AbstractCriteria -->
+        <dependency>
+            <groupId>org.springframework.data</groupId>
+            <artifactId>spring-data-commons</artifactId>
+        </dependency>
         <!-- Jakarta Validation API (for bean validation annotations) -->
         <dependency>
             <groupId>jakarta.validation</groupId>

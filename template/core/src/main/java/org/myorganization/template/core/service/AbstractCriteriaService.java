@@ -1,5 +1,6 @@
 package org.myorganization.template.core.service;
 
+import org.myorganization.template.domain.criteria.AbstractCriteria;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -18,9 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * @param <E> the JPA entity type
  * @param <D> the DTO type returned to callers
- * @param <C> the criteria type used for filtering
+ * @param <C> the criteria type used for filtering; carries the {@link Pageable}
  */
-public abstract class AbstractCriteriaService<E, D, C> {
+public abstract class AbstractCriteriaService<E, D, C extends AbstractCriteria> {
 
     /**
      * Repository providing Specification-based querying for the managed entity.
@@ -51,14 +52,18 @@ public abstract class AbstractCriteriaService<E, D, C> {
     protected abstract Specification<E> buildSpecification(C criteria);
 
     /**
-     * Searches entities matching the given criteria with pagination.
+     * Searches entities matching the given criteria with pagination. The pagination
+     * and sorting come from {@link AbstractCriteria#getPageable()}; when absent the
+     * query is unpaged.
      *
-     * @param criteria the filter criteria
-     * @param pageable the pagination information
+     * @param criteria the filter criteria, including the pageable
      * @return a page of matching DTOs
      */
     @Transactional(readOnly = true)
-    public Page<D> findByCriteria(C criteria, Pageable pageable) {
+    public Page<D> findByCriteria(C criteria) {
+        Pageable pageable = criteria != null && criteria.getPageable() != null
+                ? criteria.getPageable()
+                : Pageable.unpaged();
         return specificationExecutor.findAll(buildSpecification(criteria), pageable).map(this::toDTO);
     }
 

@@ -22,6 +22,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -53,7 +54,7 @@ class UserControllerTest {
         Pageable pageable = PageRequest.of(0, 10);
         UserDTO dto = sampleUser(1L);
         Page<UserDTO> page = new PageImpl<>(List.of(dto), pageable, 1);
-        when(userService.findByCriteria(any(UserCriteria.class), eq(pageable))).thenReturn(page);
+        when(userService.findByCriteria(argThat((UserCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         ResponseEntity<Page<UserDTO>> response = userController.findBy(null, null, null, null, null, null, pageable);
 
@@ -67,12 +68,12 @@ class UserControllerTest {
     void findAll_withFilters_shouldPassCriteriaToService() {
         Pageable pageable = PageRequest.of(0, 10);
         Page<UserDTO> page = new PageImpl<>(List.of(), pageable, 0);
-        when(userService.findByCriteria(any(UserCriteria.class), eq(pageable))).thenReturn(page);
+        when(userService.findByCriteria(argThat((UserCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         ResponseEntity<Page<UserDTO>> response = userController.findBy("admin", "John", "Doe", "john@mail.com", 1L, true, pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        verify(userService).findByCriteria(any(UserCriteria.class), eq(pageable));
+        verify(userService).findByCriteria(argThat((UserCriteria c) -> pageable.equals(c.getPageable())));
     }
 
     @Test

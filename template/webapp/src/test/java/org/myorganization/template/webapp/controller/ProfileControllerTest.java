@@ -21,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -47,7 +48,7 @@ class ProfileControllerTest {
         Pageable pageable = PageRequest.of(0, 10);
         ProfileDTO dto = sampleProfile(1L);
         Page<ProfileDTO> page = new PageImpl<>(List.of(dto), pageable, 1);
-        when(profileService.findByCriteria(any(ProfileCriteria.class), eq(pageable))).thenReturn(page);
+        when(profileService.findByCriteria(argThat((ProfileCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         ResponseEntity<Page<ProfileDTO>> response = profileController.findBy(null, pageable);
 
@@ -61,12 +62,12 @@ class ProfileControllerTest {
     void findAll_withNameFilter_shouldPassCriteriaToService() {
         Pageable pageable = PageRequest.of(0, 10);
         Page<ProfileDTO> page = new PageImpl<>(List.of(), pageable, 0);
-        when(profileService.findByCriteria(any(ProfileCriteria.class), eq(pageable))).thenReturn(page);
+        when(profileService.findByCriteria(argThat((ProfileCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         ResponseEntity<Page<ProfileDTO>> response = profileController.findBy("Admin", pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        verify(profileService).findByCriteria(any(ProfileCriteria.class), eq(pageable));
+        verify(profileService).findByCriteria(argThat((ProfileCriteria c) -> pageable.equals(c.getPageable())));
     }
 
     @Test

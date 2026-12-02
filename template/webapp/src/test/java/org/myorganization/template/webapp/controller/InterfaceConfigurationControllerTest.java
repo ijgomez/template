@@ -22,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -46,7 +47,7 @@ class InterfaceConfigurationControllerTest {
     void findByCriteria_shouldReturnPageOfInterfaces() {
         Pageable pageable = PageRequest.of(0, 5);
         Page<InterfaceDTO> page = new PageImpl<>(List.of(sampleInterface(1L, "REST API")), pageable, 1);
-        when(interfaceConfigurationService.findByCriteria(any(InterfaceCriteria.class), eq(pageable))).thenReturn(page);
+        when(interfaceConfigurationService.findByCriteria(argThat((InterfaceCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         ResponseEntity<Page<InterfaceDTO>> response =
                 controller.findBy("rest", null, InterfaceStatus.ACTIVE, pageable);
@@ -54,8 +55,9 @@ class InterfaceConfigurationControllerTest {
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().getContent()).hasSize(1);
-        verify(interfaceConfigurationService).findByCriteria(
-                eq(new InterfaceCriteria("rest", null, InterfaceStatus.ACTIVE)), eq(pageable));
+        InterfaceCriteria expected = new InterfaceCriteria("rest", null, InterfaceStatus.ACTIVE);
+        expected.setPageable(pageable);
+        verify(interfaceConfigurationService).findByCriteria(eq(expected));
     }
 
     @Test
@@ -64,20 +66,20 @@ class InterfaceConfigurationControllerTest {
                 PageRequest.of(0, 5, Sort.by("campoInexistente"))))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("campoInexistente");
-        verify(interfaceConfigurationService, never()).findByCriteria(any(InterfaceCriteria.class), any(Pageable.class));
+        verify(interfaceConfigurationService, never()).findByCriteria(any(InterfaceCriteria.class));
     }
 
     @Test
     void findByCriteria_withValidSort_shouldPassSortedPageableToService() {
         Page<InterfaceDTO> page = new PageImpl<>(List.of(), PageRequest.of(0, 5), 0);
-        when(interfaceConfigurationService.findByCriteria(any(InterfaceCriteria.class), any(Pageable.class))).thenReturn(page);
+        when(interfaceConfigurationService.findByCriteria(any(InterfaceCriteria.class))).thenReturn(page);
 
         controller.findBy(null, null, null,
                 PageRequest.of(0, 5, Sort.by(Sort.Direction.DESC, "checkFrequency")));
 
-        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        verify(interfaceConfigurationService).findByCriteria(any(InterfaceCriteria.class), captor.capture());
-        Sort.Order order = captor.getValue().getSort().getOrderFor("checkFrequency");
+        ArgumentCaptor<InterfaceCriteria> captor = ArgumentCaptor.forClass(InterfaceCriteria.class);
+        verify(interfaceConfigurationService).findByCriteria(captor.capture());
+        Sort.Order order = captor.getValue().getPageable().getSort().getOrderFor("checkFrequency");
         assertThat(order).isNotNull();
         assertThat(order.getDirection()).isEqualTo(Sort.Direction.DESC);
     }

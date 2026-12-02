@@ -34,6 +34,7 @@ import org.springframework.http.ResponseEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -116,7 +117,7 @@ class PaginationMetadataConsistencyTest {
             Pageable pageable = PageRequest.of(0, size);
             List<UserDTO> users = createUsers(10);
             Page<UserDTO> page = new PageImpl<>(users, pageable, 10);
-            when(userService.findByCriteria(any(UserCriteria.class), eq(pageable))).thenReturn(page);
+            when(userService.findByCriteria(argThat((UserCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
             ResponseEntity<Page<UserDTO>> response = userController.findBy(null, null, null, null, null, null, pageable);
 
@@ -131,7 +132,7 @@ class PaginationMetadataConsistencyTest {
             Pageable pageable = PageRequest.of(2, size);
             List<UserDTO> lastPageContent = createUsers(5);
             Page<UserDTO> page = new PageImpl<>(lastPageContent, pageable, 25);
-            when(userService.findByCriteria(any(UserCriteria.class), eq(pageable))).thenReturn(page);
+            when(userService.findByCriteria(argThat((UserCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
             ResponseEntity<Page<UserDTO>> response = userController.findBy(null, null, null, null, null, null, pageable);
 
@@ -147,7 +148,7 @@ class PaginationMetadataConsistencyTest {
             int size = 10;
             Pageable pageable = PageRequest.of(0, size);
             Page<UserDTO> page = new PageImpl<>(List.of(), pageable, 0);
-            when(userService.findByCriteria(any(UserCriteria.class), eq(pageable))).thenReturn(page);
+            when(userService.findByCriteria(argThat((UserCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
             ResponseEntity<Page<UserDTO>> response = userController.findBy(null, null, null, null, null, null, pageable);
 
@@ -164,7 +165,7 @@ class PaginationMetadataConsistencyTest {
             Pageable pageable = PageRequest.of(0, size);
             List<UserDTO> users = createUsers(1);
             Page<UserDTO> page = new PageImpl<>(users, pageable, 1);
-            when(userService.findByCriteria(any(UserCriteria.class), eq(pageable))).thenReturn(page);
+            when(userService.findByCriteria(argThat((UserCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
             ResponseEntity<Page<UserDTO>> response = userController.findBy(null, null, null, null, null, null, pageable);
 
@@ -207,7 +208,7 @@ class PaginationMetadataConsistencyTest {
             Pageable pageable = PageRequest.of(0, size);
             List<ProfileDTO> profiles = createProfiles(5);
             Page<ProfileDTO> page = new PageImpl<>(profiles, pageable, 12);
-            when(profileService.findByCriteria(any(ProfileCriteria.class), eq(pageable))).thenReturn(page);
+            when(profileService.findByCriteria(argThat((ProfileCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
             ResponseEntity<Page<ProfileDTO>> response = profileController.findBy(null, pageable);
 
@@ -222,7 +223,7 @@ class PaginationMetadataConsistencyTest {
             int size = 10;
             Pageable pageable = PageRequest.of(0, size);
             Page<ProfileDTO> page = new PageImpl<>(List.of(), pageable, 0);
-            when(profileService.findByCriteria(any(ProfileCriteria.class), eq(pageable))).thenReturn(page);
+            when(profileService.findByCriteria(argThat((ProfileCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
             ResponseEntity<Page<ProfileDTO>> response = profileController.findBy(null, pageable);
 
@@ -264,7 +265,7 @@ class PaginationMetadataConsistencyTest {
             Pageable pageable = PageRequest.of(1, size);
             List<ParameterDTO> params = createParameters(3);
             Page<ParameterDTO> page = new PageImpl<>(params, pageable, 9);
-            when(parameterService.findByCriteria(any(ParameterCriteria.class), eq(pageable))).thenReturn(page);
+            when(parameterService.findByCriteria(argThat((ParameterCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
             ResponseEntity<Page<ParameterDTO>> response = parameterController.findBy(null, null, null, pageable);
 
@@ -280,7 +281,7 @@ class PaginationMetadataConsistencyTest {
             Pageable pageable = PageRequest.of(2, size);
             List<ParameterDTO> params = createParameters(2);
             Page<ParameterDTO> page = new PageImpl<>(params, pageable, 10);
-            when(parameterService.findByCriteria(any(ParameterCriteria.class), eq(pageable))).thenReturn(page);
+            when(parameterService.findByCriteria(argThat((ParameterCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
             ResponseEntity<Page<ParameterDTO>> response = parameterController.findBy(null, null, null, pageable);
 
@@ -325,7 +326,7 @@ class PaginationMetadataConsistencyTest {
             Pageable pageable = PageRequest.of(page, size);
             List<ActionDTO> actions = createActions(10);
             Page<ActionDTO> pageResult = new PageImpl<>(actions, pageable, 14);
-            when(actionService.findByCriteria(any(ActionCriteria.class), eq(pageable))).thenReturn(pageResult);
+            when(actionService.findByCriteria(argThat((ActionCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(pageResult);
 
             ResponseEntity<Page<ActionDTO>> response = actionController.findBy(null, null, null, pageable);
 
@@ -342,7 +343,7 @@ class PaginationMetadataConsistencyTest {
             Pageable pageable = PageRequest.of(page, size);
             List<ActionDTO> actions = createActions(4);
             Page<ActionDTO> pageResult = new PageImpl<>(actions, pageable, 14);
-            when(actionService.findByCriteria(any(ActionCriteria.class), eq(pageable))).thenReturn(pageResult);
+            when(actionService.findByCriteria(argThat((ActionCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(pageResult);
 
             ResponseEntity<Page<ActionDTO>> response = actionController.findBy(null, null, null, pageable);
 
@@ -386,7 +387,7 @@ class PaginationMetadataConsistencyTest {
             Pageable pageable = PageRequest.of(0, size);
             List<ClusterBlockDTO> blocks = createBlocks(5);
             Page<ClusterBlockDTO> page = new PageImpl<>(blocks, pageable, 8);
-            when(clusterNodeService.findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable))).thenReturn(page);
+            when(clusterNodeService.findBlocksByCriteria(argThat((ClusterBlockCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
             ResponseEntity<Page<ClusterBlockDTO>> response = clusterController.findAllBlocks(null, pageable);
 
@@ -401,7 +402,7 @@ class PaginationMetadataConsistencyTest {
             int size = 10;
             Pageable pageable = PageRequest.of(0, size);
             Page<ClusterBlockDTO> page = new PageImpl<>(List.of(), pageable, 0);
-            when(clusterNodeService.findBlocksByCriteria(any(ClusterBlockCriteria.class), eq(pageable))).thenReturn(page);
+            when(clusterNodeService.findBlocksByCriteria(argThat((ClusterBlockCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
             ResponseEntity<Page<ClusterBlockDTO>> response = clusterController.findAllBlocks(null, pageable);
 

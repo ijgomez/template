@@ -98,29 +98,29 @@ public class AuditService extends AbstractCriteriaService<AuditLog, AuditLogDTO,
     protected Specification<AuditLog> buildSpecification(AuditCriteria criteria) {
         Specification<AuditLog> spec = (root, query, cb) -> cb.conjunction();
 
-        if (criteria.fromDate() != null) {
+        if (criteria.getFromDate() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.greaterThanOrEqualTo(root.get(AuditLog_.TIMESTAMP), criteria.fromDate()));
+                    cb.greaterThanOrEqualTo(root.get(AuditLog_.TIMESTAMP), criteria.getFromDate()));
         }
 
-        if (criteria.toDate() != null) {
+        if (criteria.getToDate() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.lessThan(root.get(AuditLog_.TIMESTAMP), criteria.toDate()));
+                    cb.lessThan(root.get(AuditLog_.TIMESTAMP), criteria.getToDate()));
         }
 
-        if (criteria.username() != null && !criteria.username().isBlank()) {
+        if (criteria.getUsername() != null && !criteria.getUsername().isBlank()) {
             spec = spec.and((root, query, cb) ->
-                    LikePatterns.containsIgnoreCase(cb, root.get(AuditLog_.USERNAME), criteria.username()));
+                    LikePatterns.containsIgnoreCase(cb, root.get(AuditLog_.USERNAME), criteria.getUsername()));
         }
 
-        if (criteria.operationType() != null) {
+        if (criteria.getOperationType() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get(AuditLog_.OPERATION_TYPE), criteria.operationType()));
+                    cb.equal(root.get(AuditLog_.OPERATION_TYPE), criteria.getOperationType()));
         }
 
-        if (criteria.section() != null) {
+        if (criteria.getSection() != null) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get(AuditLog_.SECTION), criteria.section()));
+                    cb.equal(root.get(AuditLog_.SECTION), criteria.getSection()));
         }
 
         return spec;

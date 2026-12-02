@@ -101,7 +101,8 @@ class AuditServiceTest {
         when(auditLogRepository.findAll(ArgumentMatchers.<Specification<AuditLog>>any(), eq(pageable))).thenReturn(page);
 
         // Act
-        Page<AuditLogDTO> result = auditService.findByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        Page<AuditLogDTO> result = auditService.findByCriteria(criteria);
 
         // Assert
         assertThat(result.getTotalElements()).isEqualTo(1);
@@ -124,7 +125,8 @@ class AuditServiceTest {
         when(auditLogRepository.findAll(ArgumentMatchers.<Specification<AuditLog>>any(), eq(pageable))).thenReturn(page);
 
         // Act
-        Page<AuditLogDTO> result = auditService.findByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        Page<AuditLogDTO> result = auditService.findByCriteria(criteria);
 
         // Assert
         assertThat(result.getTotalElements()).isEqualTo(2);
@@ -289,7 +291,8 @@ class AuditServiceTest {
         when(auditLogRepository.findAll(ArgumentMatchers.<Specification<AuditLog>>any(), eq(pageable))).thenReturn(page);
 
         // Act
-        Page<AuditLogDTO> result = auditService.findByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        Page<AuditLogDTO> result = auditService.findByCriteria(criteria);
 
         // Assert
         AuditLogDTO dto = result.getContent().get(0);
@@ -320,7 +323,8 @@ class AuditServiceTest {
 
         when(auditLogRepository.findAll(specCaptor.capture(), eq(pageable))).thenReturn(page);
 
-        auditService.findByCriteria(criteria, pageable);
+        criteria.setPageable(pageable);
+        auditService.findByCriteria(criteria);
 
         Predicate predicate = evaluateSpecification(specCaptor.getValue());
         assertThat(predicate).isNotNull();

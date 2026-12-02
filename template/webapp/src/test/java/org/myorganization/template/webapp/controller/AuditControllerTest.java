@@ -19,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -43,7 +44,7 @@ class AuditControllerTest {
         // given
         Pageable pageable = PageRequest.of(0, 10);
         Page<AuditLogDTO> page = new PageImpl<>(List.of(sampleLog(1L)), pageable, 1);
-        when(auditService.findByCriteria(any(AuditCriteria.class), eq(pageable))).thenReturn(page);
+        when(auditService.findByCriteria(argThat((AuditCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         // when
         ResponseEntity<Page<AuditLogDTO>> response =
@@ -63,7 +64,7 @@ class AuditControllerTest {
         OffsetDateTime from = OffsetDateTime.now(ZoneOffset.UTC).minusDays(1);
         OffsetDateTime to = OffsetDateTime.now(ZoneOffset.UTC);
         Page<AuditLogDTO> page = new PageImpl<>(List.of(), pageable, 0);
-        when(auditService.findByCriteria(any(AuditCriteria.class), eq(pageable))).thenReturn(page);
+        when(auditService.findByCriteria(argThat((AuditCriteria c) -> pageable.equals(c.getPageable())))).thenReturn(page);
 
         // when
         ResponseEntity<Page<AuditLogDTO>> response = auditController.findBy(
@@ -71,9 +72,9 @@ class AuditControllerTest {
 
         // then
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        verify(auditService).findByCriteria(
-                eq(new AuditCriteria(from, to, "admin", OperationType.CREATE, AuditSection.SECURITY)),
-                eq(pageable));
+        AuditCriteria expected = new AuditCriteria(from, to, "admin", OperationType.CREATE, AuditSection.SECURITY);
+        expected.setPageable(pageable);
+        verify(auditService).findByCriteria(eq(expected));
     }
 
     @Test
