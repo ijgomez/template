@@ -2,13 +2,12 @@ package org.myorganization.template.core.node;
 
 import java.util.Map;
 
-import org.myorganization.template.core.service.ClusterNodeService;
 
 /**
  * Reads environment information of the local node (processors, filesystem space,
  * JVM properties and environment variables).
  * <p>
- * Abstracted so that {@link ClusterNodeService} can be tested with controlled readings.
+ * Abstracted so that {@code ClusterNodeService} can be tested with controlled readings.
  */
 public interface NodeEnvironmentProbe {
 

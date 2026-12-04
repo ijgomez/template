@@ -10,7 +10,6 @@ import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
 import org.mockito.Mockito;
-import org.myorganization.template.core.node.NodeEnvironmentProbe;
 import org.myorganization.template.core.repository.ClusterBlockRepository;
 import org.myorganization.template.core.repository.ClusterNodeRepository;
 import org.myorganization.template.domain.entity.ClusterNode;
@@ -43,7 +42,7 @@ class ClusterNodeServiceSingleMasterPropertyTest {
         ClusterNodeRepository clusterNodeRepository = Mockito.mock(ClusterNodeRepository.class);
         ClusterBlockRepository clusterBlockRepository = Mockito.mock(ClusterBlockRepository.class);
 
-        ClusterNodeService clusterNodeService = new ClusterNodeService(clusterNodeRepository, clusterBlockRepository, Mockito.mock(org.myorganization.template.core.service.AuditService.class), Mockito.mock(NodeEnvironmentProbe.class));
+        ClusterNodeService clusterNodeService = new ClusterNodeService(clusterNodeRepository, clusterBlockRepository);
 
         // Mock findById to return node from in-memory list
         when(clusterNodeRepository.findById(any(Long.class))).thenAnswer(invocation -> {

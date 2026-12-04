@@ -50,11 +50,11 @@ Está organizado como un proyecto **Maven multi-módulo**, donde cada módulo im
 Las dependencias entre módulos y el orden del reactor Maven son:
 
 ```text
-commons → cluster → domain → core → ws → dashboard → webapp
+commons → domain → core → cluster → ws → dashboard → webapp
 ```
 
-- `cluster` depende de `commons`.
-- `domain` depende de `cluster` y `commons`.
+- `domain` depende de `commons`.
+- `cluster` depende de `core` y `commons` (aloja `ClusterLockService` y `ClusterHeartbeatService`, que implementan las interfaces `Heartbeat*`).
 - `core` depende de `domain` (y transitivos).
 - `webapp` depende de `core` (salida WAR); el `dashboard` se construye antes que `webapp` para que su `dist/` exista al empaquetar el WAR.
 

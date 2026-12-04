@@ -23,6 +23,16 @@
             <groupId>org.myorganization.template</groupId>
             <artifactId>template-commons</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.myorganization.template</groupId>
+            <artifactId>template-core</artifactId>
+        </dependency>
+        <!-- Lombok: constructor and logger generation (cluster services) -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
 
         <!-- Spring Context (for scheduling, DI) -->
         <dependency>
@@ -40,6 +50,17 @@
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <!-- Testing -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.jqwik</groupId>
+            <artifactId>jqwik</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 

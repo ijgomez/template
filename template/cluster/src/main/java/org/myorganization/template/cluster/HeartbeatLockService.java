@@ -3,8 +3,7 @@ package org.myorganization.template.cluster;
 /**
  * Interface defining the lock operations required by the HeartbeatWorker.
  * <p>
- * This interface lives in the cluster module to avoid a circular dependency
- * with the core module. The concrete implementation resides in core.
+ * The concrete implementation is {@code ClusterLockService}, in the same module.
  */
 public interface HeartbeatLockService {
 

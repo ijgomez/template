@@ -21,7 +21,7 @@
         <!-- Module dependencies -->
         <dependency>
             <groupId>org.myorganization.template</groupId>
-            <artifactId>template-cluster</artifactId>
+            <artifactId>template-commons</artifactId>
         </dependency>
 
         <!-- Jakarta Persistence API (JPA annotations only, no Spring) -->

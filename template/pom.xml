@@ -24,9 +24,9 @@
     <!-- Modules -->
     <modules>
         <module>commons</module>
-        <module>cluster</module>
         <module>domain</module>
         <module>core</module>
+        <module>cluster</module>
         <module>ws</module>
         <module>dashboard</module>
         <module>webapp</module>

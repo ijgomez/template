@@ -201,7 +201,7 @@ public abstract class AbstractClusterWorker {
 
     /**
      * Port interface for cluster lock operations.
-     * Implemented by the core module's ClusterLockService.
+     * Implemented by the cluster module's ClusterLockService.
      */
     public interface ClusterWorkerLockPort {
 

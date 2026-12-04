@@ -5,8 +5,7 @@ import java.util.List;
 /**
  * Interface defining the cluster operations required by the HeartbeatWorker.
  * <p>
- * This interface lives in the cluster module to avoid a circular dependency
- * with the core module. The concrete implementation resides in core.
+ * The concrete implementation is {@code ClusterHeartbeatService}, in the same module.
  */
 public interface HeartbeatClusterService {
 

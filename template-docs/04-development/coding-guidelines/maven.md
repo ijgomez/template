@@ -41,7 +41,7 @@ Directrices para la gestión de builds del backend con Maven.
 
 Estructura de módulos y responsabilidades: ver [project-structure.md](../../01-introduction/project-structure.md).
 
-Orden de reactor: `commons → cluster → domain → core → ws → dashboard → webapp`
+Orden de reactor: `commons → domain → core → cluster → ws → dashboard → webapp`
 (el `dashboard` se construye antes que `webapp` para que el `dist/` exista al empaquetar el WAR).
 
 Packaging relevante para el build: el POM padre y `dashboard` son `packaging: pom`; `webapp` genera el WAR y empaqueta el `dist/` del dashboard.

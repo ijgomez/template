@@ -10,7 +10,6 @@ import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
 
-import org.myorganization.template.core.node.NodeEnvironmentProbe;
 import org.myorganization.template.core.repository.ClusterBlockRepository;
 import org.myorganization.template.core.repository.ClusterNodeRepository;
 import org.myorganization.template.domain.entity.ClusterNode;
@@ -43,9 +42,7 @@ class ClusterSingleMasterPropertyTest {
 
         ClusterNodeRepository nodeRepository = mock(ClusterNodeRepository.class);
         ClusterBlockRepository blockRepository = mock(ClusterBlockRepository.class);
-        ClusterNodeService clusterNodeService = new ClusterNodeService(nodeRepository, blockRepository,
-                mock(org.myorganization.template.core.service.AuditService.class),
-                mock(NodeEnvironmentProbe.class));
+        ClusterNodeService clusterNodeService = new ClusterNodeService(nodeRepository, blockRepository);
 
         List<ClusterNode> nodes = new ArrayList<>();
         for (int i = 0; i < nodeCount; i++) {
@@ -81,9 +78,7 @@ class ClusterSingleMasterPropertyTest {
 
         ClusterNodeRepository nodeRepository = mock(ClusterNodeRepository.class);
         ClusterBlockRepository blockRepository = mock(ClusterBlockRepository.class);
-        ClusterNodeService clusterNodeService = new ClusterNodeService(nodeRepository, blockRepository,
-                mock(org.myorganization.template.core.service.AuditService.class),
-                mock(NodeEnvironmentProbe.class));
+        ClusterNodeService clusterNodeService = new ClusterNodeService(nodeRepository, blockRepository);
 
         List<ClusterNode> nodes = new ArrayList<>();
         for (int i = 0; i < nodeCount; i++) {

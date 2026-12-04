@@ -8,10 +8,10 @@ Enterprise application template — monorepo with Java backend + Angular fronten
 template/                   # workspace root
 ├── template/               # Maven multi-module parent (groupId: org.myorganization.template)
 │   ├── commons/            # shared utilities, base classes
-│   ├── cluster/            # cluster-aware abstractions (depends on commons)
-│   ├── domain/             # JPA entities, pure Java (depends on cluster, commons); hosts Liquibase changelogs (src/main/resources/db/changelog/**, XML)
-│   ├── core/               # business logic, Spring services (depends on domain)
-│   ├── webapp/             # REST API, security, Spring Boot app — WAR (depends on core)
+│   ├── cluster/            # heartbeat/cluster coordination (depends on core, commons); hosts ClusterLockService and ClusterHeartbeatService implementing the Heartbeat* interfaces
+│   ├── domain/             # JPA entities, pure Java (depends on commons); hosts Liquibase changelogs (src/main/resources/db/changelog/**, XML)
+│   ├── core/               # business logic, Spring services (depends on domain; must not depend on cluster)
+│   ├── webapp/             # REST API, security, Spring Boot app — WAR (depends on core, cluster)
 │   └── dashboard/          # Angular 22 SPA (standalone project, npm)
 ├── template-docker/        # Dockerfiles + docker-compose
 ├── template-dist/          # deployment scripts (linux/windows)
@@ -20,7 +20,7 @@ template/                   # workspace root
 
 ## Module Dependency Chain
 
-commons → cluster → domain → core → webapp
+commons → domain → core → cluster → webapp
 
 ## Key Invariants
 

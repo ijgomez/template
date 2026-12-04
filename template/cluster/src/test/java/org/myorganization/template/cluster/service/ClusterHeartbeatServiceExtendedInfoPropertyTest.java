@@ -1,5 +1,7 @@
-package org.myorganization.template.core.service;
+package org.myorganization.template.cluster.service;
 
+import org.myorganization.template.core.service.AuditService;
+import org.myorganization.template.core.service.ClusterNodeService;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,11 +36,11 @@ import static org.mockito.Mockito.when;
 
 /**
  * Property-based tests for the extended node information persisted by
- * {@link ClusterNodeService#registerNode()}.
+ * {@link ClusterHeartbeatService#registerNode()}.
  *
  * <p><b>Validates: Requirements 1.2, 1.5, 2.2, 3.2, 3.3, 4.5</b></p>
  */
-class ClusterNodeServiceExtendedInfoPropertyTest {
+class ClusterHeartbeatServiceExtendedInfoPropertyTest {
 
     private static final String[] SENSITIVE_KEY_PATTERNS = {
             "app.PassWord.%d", "db.passwd.%d", "x.SECRET.%d", "auth.Token.%d",
@@ -49,8 +51,8 @@ class ClusterNodeServiceExtendedInfoPropertyTest {
         final ClusterNodeRepository repository = Mockito.mock(ClusterNodeRepository.class);
         final AuditService auditService = Mockito.mock(AuditService.class);
         final NodeEnvironmentProbe probe = Mockito.mock(NodeEnvironmentProbe.class);
-        final ClusterNodeService service = new ClusterNodeService(
-                repository, Mockito.mock(ClusterBlockRepository.class), auditService, probe);
+        final ClusterHeartbeatService service = new ClusterHeartbeatService(repository, auditService, probe);
+        final ClusterNodeService nodeService = new ClusterNodeService(repository, Mockito.mock(ClusterBlockRepository.class));
     }
 
     /** Builds a map with plain entries and sensitive entries whose values are unique. */
@@ -287,7 +289,7 @@ class ClusterNodeServiceExtendedInfoPropertyTest {
         when(f.repository.findById(7L)).thenReturn(Optional.of(node));
 
         // when
-        ClusterNodeDTO dto = f.service.findNodeById(7L);
+        ClusterNodeDTO dto = f.nodeService.findNodeById(7L);
 
         // then
         assertThat(dto.id()).isEqualTo(node.getId());
@@ -330,7 +332,7 @@ class ClusterNodeServiceExtendedInfoPropertyTest {
         when(f.repository.findAll()).thenReturn(nodes);
 
         // when
-        List<ClusterNodeDTO> result = f.service.findAllNodes();
+        List<ClusterNodeDTO> result = f.nodeService.findAllNodes();
 
         // then
         assertThat(result).hasSize(nodes.size());

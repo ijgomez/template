@@ -1,4 +1,4 @@
-package org.myorganization.template.core.service;
+package org.myorganization.template.cluster.service;
 
 import java.util.ArrayList;
 import java.util.List;
