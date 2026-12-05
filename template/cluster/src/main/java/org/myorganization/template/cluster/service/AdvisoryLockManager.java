@@ -1,4 +1,4 @@
-package org.myorganization.template.core.service;
+package org.myorganization.template.cluster.service;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

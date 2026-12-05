@@ -1,6 +1,5 @@
 package org.myorganization.template.cluster.service;
 
-import org.myorganization.template.core.service.AdvisoryLockManager;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
