@@ -14,10 +14,15 @@ import org.myorganization.template.cluster.HeartbeatClusterService;
 import org.myorganization.template.core.helper.NodePropertiesJsonCodec;
 import org.myorganization.template.core.helper.SensitivePropertyMasker;
 import org.myorganization.template.core.node.NodeEnvironmentProbe;
+import org.myorganization.template.core.repository.ClusterJobRepository;
 import org.myorganization.template.core.repository.ClusterNodeRepository;
+import org.myorganization.template.core.repository.ClusterTaskRepository;
 import org.myorganization.template.core.service.AuditService;
 import org.myorganization.template.domain.dto.AuditLogEntry;
+import org.myorganization.template.domain.entity.ClusterJob;
+import org.myorganization.template.domain.entity.ClusterJobPK;
 import org.myorganization.template.domain.entity.ClusterNode;
+import org.myorganization.template.domain.entity.ClusterTask;
 import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.domain.enums.NodeStatus;
 import org.myorganization.template.domain.enums.OperationType;
@@ -43,8 +48,14 @@ public class ClusterHeartbeatService implements HeartbeatClusterService {
     private static final long DEAD_NODE_TIMEOUT_MINUTES = 5;
     private static final String CLUSTER_NODE = "ClusterNode";
     private static final String SYSTEM_USER = "SYSTEM";
+    private static final String NODES_TASK = "NODOS";
+    private static final String NODES_TASK_DESCRIPTION =
+            "Gestión de nodos del clúster (heartbeat, detección de nodos caídos, elección de master)";
+    private static final int DEFAULT_PRIORITY = 1;
 
     private final ClusterNodeRepository clusterNodeRepository;
+    private final ClusterTaskRepository clusterTaskRepository;
+    private final ClusterJobRepository clusterJobRepository;
     private final AuditService auditService;
     private final NodeEnvironmentProbe environmentProbe;
 
@@ -70,6 +81,7 @@ public class ClusterHeartbeatService implements HeartbeatClusterService {
                     existingNode.setLastModifiedAt(now);
                     applyExtendedInfo(existingNode);
                     clusterNodeRepository.save(existingNode);
+                    assignNodesTask(existingNode);
                     log.info("Cluster node re-registered: hostname={}", hostname);
                     auditService.log(new AuditLogEntry(
                             SYSTEM_USER, OperationType.UPDATE, AuditSection.CLUSTER,
@@ -88,6 +100,7 @@ public class ClusterHeartbeatService implements HeartbeatClusterService {
                     newNode.setStartedAt(now);
                     applyExtendedInfo(newNode);
                     ClusterNode saved = clusterNodeRepository.save(newNode);
+                    assignNodesTask(saved);
                     log.info("Cluster node registered: hostname={}", hostname);
                     auditService.log(new AuditLogEntry(
                             SYSTEM_USER, OperationType.CREATE, AuditSection.CLUSTER,
@@ -183,6 +196,34 @@ public class ClusterHeartbeatService implements HeartbeatClusterService {
     // =====================================================================
     // Private helpers
     // =====================================================================
+
+    /** Associates the node with the NODOS task (priority 1, enabled) if not already associated. */
+    private void assignNodesTask(ClusterNode node) {
+        ClusterTask task = clusterTaskRepository.findByName(NODES_TASK).orElseGet(this::createNodesTask);
+        ClusterJobPK pk = new ClusterJobPK(node.getId(), task.getId());
+        if (clusterJobRepository.existsById(pk)) {
+            return;
+        }
+        ClusterJob job = new ClusterJob();
+        job.setId(pk);
+        job.setClusterNode(node);
+        job.setClusterTask(task);
+        job.setPriority(DEFAULT_PRIORITY);
+        job.setEnabled(Boolean.TRUE);
+        clusterJobRepository.save(job);
+        log.info("Cluster node {} associated to task {} with priority {}", node.getHostname(), NODES_TASK, DEFAULT_PRIORITY);
+    }
+
+    private ClusterTask createNodesTask() {
+        ClusterTask task = new ClusterTask();
+        task.setName(NODES_TASK);
+        task.setDescription(NODES_TASK_DESCRIPTION);
+        task.setNodes(1);
+        task.setMinNodes(1);
+        ClusterTask saved = clusterTaskRepository.save(task);
+        log.info("Cluster task {} not found; created", NODES_TASK);
+        return saved;
+    }
 
     /** Applies processors, filesystem and masked properties (registration only). */
     private void applyExtendedInfo(ClusterNode node) {

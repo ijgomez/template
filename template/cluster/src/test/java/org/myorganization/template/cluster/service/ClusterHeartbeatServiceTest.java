@@ -63,6 +63,10 @@ class ClusterHeartbeatServiceTest {
     private ClusterNodeRepository clusterNodeRepository;
 
     @Mock
+    private org.myorganization.template.core.repository.ClusterTaskRepository clusterTaskRepository;
+    @Mock
+    private org.myorganization.template.core.repository.ClusterJobRepository clusterJobRepository;
+    @Mock
     private AuditService auditService;
 
     @Mock
@@ -72,7 +76,14 @@ class ClusterHeartbeatServiceTest {
 
     @BeforeEach
     void setUp() {
-        clusterNodeService = new ClusterHeartbeatService(clusterNodeRepository, auditService, environmentProbe);
+        clusterNodeService = new ClusterHeartbeatService(clusterNodeRepository, clusterTaskRepository,
+                clusterJobRepository, auditService, environmentProbe);
+        lenient().when(clusterTaskRepository.save(any(org.myorganization.template.domain.entity.ClusterTask.class)))
+                .thenAnswer(inv -> {
+                    org.myorganization.template.domain.entity.ClusterTask t = inv.getArgument(0);
+                    t.setId(1L);
+                    return t;
+                });
     }
 
     @Nested
@@ -272,6 +283,46 @@ class ClusterHeartbeatServiceTest {
                     .containsEntry("API_TOKEN", SensitivePropertyMasker.MASKED_VALUE);
             assertThat(saved.getJvmProperties()).doesNotContain(SECRET_VALUE);
             assertThat(saved.getEnvironmentProperties()).doesNotContain(SECRET_VALUE);
+        }
+
+        @Test
+        @DisplayName("registerNode associates the node to the NODOS task with priority 1 and enabled")
+        void registerAssignsNodesTask() {
+            stubProbe(2, new NodeEnvironmentProbe.FileSystemSpace(10L, 5L, 4L, "fs"));
+            org.myorganization.template.domain.entity.ClusterTask task =
+                    new org.myorganization.template.domain.entity.ClusterTask();
+            task.setId(7L);
+            when(clusterTaskRepository.findByName("NODOS")).thenReturn(Optional.of(task));
+            registerNewAndCapture();
+            ArgumentCaptor<org.myorganization.template.domain.entity.ClusterJob> captor =
+                    ArgumentCaptor.forClass(org.myorganization.template.domain.entity.ClusterJob.class);
+            verify(clusterJobRepository).save(captor.capture());
+            assertThat(captor.getValue().getId().getClusterNodeId()).isEqualTo(10L);
+            assertThat(captor.getValue().getId().getClusterTaskId()).isEqualTo(7L);
+            assertThat(captor.getValue().getPriority()).isEqualTo(1);
+            assertThat(captor.getValue().getEnabled()).isTrue();
+        }
+
+        @Test
+        @DisplayName("registerNode creates the NODOS task when it does not exist")
+        void registerCreatesNodesTaskWhenMissing() {
+            stubProbe(2, new NodeEnvironmentProbe.FileSystemSpace(10L, 5L, 4L, "fs"));
+            when(clusterTaskRepository.findByName("NODOS")).thenReturn(Optional.empty());
+            when(clusterTaskRepository.save(any(org.myorganization.template.domain.entity.ClusterTask.class)))
+                    .thenAnswer(inv -> {
+                        org.myorganization.template.domain.entity.ClusterTask t = inv.getArgument(0);
+                        t.setId(9L);
+                        return t;
+                    });
+            registerNewAndCapture();
+            ArgumentCaptor<org.myorganization.template.domain.entity.ClusterTask> captor =
+                    ArgumentCaptor.forClass(org.myorganization.template.domain.entity.ClusterTask.class);
+            verify(clusterTaskRepository).save(captor.capture());
+            assertThat(captor.getValue().getName()).isEqualTo("NODOS");
+            ArgumentCaptor<org.myorganization.template.domain.entity.ClusterJob> job =
+                    ArgumentCaptor.forClass(org.myorganization.template.domain.entity.ClusterJob.class);
+            verify(clusterJobRepository).save(job.capture());
+            assertThat(job.getValue().getId().getClusterTaskId()).isEqualTo(9L);
         }
 
         @Test

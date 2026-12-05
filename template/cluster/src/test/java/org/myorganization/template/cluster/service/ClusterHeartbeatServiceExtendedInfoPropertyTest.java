@@ -51,7 +51,18 @@ class ClusterHeartbeatServiceExtendedInfoPropertyTest {
         final ClusterNodeRepository repository = Mockito.mock(ClusterNodeRepository.class);
         final AuditService auditService = Mockito.mock(AuditService.class);
         final NodeEnvironmentProbe probe = Mockito.mock(NodeEnvironmentProbe.class);
-        final ClusterHeartbeatService service = new ClusterHeartbeatService(repository, auditService, probe);
+        final org.myorganization.template.core.repository.ClusterTaskRepository taskRepository =
+                Mockito.mock(org.myorganization.template.core.repository.ClusterTaskRepository.class);
+        final ClusterHeartbeatService service = new ClusterHeartbeatService(repository, taskRepository,
+                Mockito.mock(org.myorganization.template.core.repository.ClusterJobRepository.class), auditService, probe);
+        {
+            Mockito.when(taskRepository.save(Mockito.any(org.myorganization.template.domain.entity.ClusterTask.class)))
+                    .thenAnswer(inv -> {
+                        org.myorganization.template.domain.entity.ClusterTask t = inv.getArgument(0);
+                        t.setId(1L);
+                        return t;
+                    });
+        }
         final ClusterNodeService nodeService = new ClusterNodeService(repository, Mockito.mock(ClusterBlockRepository.class));
     }
 
