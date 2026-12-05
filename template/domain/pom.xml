@@ -47,6 +47,13 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
+        <!-- Testing: reglas de arquitectura -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>1.5.0</version>
+            <scope>test</scope>
+        </dependency>
         <!-- Testing: pruebas de integración de la migración Liquibase (*IT) -->
         <dependency>
             <groupId>org.liquibase</groupId>
