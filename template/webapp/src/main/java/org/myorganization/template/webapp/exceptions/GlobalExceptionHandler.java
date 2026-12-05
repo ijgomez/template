@@ -13,8 +13,6 @@ import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.MethodNotAllowedException;
 import org.myorganization.template.domain.exception.ReportExportException;
 import org.myorganization.template.domain.exception.ValidationException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -29,6 +27,7 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Global exception handler for the REST API.
@@ -42,10 +41,9 @@ import jakarta.servlet.http.HttpServletRequest;
  * same JSON format. A catch-all handler guarantees that any remaining unexpected
  * exception returns a generic 500 without leaking internal details (SEC-10).
  */
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
-
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     private static final String GENERIC_ERROR_MESSAGE = "An unexpected internal error occurred";
 

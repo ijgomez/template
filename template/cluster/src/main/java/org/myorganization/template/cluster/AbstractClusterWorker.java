@@ -1,9 +1,8 @@
 package org.myorganization.template.cluster;
 
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Abstract base class for cluster-governed tasks.
@@ -23,9 +22,8 @@ import org.slf4j.LoggerFactory;
  * Subclasses must implement {@link #handleExecute()} and {@link #getTaskName()},
  * and provide the required port implementations via constructor injection.
  */
+@Slf4j
 public abstract class AbstractClusterWorker {
-
-    private static final Logger log = LoggerFactory.getLogger(AbstractClusterWorker.class);
 
     private final ClusterWorkerTaskPort taskPort;
     private final ClusterWorkerLockPort lockPort;

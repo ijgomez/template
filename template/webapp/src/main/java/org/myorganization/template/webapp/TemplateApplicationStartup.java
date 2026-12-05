@@ -12,8 +12,6 @@ import org.myorganization.template.domain.dto.AuditLogEntry;
 import org.myorganization.template.domain.entity.ClusterNode;
 import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.domain.enums.OperationType;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.config.CronTask;
@@ -23,6 +21,7 @@ import org.springframework.scheduling.config.ScheduledTask;
 import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.scheduling.config.Task;
 import org.springframework.stereotype.Component;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Executes startup tasks after the application context is fully initialized.
@@ -33,10 +32,9 @@ import org.springframework.stereotype.Component;
  *   <li>Records an audit log entry indicating the instance has started</li>
  * </ul>
  */
+@Slf4j
 @Component
 public class TemplateApplicationStartup {
-
-    private static final Logger log = LoggerFactory.getLogger(TemplateApplicationStartup.class);
 
     private final ScheduledTaskHolder scheduledTaskHolder;
     private final ClusterNodeRepository clusterNodeRepository;
