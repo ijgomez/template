@@ -15,7 +15,8 @@ import org.springframework.web.servlet.resource.PathResourceResolver;
  * CSS, JSON, images, i18n files, etc.) and falls back to {@code index.html} for any other
  * path, letting the Angular router resolve it on the client.
  * <p>
- * Web services ({@code /api/**} and {@code /actuator/**}) are never routed here: they are
+ * Web services ({@code /api/**}, {@code /actuator/**} and the Apache CXF SOAP/REST
+ * endpoints under {@code /services/**}) are never routed here: they are
  * handled by their controllers and are excluded from the fallback so a missing path does
  * not return the SPA shell.
  */
@@ -48,7 +49,8 @@ public class SpaWebMvcConfig implements WebMvcConfigurer {
             }
             // Do not serve the SPA shell for API or actuator paths; they are web services
             // and must answer with their own status (404, 406...) instead of the Angular app.
-            if (isServicePath(resourcePath, "api") || isServicePath(resourcePath, "actuator")) {
+            if (isServicePath(resourcePath, "api") || isServicePath(resourcePath, "actuator")
+                    || isServicePath(resourcePath, "services")) {
                 return null;
             }
             return index.exists() && index.isReadable() ? index : null;

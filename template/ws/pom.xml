@@ -38,6 +38,23 @@
             </exclusions>
         </dependency>
 
+        <!-- Apache CXF (JAX-RS): mismo bus CXF que JAX-WS, expone REST bajo /services -->
+        <dependency>
+            <groupId>org.apache.cxf</groupId>
+            <artifactId>cxf-spring-boot-starter-jaxrs</artifactId>
+            <version>${cxf.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-tomcat</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Proveedor JSON (Jackson) para JAX-RS -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.jakarta.rs</groupId>
+            <artifactId>jackson-jakarta-rs-json-provider</artifactId>
+        </dependency>
         <!-- Testing: Spring Boot Test -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
