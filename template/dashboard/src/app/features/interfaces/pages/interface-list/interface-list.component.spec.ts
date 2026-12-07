@@ -356,11 +356,7 @@ describe('InterfaceListComponent', () => {
       component.exportCsv();
 
       const blob = createObjectURL.mock.calls[0][0] as Blob;
-      const content = await new Promise<string>((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.readAsText(blob);
-      });
+      const content = await blob.text();
       expect(content).toContain('"Gateway, main"');
       expect(content).toContain('"Say ""hi"""');
     });

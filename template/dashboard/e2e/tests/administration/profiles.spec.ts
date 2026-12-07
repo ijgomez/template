@@ -300,7 +300,9 @@ test.describe.serial('Profiles segregation of duties', () => {
     expect(response.status()).toBe(200);
     const updated = (await response.json()) as { description: string; actionIds: number[] };
     expect(updated.description).toBe('Descripción editada sin tocar las acciones');
-    expect(updated.actionIds.sort()).toEqual([...writerProfileActionIds].sort());
+    expect([...updated.actionIds].sort((a, b) => a - b)).toEqual(
+      [...writerProfileActionIds].sort((a, b) => a - b),
+    );
   });
 
   test('TC-PRO-10 should allow creating a profile with actions when PROFILE_GRANT is present', async ({

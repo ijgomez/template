@@ -13,6 +13,7 @@ import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.MethodNotAllowedException;
 import org.myorganization.template.domain.exception.ReportExportException;
 import org.myorganization.template.domain.exception.ValidationException;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -108,7 +109,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      * @return 400 Bad Request
      */
     @Override
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
+    protected @Nullable ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
                                                                   HttpHeaders headers, HttpStatusCode status,
                                                                   WebRequest request) {
         String message = ex.getBindingResult().getFieldErrors().stream()
@@ -241,7 +242,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      * @return a response with the standardized error body
      */
     @Override
-	public ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
+	public @Nullable ResponseEntity<Object> handleExceptionInternal(Exception ex, @Nullable Object body, HttpHeaders headers,
                                                             HttpStatusCode statusCode, WebRequest request) {
         HttpStatus status = HttpStatus.resolve(statusCode.value());
         if (status == null) {

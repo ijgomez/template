@@ -28,6 +28,22 @@ function buildNode(overrides: Partial<ClusterNode> = {}): ClusterNode {
   };
 }
 
+/** Returns the hostnames of the given nodes, in order. */
+function hostnames(list: ClusterNode[]): string[] {
+  return list.map((n) => n.hostname);
+}
+/** Adds the extended-info fields (processors, file system, JVM and environment) to a node. */
+function withExtendedInfo(n: ClusterNode): ClusterNode {
+  return {
+    ...n,
+    processors: 8,
+    fsTotalSpace: 500_000_000_000,
+    fsFreeSpace: 200_000_000_000,
+    fsUsableSpace: 150_000_000_000,
+    jvmProperties: { 'java.version': '21' },
+    environmentProperties: { PATH: '/usr/bin' },
+  };
+}
 /**
  * Behavior tests for NodeListComponent covering the filters, pagination,
  * sorting, master designation flow, CSV export and the rendered toolbar,
@@ -184,15 +200,7 @@ describe('NodeListComponent (behavior)', () => {
       component.exportCsv();
 
       component.allNodes.set(
-        nodes.map((n) => ({
-          ...n,
-          processors: 8,
-          fsTotalSpace: 500_000_000_000,
-          fsFreeSpace: 200_000_000_000,
-          fsUsableSpace: 150_000_000_000,
-          jvmProperties: { 'java.version': '21' },
-          environmentProperties: { PATH: '/usr/bin' },
-        })),
+        nodes.map(withExtendedInfo),
       );
       await render();
       const rowsWith = rowsText();
@@ -204,7 +212,7 @@ describe('NodeListComponent (behavior)', () => {
 
       component.filterHostname.set('bra');
       await render();
-      expect(component.filteredNodes().map((n) => n.hostname)).toEqual(['bravo']);
+      expect(hostnames(component.filteredNodes())).toEqual(['bravo']);
       expect(consoleError).not.toHaveBeenCalled();
     });
   });
@@ -221,15 +229,15 @@ describe('NodeListComponent (behavior)', () => {
       input.dispatchEvent(new Event('input'));
       await render();
 
-      expect(component.filteredNodes().map((n) => n.hostname)).toEqual(['bravo']);
+      expect(hostnames(component.filteredNodes())).toEqual(['bravo']);
     });
 
     it('should filter by master flag', () => {
       component.filterMaster.set('true');
-      expect(component.filteredNodes().map((n) => n.hostname)).toEqual(['alpha']);
+      expect(hostnames(component.filteredNodes())).toEqual(['alpha']);
 
       component.filterMaster.set('false');
-      expect(component.filteredNodes().map((n) => n.hostname)).toEqual(['bravo', 'charlie']);
+      expect(hostnames(component.filteredNodes())).toEqual(['bravo', 'charlie']);
     });
 
     it('should update the status and master signals from the selects', async () => {
@@ -330,11 +338,11 @@ describe('NodeListComponent (behavior)', () => {
       component.currentPage.set(1);
 
       component.onSort({ column: 'hostname', direction: 'desc' });
-      expect(component.filteredNodes().map((n) => n.hostname)).toEqual(['charlie', 'bravo', 'alpha']);
+      expect(hostnames(component.filteredNodes())).toEqual(['charlie', 'bravo', 'alpha']);
       expect(component.currentPage()).toBe(0);
 
       component.onSort({ column: 'hostname', direction: 'asc' });
-      expect(component.filteredNodes().map((n) => n.hostname)).toEqual(['alpha', 'bravo', 'charlie']);
+      expect(hostnames(component.filteredNodes())).toEqual(['alpha', 'bravo', 'charlie']);
     });
 
     describe('memory columns', () => {
@@ -359,7 +367,7 @@ describe('NodeListComponent (behavior)', () => {
       ])('onSort by %s %s should order numerically', (column, direction, expected) => {
         component.onSort({ column, direction } as Parameters<typeof component.onSort>[0]);
 
-        expect(component.filteredNodes().map((n) => n.hostname)).toEqual(expected);
+        expect(hostnames(component.filteredNodes())).toEqual(expected);
       });
 
       it('should sort a node with zero total memory as 0% free', () => {
@@ -371,14 +379,14 @@ describe('NodeListComponent (behavior)', () => {
         component.onSort({ column: 'freeMemoryPercent', direction: 'asc' });
 
         // delta and charlie are both 0% free; alpha (25%) and bravo (87.5%) follow.
-        expect(component.filteredNodes().map((n) => n.hostname).slice(2)).toEqual(['alpha', 'bravo']);
+        expect(hostnames(component.filteredNodes()).slice(2)).toEqual(['alpha', 'bravo']);
       });
     });
 
     it('onSort without direction should keep the original order', () => {
       component.onSort({ column: 'hostname', direction: '' });
 
-      expect(component.filteredNodes().map((n) => n.hostname)).toEqual(['alpha', 'bravo', 'charlie']);
+      expect(hostnames(component.filteredNodes())).toEqual(['alpha', 'bravo', 'charlie']);
     });
   });
 

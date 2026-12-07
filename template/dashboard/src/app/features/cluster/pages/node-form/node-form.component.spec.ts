@@ -315,8 +315,8 @@ describe('cluster.nodes i18n keys', () => {
   }
 
   it('has the same keys in es.json and en.json under cluster.nodes', () => {
-    const es = flatten(nodesSection(esJson)).sort();
-    const en = flatten(nodesSection(enJson)).sort();
+    const es = flatten(nodesSection(esJson)).sort((a, b) => a.localeCompare(b));
+    const en = flatten(nodesSection(enJson)).sort((a, b) => a.localeCompare(b));
     expect(es).toEqual(en);
   });
 
