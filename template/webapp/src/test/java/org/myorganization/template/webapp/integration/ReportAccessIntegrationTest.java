@@ -3,6 +3,7 @@ package org.myorganization.template.webapp.integration;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.myorganization.template.core.repository.ReportCategoryRepository;
 import org.myorganization.template.core.repository.ReportRepository;
 import org.myorganization.template.core.repository.Profile2ReportRepository;
 import org.myorganization.template.core.repository.ProfileRepository;
@@ -83,6 +84,9 @@ class ReportAccessIntegrationTest {
 
     @Autowired
     private ReportRepository reportRepository;
+
+    @Autowired
+    private ReportCategoryRepository reportCategoryRepository;
 
     @Autowired
     private Profile2ReportRepository profile2ReportRepository;
@@ -247,6 +251,7 @@ class ReportAccessIntegrationTest {
 
     private Report createReport(String name) {
         Report report = new Report();
+        report.setCategory(reportCategoryRepository.findByName("General").orElseThrow());
         report.setName(name);
         report.setDescription("Report created by ReportAccessIntegrationTest");
         return reportRepository.save(report);

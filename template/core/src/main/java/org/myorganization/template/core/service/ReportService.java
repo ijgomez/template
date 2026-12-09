@@ -285,6 +285,8 @@ public class ReportService {
                 entity.getId(),
                 entity.getName(),
                 entity.getDescription(),
+                entity.getCategory() != null ? entity.getCategory().getId() : null,
+                entity.getCategory() != null ? entity.getCategory().getName() : null,
                 entity.getCreatedAt(),
                 entity.getLastModifiedAt()
         );

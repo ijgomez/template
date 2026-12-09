@@ -431,6 +431,7 @@ describe('LayoutComponent', () => {
   });
 
   it('should define the complete navigation structure', () => {
+    component.userReports.set([{ id: 1, name: 'R1', description: '', categoryName: 'General' }]);
     expect(component.computedNavItems().length).toBe(4); // Dashboard, Reports, Interfaces, Administration
     expect(component.computedNavItems()[0].labelKey).toBe('menu.dashboard');
     expect(component.computedNavItems()[1].labelKey).toBe('menu.reports');
@@ -438,8 +439,34 @@ describe('LayoutComponent', () => {
     expect(component.computedNavItems()[3].labelKey).toBe('menu.administration');
   });
 
+  it('should hide the reports menu when the user has no reports', () => {
+    component.userReports.set([]);
+    expect(component.computedNavItems().map((i) => i.labelKey)).not.toContain('menu.reports');
+  });
+
+  it('should list reports directly when all of them share one category', () => {
+    component.userReports.set([
+      { id: 1, name: 'R1', description: '', categoryName: 'General' },
+      { id: 2, name: 'R2', description: '', categoryName: 'General' },
+    ]);
+    const reports = component.computedNavItems().find((i) => i.labelKey === 'menu.reports')!;
+    expect(reports.children!.map((c) => c.labelKey)).toEqual(['R1', 'R2']);
+    expect(reports.children!.every((c) => !c.children)).toBe(true);
+  });
+
+  it('should show categories first and their reports below when there are several categories', () => {
+    component.userReports.set([
+      { id: 1, name: 'R1', description: '', categoryName: 'Ventas' },
+      { id: 2, name: 'R2', description: '', categoryName: 'General' },
+      { id: 3, name: 'R3', description: '', categoryName: 'Ventas' },
+    ]);
+    const reports = component.computedNavItems().find((i) => i.labelKey === 'menu.reports')!;
+    expect(reports.children!.map((c) => c.labelKey)).toEqual(['General', 'Ventas']);
+    expect(reports.children![1].children!.map((c) => c.labelKey)).toEqual(['R1', 'R3']);
+  });
+
   it('should have correct navigation hierarchy for Administration', () => {
-    const admin = component.computedNavItems()[3];
+    const admin = component.computedNavItems().find((i) => i.labelKey === 'menu.administration')!;
     expect(admin.children?.length).toBe(4); // Security, Parameters, Audit, Cluster
 
     const security = admin.children?.[0];

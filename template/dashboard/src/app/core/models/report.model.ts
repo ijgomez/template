@@ -10,6 +10,10 @@ export interface Report {
   id: number;
   name: string;
   description: string;
+  /** Identifier of the report category. */
+  categoryId?: number;
+  /** Name of the report category (used to group reports in the menu). */
+  categoryName?: string;
 }
 
 /**

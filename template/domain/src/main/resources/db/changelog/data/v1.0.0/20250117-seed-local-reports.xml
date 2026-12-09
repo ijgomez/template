@@ -9,6 +9,7 @@
     <!-- Context: local (only applied in local development environment) -->
 
     <changeSet id="20250117-seed-local-reports" author="template" labels="v1.0.0" context="local">
+        <validCheckSum>ANY</validCheckSum>
 
         <preConditions onFail="MARK_RAN">
             <tableExists tableName="report"/>
@@ -21,53 +22,62 @@
             <column name="id" valueSequenceNext="report_seq"/>
             <column name="name" value="Informe de actividad mensual"/>
             <column name="description" value="Resumen de la actividad de usuarios agrupada por mes"/>
+            <column name="category_fk" valueComputed="(SELECT id FROM report_category WHERE name = 'General')"/>
         </insert>
 
         <insert tableName="report">
             <column name="id" valueSequenceNext="report_seq"/>
             <column name="name" value="Resumen de accesos"/>
             <column name="description" value="Accesos al sistema por usuario y periodo"/>
+            <column name="category_fk" valueComputed="(SELECT id FROM report_category WHERE name = 'General')"/>
         </insert>
 
         <insert tableName="report">
             <column name="id" valueSequenceNext="report_seq"/>
             <column name="name" value="Estadísticas de uso del sistema"/>
             <column name="description" value="Métricas de uso de las funcionalidades del sistema"/>
+            <column name="category_fk" valueComputed="(SELECT id FROM report_category WHERE name = 'General')"/>
         </insert>
 
         <insert tableName="report">
             <column name="id" valueSequenceNext="report_seq"/>
             <column name="name" value="Informe de errores"/>
             <column name="description" value="Errores registrados en el sistema por periodo"/>
+            <column name="category_fk" valueComputed="(SELECT id FROM report_category WHERE name = 'General')"/>
         </insert>
 
         <insert tableName="report">
             <column name="id" valueSequenceNext="report_seq"/>
             <column name="name" value="Consumo de interfaces"/>
             <column name="description" value="Operaciones IN/OUT por interfaz y periodo"/>
+            <column name="category_fk" valueComputed="(SELECT id FROM report_category WHERE name = 'General')"/>
         </insert>
 
         <insert tableName="report">
             <column name="id" valueSequenceNext="report_seq"/>
             <column name="name" value="Informe de seguridad"/>
             <column name="description" value="Eventos de seguridad y accesos no autorizados"/>
+            <column name="category_fk" valueComputed="(SELECT id FROM report_category WHERE name = 'General')"/>
         </insert>
 
         <insert tableName="report">
             <column name="id" valueSequenceNext="report_seq"/>
             <column name="name" value="Estado del cluster"/>
             <column name="description" value="Estado y rendimiento de los nodos del cluster"/>
+            <column name="category_fk" valueComputed="(SELECT id FROM report_category WHERE name = 'General')"/>
         </insert>
 
         <insert tableName="report">
             <column name="id" valueSequenceNext="report_seq"/>
             <column name="name" value="Informe de auditoría"/>
             <column name="description" value="Registro completo de operaciones auditadas"/>
+            <column name="category_fk" valueComputed="(SELECT id FROM report_category WHERE name = 'General')"/>
         </insert>
 
     </changeSet>
 
     <changeSet id="20250117-seed-local-admin-reports" author="template" labels="v1.0.0" context="local">
+        <validCheckSum>ANY</validCheckSum>
 
         <preConditions onFail="MARK_RAN">
             <tableExists tableName="user2report"/>

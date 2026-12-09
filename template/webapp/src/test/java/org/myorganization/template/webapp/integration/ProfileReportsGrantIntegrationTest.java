@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.myorganization.template.core.repository.Profile2ReportRepository;
 import org.myorganization.template.core.repository.ProfileRepository;
+import org.myorganization.template.core.repository.ReportCategoryRepository;
 import org.myorganization.template.core.repository.ReportRepository;
 import org.myorganization.template.domain.entity.Report;
 import org.myorganization.template.webapp.security.JwtTokenProvider;
@@ -81,6 +82,9 @@ class ProfileReportsGrantIntegrationTest {
 
     @Autowired
     private ReportRepository reportRepository;
+
+    @Autowired
+    private ReportCategoryRepository reportCategoryRepository;
 
     @Autowired
     private Profile2ReportRepository profile2ReportRepository;
@@ -179,6 +183,7 @@ class ProfileReportsGrantIntegrationTest {
 
     private Report createReport() {
         Report report = new Report();
+        report.setCategory(reportCategoryRepository.findByName("General").orElseThrow());
         report.setName(uniqueName("Report"));
         report.setDescription("Report created by ProfileReportsGrantIntegrationTest");
         return reportRepository.save(report);

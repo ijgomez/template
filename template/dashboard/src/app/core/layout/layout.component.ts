@@ -136,13 +136,7 @@ export class LayoutComponent implements OnInit {
   /** Dynamic nav items computed with user reports as children of "Informes". */
   readonly computedNavItems = computed<NavItem[]>(() => {
     const reports = this.userReports();
-    const reportChildren: NavItem[] = reports.map((r) => ({
-      labelKey: r.name,
-      icon: 'file-earmark-text',
-      route: `/reports/${r.id}`,
-      actions: ['REPORT_READ'],
-      isRawLabel: true,
-    }));
+    const reportsItem = this.buildReportsNavItem(reports);
 
     return [
       {
@@ -151,13 +145,7 @@ export class LayoutComponent implements OnInit {
         route: '/dashboard',
         actions: ['DASHBOARD_READ'],
       },
-      {
-        labelKey: 'menu.reports',
-        icon: 'file-earmark-bar-graph',
-        actions: ['REPORT_READ'],
-        children: reportChildren.length > 0 ? reportChildren : undefined,
-        route: reportChildren.length === 0 ? '/reports' : undefined,
-      },
+      ...(reportsItem ? [reportsItem] : []),
       {
         labelKey: 'menu.interfaces',
         icon: 'diagram-3',
@@ -250,6 +238,51 @@ export class LayoutComponent implements OnInit {
       },
     ];
   });
+
+  /**
+   * Builds the "Informes" menu entry from the user's reports:
+   * - no reports: no entry;
+   * - a single category: the reports listed directly;
+   * - several categories: categories first, each with its reports.
+   */
+  private buildReportsNavItem(reports: Report[]): NavItem | null {
+    if (reports.length === 0) {
+      return null;
+    }
+    const toLeaf = (r: Report): NavItem => ({
+      labelKey: r.name,
+      icon: 'file-earmark-text',
+      route: `/reports/${r.id}`,
+      actions: ['REPORT_READ'],
+      isRawLabel: true,
+    });
+
+    const groups = new Map<string, Report[]>();
+    for (const report of reports) {
+      const category = report.categoryName ?? '';
+      groups.set(category, [...(groups.get(category) ?? []), report]);
+    }
+
+    const children: NavItem[] =
+      groups.size <= 1
+        ? reports.map(toLeaf)
+        : [...groups.entries()]
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([category, items]) => ({
+              labelKey: category,
+              icon: 'folder',
+              actions: ['REPORT_READ'],
+              isRawLabel: true,
+              children: items.map(toLeaf),
+            }));
+
+    return {
+      labelKey: 'menu.reports',
+      icon: 'file-earmark-bar-graph',
+      actions: ['REPORT_READ'],
+      children,
+    };
+  }
 
   ngOnInit(): void {
     const saved = localStorage.getItem(LayoutComponent.STORAGE_KEY);

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261130-add-report-category-fk" author="template" labels="v2.0.0">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists schemaName="${schemaName}" tableName="report" columnName="category_fk"/>
+            </not>
+        </preConditions>
+        <comment>Añade la categoría a los informes y asigna "General" a los existentes</comment>
+        <addColumn schemaName="${schemaName}" tableName="report">
+            <column name="category_fk" type="BIGINT"/>
+        </addColumn>
+        <sql>
+            UPDATE ${schemaName}.report
+            SET category_fk = (SELECT c.id FROM ${schemaName}.report_category c WHERE c.name = 'General')
+            WHERE category_fk IS NULL;
+        </sql>
+        <addNotNullConstraint schemaName="${schemaName}" tableName="report"
+                              columnName="category_fk" columnDataType="BIGINT"/>
+        <addForeignKeyConstraint baseTableSchemaName="${schemaName}" referencedTableSchemaName="${schemaName}"
+                                 baseTableName="report" baseColumnNames="category_fk"
+                                 referencedTableName="report_category" referencedColumnNames="id"
+                                 constraintName="report_report_category_FK"/>
+        <createIndex schemaName="${schemaName}" tablespace="${tablespaceIndex}" tableName="report"
+                     indexName="report_category_fk_IDX">
+            <column name="category_fk"/>
+        </createIndex>
+        <rollback>
+            <dropColumn schemaName="${schemaName}" tableName="report" columnName="category_fk"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

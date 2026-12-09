@@ -62,8 +62,8 @@ class ReportControllerTest {
         mockUserLookup("testuser", 1L);
 
         List<ReportDTO> reports = List.of(
-                new ReportDTO(1L, "Sales Report", "Monthly sales", OffsetDateTime.now(), OffsetDateTime.now()),
-                new ReportDTO(2L, "Inventory Report", "Stock levels", OffsetDateTime.now(), OffsetDateTime.now())
+                new ReportDTO(1L, "Sales Report", "Monthly sales", 1L, "General", OffsetDateTime.now(), OffsetDateTime.now()),
+                new ReportDTO(2L, "Inventory Report", "Stock levels", 1L, "General", OffsetDateTime.now(), OffsetDateTime.now())
         );
         when(reportService.findByUser(1L)).thenReturn(reports);
 

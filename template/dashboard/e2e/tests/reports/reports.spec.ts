@@ -305,7 +305,7 @@ test.describe.serial('Reports access control (SEC-08)', () => {
     await loginPage.login(readerUser, password);
     await page.waitForURL((url) => !url.pathname.endsWith('/login'));
 
-    await expect(page.getByTestId('nav-menu.reports')).toBeVisible();
+    await expect(page.getByTestId('nav-menu.reports')).toHaveCount(0);
     await expect(page.getByTestId('nav-Informe de actividad mensual')).toHaveCount(0);
   });
 
