@@ -46,7 +46,7 @@ public class AuthService {
     private final TokenProvider tokenProvider;
     private final AuditService auditService;
 
-    @Value("${jwt.refresh-token-expiration:604800000}")
+    @Value("${template.jwt.refresh-token-expiration:604800000}")
     private final long refreshTokenExpiration;
 
     /**

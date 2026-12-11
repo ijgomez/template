@@ -34,10 +34,10 @@ public class LoginAttemptService {
 
     private final UserRepository userRepository;
 
-    @Value("${auth.login-attempts.max-attempts:5}")
+    @Value("${template.auth.login-attempts.max-attempts:5}")
     private final int maxAttempts;
 
-    @Value("${auth.login-attempts.lockout-minutes:15}")
+    @Value("${template.auth.login-attempts.lockout-minutes:15}")
     private final long lockoutMinutes;
 
     /**

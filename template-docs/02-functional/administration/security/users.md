@@ -510,7 +510,7 @@ Datos de referencia consumidos por el formulario y los filtros:
 - La eliminación es irreversible y siempre requiere confirmación explícita del usuario.
 - El check *Bloqueada* es bidireccional: marcarlo aplica un bloqueo administrativo indefinido y desmarcarlo lo revoca; en modo detalle permanece deshabilitado (solo lectura).
 - El desbloqueo manual limpia también el bloqueo temporal vigente y el contador de intentos fallidos, devolviendo la cuenta a su estado activo.
-- El bloqueo temporal se activa automáticamente tras `auth.login-attempts.max-attempts` (por defecto 5) intentos fallidos consecutivos y dura `auth.login-attempts.lockout-minutes` (por defecto 15) minutos.
+- El bloqueo temporal se activa automáticamente tras `template.auth.login-attempts.max-attempts` (por defecto 5) intentos fallidos consecutivos y dura `template.auth.login-attempts.lockout-minutes` (por defecto 15) minutos.
 
 ---
 
@@ -568,7 +568,7 @@ Definidos en `dashboard/e2e/fixtures/test-data.ts`: `testUsers.valid` (credencia
 - Los casos E2E de listar, buscar, crear, editar, eliminar y exportar requieren el backend de integración levantado (por defecto en `http://localhost:8080`) con al menos un perfil de referencia disponible.
 - Los casos de creación y edición insertan un registro en el backend por ejecución; el caso de eliminación borra el usuario que él mismo crea.
 - La exportación a CSV depende de que existan filas que cumplan los filtros activos; en caso contrario se notifica que no hay datos que exportar.
-- El caso de bloqueo temporal (TC-USR-13) depende de la configuración `auth.login-attempts.max-attempts` del backend (por defecto 5, ajustable con `E2E_LOGIN_MAX_ATTEMPTS` en el entorno E2E).
+- El caso de bloqueo temporal (TC-USR-13) depende de la configuración `template.auth.login-attempts.max-attempts` del backend (por defecto 5, ajustable con `E2E_LOGIN_MAX_ATTEMPTS` en el entorno E2E).
 
 ### 4.6. Casos de prueba detallados (TCY-USR)
 
@@ -714,7 +714,7 @@ Precondición del ciclo: usuario administrador `{{ADMIN_USER}}` con `USER_READ` 
 #### TC-USR-13 · Bloqueo temporal de cuenta por intentos fallidos
 
 - **Versión:** 1.0 · **Prioridad:** Alta · **Tipo:** Seguridad, Funcional, E2E · **Traza:** RF-USR-9 (AC9.1–AC9.4), RNF-USR-6 · **Independiente:** Sí (crea su propio usuario) · **Dependencias:** ninguna
-- **Setup:** login con `{{ADMIN_USER}}`; crear previamente un usuario con credenciales conocidas (`e2e_user_{{UNIQUE}}` / `Test1234!`). `N` = `auth.login-attempts.max-attempts` (por defecto 5; en E2E, `E2E_LOGIN_MAX_ATTEMPTS`).
+- **Setup:** login con `{{ADMIN_USER}}`; crear previamente un usuario con credenciales conocidas (`e2e_user_{{UNIQUE}}` / `Test1234!`). `N` = `template.auth.login-attempts.max-attempts` (por defecto 5; en E2E, `E2E_LOGIN_MAX_ATTEMPTS`).
 - **Teardown:** eliminar `e2e_user_{{UNIQUE}}` (el borrado elimina también el estado de bloqueo asociado).
 
 | # | Acción                                                                                                              | Resultado esperado                                                                            |

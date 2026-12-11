@@ -57,8 +57,8 @@ public class JwtTokenProvider implements TokenProvider {
     private final long accessTokenExpiration;
 
     public JwtTokenProvider(
-            @Value("${jwt.secret}") String secret,
-            @Value("${jwt.access-token-expiration:900000}") long accessTokenExpiration) {
+            @Value("${template.jwt.secret}") String secret,
+            @Value("${template.jwt.access-token-expiration:900000}") long accessTokenExpiration) {
         this.secretKey = Keys.hmacShaKeyFor(validateSecret(secret));
         this.accessTokenExpiration = accessTokenExpiration;
     }
@@ -67,20 +67,20 @@ public class JwtTokenProvider implements TokenProvider {
      * Validates the configured signing secret, so the application fails fast at startup
      * instead of silently signing tokens with an insecure key.
      *
-     * @param secret raw value read from the {@code jwt.secret} property
+     * @param secret raw value read from the {@code template.jwt.secret} property
      * @return the secret bytes to use as HMAC key
      * @throws IllegalStateException if the secret is missing, too short or the known default
      */
     private static byte[] validateSecret(String secret) {
         if (secret == null || secret.isBlank() || INSECURE_DEFAULT_SECRET.equals(secret)) {
             throw new IllegalStateException(
-                    "Insecure 'jwt.secret': provide your own value through the JWT_SECRET environment variable. "
+                    "Insecure 'template.jwt.secret': provide your own value through the JWT_SECRET environment variable. "
                             + "The default secret shipped in the repository is not allowed.");
         }
         byte[] secretBytes = secret.getBytes(StandardCharsets.UTF_8);
         if (secretBytes.length < MIN_SECRET_BYTES) {
             throw new IllegalStateException(
-                    "Invalid 'jwt.secret': it must be at least " + MIN_SECRET_BYTES
+                    "Invalid 'template.jwt.secret': it must be at least " + MIN_SECRET_BYTES
                             + " bytes long to be usable as an HS256 key.");
         }
         return secretBytes;

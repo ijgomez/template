@@ -120,9 +120,9 @@ public class SecurityConfig {
     /** Browser features the SPA does not use are disabled for the page and any embedded content. */
     static final String PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
 
-    @Value("${cors.allowed-origins:http://localhost:4200}")
+    @Value("${template.cors.allowed-origins:http://localhost:4200}")
     private List<String> allowedOrigins;
-    @Value("${security.content-security-policy:" + DEFAULT_CONTENT_SECURITY_POLICY + "}")
+    @Value("${template.security.content-security-policy:" + DEFAULT_CONTENT_SECURITY_POLICY + "}")
     private String contentSecurityPolicy = DEFAULT_CONTENT_SECURITY_POLICY;
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;

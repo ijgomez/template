@@ -72,11 +72,11 @@ class AuthenticationFlowIntegrationTest {
                 registry.add("spring.liquibase.enabled", () -> "true");
                 registry.add("spring.liquibase.change-log", () -> "classpath:db/changelog/db.changelog-test.xml");
                 registry.add("spring.liquibase.contexts", () -> "test");
-                registry.add("auth.cookie.name", () -> "refresh-token");
-                registry.add("auth.cookie.path", () -> "/template/api/v1/auth");
-                registry.add("auth.cookie.max-age-seconds", () -> "604800");
-                registry.add("auth.cookie.secure", () -> "false");
-                registry.add("auth.cookie.same-site", () -> "Lax");
+                registry.add("template.auth.cookie.name", () -> "refresh-token");
+                registry.add("template.auth.cookie.path", () -> "/template/api/v1/auth");
+                registry.add("template.auth.cookie.max-age-seconds", () -> "604800");
+                registry.add("template.auth.cookie.secure", () -> "false");
+                registry.add("template.auth.cookie.same-site", () -> "Lax");
         }
 
         @Autowired

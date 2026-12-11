@@ -47,9 +47,9 @@ public class HeartbeatWorker {
 
     /**
      * Scheduled heartbeat execution. Interval is configured via the property
-     * {@code cluster.heartbeat-interval} with a default of 30000 ms.
+     * {@code template.cluster.heartbeat-interval} with a default of 30000 ms.
      */
-    @Scheduled(fixedDelayString = "${cluster.heartbeat-interval:30000}")
+    @Scheduled(fixedDelayString = "${template.cluster.heartbeat-interval:30000}")
     public void execute() {
         try {
             if (firstInvocation.compareAndSet(true, false)) {

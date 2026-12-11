@@ -85,12 +85,12 @@ El fichero `template/webapp/src/main/resources/application-local.yml` contiene:
 | `spring.datasource.username`  | `template`                                  | Usuario de base de datos            |
 | `spring.datasource.password`  | `template`                                  | Contraseña de base de datos         |
 | `server.port`                 | `8080`                                      | Puerto del servidor                 |
-| `jwt.secret`                  | (clave de desarrollo)                       | Clave para firmar tokens JWT        |
-| `jwt.access-token-expiration` | `3600000` (1h)                              | Tiempo de vida del access token     |
-| `jwt.refresh-token-expiration`| `604800000` (7d)                            | Tiempo de vida del refresh token    |
-| `cors.allowed-origins`        | `http://localhost:4200`                     | Orígenes CORS permitidos            |
-| `cluster.heartbeat-interval`  | `30000` (30s)                               | Intervalo del heartbeat del cluster |
-| `cluster.dead-node-timeout`   | `300000` (5min)                             | Timeout para nodos inactivos        |
+| `template.jwt.secret`                  | (clave de desarrollo)                       | Clave para firmar tokens JWT        |
+| `template.jwt.access-token-expiration` | `3600000` (1h)                              | Tiempo de vida del access token     |
+| `template.jwt.refresh-token-expiration`| `604800000` (7d)                            | Tiempo de vida del refresh token    |
+| `template.cors.allowed-origins`        | `http://localhost:4200`                     | Orígenes CORS permitidos            |
+| `template.cluster.heartbeat-interval`  | `30000` (30s)                               | Intervalo del heartbeat del cluster |
+| `template.cluster.dead-node-timeout`   | `300000` (5min)                             | Timeout para nodos inactivos        |
 
 ### Personalizar la configuración local
 

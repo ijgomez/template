@@ -95,15 +95,15 @@ El refresh token es un valor opaco (UUID aleatorio) almacenado en base de datos 
 
 | Parámetro                    | Propiedad YAML                   | Default                 |
 |------------------------------|----------------------------------|-------------------------|
-| Duración access token        | `jwt.access-token-expiration`    | 900000 (15 min)         |
-| Duración refresh token       | `jwt.refresh-token-expiration`   | 604800000 (7 días)      |
-| Secreto JWT                  | `jwt.secret`                     | (requerido en prod)     |
-| Nombre de cookie             | `auth.cookie.name`               | `__Secure-refresh-token` |
-| Path de cookie               | `auth.cookie.path`               | `/template/api/v1/auth` |
-| Max-Age de cookie (segundos) | `auth.cookie.max-age-seconds`    | 604800 (7 días)         |
-| Cookie Secure                | `auth.cookie.secure`             | true                    |
-| Cookie SameSite              | `auth.cookie.same-site`          | Strict                  |
-| CORS origins                 | `cors.allowed-origins`           | (requerido)             |
+| Duración access token        | `template.jwt.access-token-expiration`    | 900000 (15 min)         |
+| Duración refresh token       | `template.jwt.refresh-token-expiration`   | 604800000 (7 días)      |
+| Secreto JWT                  | `template.jwt.secret`                     | (requerido en prod)     |
+| Nombre de cookie             | `template.auth.cookie.name`               | `__Secure-refresh-token` |
+| Path de cookie               | `template.auth.cookie.path`               | `/template/api/v1/auth` |
+| Max-Age de cookie (segundos) | `template.auth.cookie.max-age-seconds`    | 604800 (7 días)         |
+| Cookie Secure                | `template.auth.cookie.secure`             | true                    |
+| Cookie SameSite              | `template.auth.cookie.same-site`          | Strict                  |
+| CORS origins                 | `template.cors.allowed-origins`           | (requerido)             |
 | Margen renovación (frontend) | `environment.tokenRefreshMargin` | 60000 (1 min)           |
 
 **Criterios de aceptación:**

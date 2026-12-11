@@ -27,25 +27,26 @@ spring:
     properties:
       hibernate:
         format_sql: false
+template:
 
-# JWT configuration (externalized - secrets MUST be provided)
-jwt:
-  secret: ${JWT_SECRET}
-  access-token-expiration: ${JWT_ACCESS_TOKEN_EXPIRATION:900000}
-  refresh-token-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:604800000}
+  # JWT configuration (externalized - secrets MUST be provided)
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-expiration: ${JWT_ACCESS_TOKEN_EXPIRATION:900000}
+    refresh-token-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:604800000}
 
-# Refresh token cookie configuration (externalized)
-auth:
-  cookie:
-    # Prefijo __Secure- (exige Secure, admite Path restringido). __Host- no es válido aquí:
-    # obliga a Path=/ y el navegador descartaría la cookie con el path de la API de auth.
-    name: ${AUTH_COOKIE_NAME:__Secure-refresh-token}
-    path: ${AUTH_COOKIE_PATH:/template/api/v1/auth}
-    max-age-seconds: ${AUTH_COOKIE_MAX_AGE:604800}
-    secure: ${AUTH_COOKIE_SECURE:true}
-    same-site: ${AUTH_COOKIE_SAME_SITE:Strict}
+  # Refresh token cookie configuration (externalized)
+  auth:
+    cookie:
+      # Prefijo __Secure- (exige Secure, admite Path restringido). __Host- no es válido aquí:
+      # obliga a Path=/ y el navegador descartaría la cookie con el path de la API de auth.
+      name: ${AUTH_COOKIE_NAME:__Secure-refresh-token}
+      path: ${AUTH_COOKIE_PATH:/template/api/v1/auth}
+      max-age-seconds: ${AUTH_COOKIE_MAX_AGE:604800}
+      secure: ${AUTH_COOKIE_SECURE:true}
+      same-site: ${AUTH_COOKIE_SAME_SITE:Strict}
 
-# Cluster configuration (externalized)
-cluster:
-  heartbeat-interval: ${CLUSTER_HEARTBEAT_INTERVAL:30000}
-  dead-node-timeout: ${CLUSTER_DEAD_NODE_TIMEOUT:300000}
+  # Cluster configuration (externalized)
+  cluster:
+    heartbeat-interval: ${CLUSTER_HEARTBEAT_INTERVAL:30000}
+    dead-node-timeout: ${CLUSTER_DEAD_NODE_TIMEOUT:300000}

@@ -25,21 +25,22 @@ spring:
 # Server configuration (test)
 server:
   port: 0
+template:
 
-# JWT configuration (fixed secret for deterministic test behavior)
-jwt:
-  secret: test-secret-key-for-automated-testing-minimum-32-characters
-  access-token-expiration: 900000
-  refresh-token-expiration: 604800000
+  # JWT configuration (fixed secret for deterministic test behavior)
+  jwt:
+    secret: test-secret-key-for-automated-testing-minimum-32-characters
+    access-token-expiration: 900000
+    refresh-token-expiration: 604800000
 
-# CORS configuration (test - allow all origins)
-cors:
-  allowed-origins: http://localhost:4200
+  # CORS configuration (test - allow all origins)
+  cors:
+    allowed-origins: http://localhost:4200
 
-# Cluster configuration (test - shorter intervals for faster tests)
-cluster:
-  heartbeat-interval: 5000
-  dead-node-timeout: 15000
+  # Cluster configuration (test - shorter intervals for faster tests)
+  cluster:
+    heartbeat-interval: 5000
+    dead-node-timeout: 15000
 
 # El logging en los tests lo controla exclusivamente logback-test.xml
 # (src/test/resources/logback-test.xml). No se definen aquí niveles de

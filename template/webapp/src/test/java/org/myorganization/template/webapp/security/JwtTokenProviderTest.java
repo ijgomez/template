@@ -30,7 +30,7 @@ class JwtTokenProviderTest {
         // SEC-03: sin JWT_SECRET el arranque debe fallar, no firmar con una clave vacía
         assertThatThrownBy(() -> new JwtTokenProvider("   ", ACCESS_TOKEN_EXPIRATION))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("jwt.secret");
+                .hasMessageContaining("template.jwt.secret");
     }
 
     @Test
@@ -38,14 +38,14 @@ class JwtTokenProviderTest {
         // SEC-03: el secreto por defecto del repositorio es público y no debe ser utilizable
         assertThatThrownBy(() -> new JwtTokenProvider(INSECURE_DEFAULT_SECRET, ACCESS_TOKEN_EXPIRATION))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("jwt.secret");
+                .hasMessageContaining("template.jwt.secret");
     }
 
     @Test
     void constructor_shouldFailFastWhenSecretIsShorterThan256Bits() {
         assertThatThrownBy(() -> new JwtTokenProvider("short-secret", ACCESS_TOKEN_EXPIRATION))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("jwt.secret");
+                .hasMessageContaining("template.jwt.secret");
     }
 
     @Test

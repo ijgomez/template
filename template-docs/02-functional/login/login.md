@@ -409,7 +409,7 @@ Catálogo de test cases derivado de los requisitos funcionales de login (`RF-LOG
 #### TC-LOG-09 · Renovación automática del access token
 
 - **Versión:** 1.0 · **Prioridad:** Alta · **Tipo:** Funcional · **Traza:** RF-AUT-3 (AC3.1–AC3.4), RNF-AUT-6 · **Independiente:** Sí · **Dependencias:** ninguna
-- **Setup:** sesión iniciada; conviene reducir `jwt.access-token-expiration` y/o ajustar `tokenRefreshMargin` en el entorno de prueba para observar la renovación en un tiempo razonable.
+- **Setup:** sesión iniciada; conviene reducir `template.jwt.access-token-expiration` y/o ajustar `tokenRefreshMargin` en el entorno de prueba para observar la renovación en un tiempo razonable.
 - **Teardown:** ejecutar logout.
 
 | # | Acción                                                                                            | Resultado esperado                                                                   |

@@ -22,15 +22,15 @@ import lombok.RequiredArgsConstructor;
 public class AuthControllerImpl implements AuthController {
 
     private final AuthService authService;
-    @Value("${auth.cookie.name:refresh-token}")
+    @Value("${template.auth.cookie.name:refresh-token}")
     private final String cookieName;
-    @Value("${auth.cookie.path:/template/api/v1/auth}")
+    @Value("${template.auth.cookie.path:/template/api/v1/auth}")
     private final String cookiePath;
-    @Value("${auth.cookie.max-age-seconds:604800}")
+    @Value("${template.auth.cookie.max-age-seconds:604800}")
     private final long cookieMaxAge;
-    @Value("${auth.cookie.secure:true}")
+    @Value("${template.auth.cookie.secure:true}")
     private final boolean cookieSecure;
-    @Value("${auth.cookie.same-site:Strict}")
+    @Value("${template.auth.cookie.same-site:Strict}")
     private final String cookieSameSite;
 
 
