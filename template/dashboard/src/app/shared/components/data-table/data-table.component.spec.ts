@@ -358,4 +358,32 @@ describe('TpDataTableComponent', () => {
       expect(component.columnMenuOpen).toBe(false);
     });
   });
+  describe('auto-refresh', () => {
+    it('should emit refresh on the selected interval and stop when disabled', () => {
+      vi.useFakeTimers();
+      try {
+        let count = 0;
+        component.refresh.subscribe(() => count++);
+        component.setAutoRefresh(5);
+        vi.advanceTimersByTime(15000);
+        expect(count).toBe(3);
+        component.setAutoRefresh(0);
+        vi.advanceTimersByTime(15000);
+        expect(count).toBe(3);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+    it('should not render the auto-refresh select unless enabled', () => {
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.tp-table__settings-btn')?.click();
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).querySelector('.tp-table__column-menu select')).toBeNull();
+    });
+    it('should render the options in the select', () => {
+      component.autoRefreshEnabled = true;
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.tp-table__settings-btn')?.click();
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).querySelectorAll('.tp-table__column-menu select option').length).toBe(4);
+    });
+  });
 });

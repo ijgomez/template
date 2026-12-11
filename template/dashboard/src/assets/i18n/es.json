@@ -156,6 +156,11 @@
   "common": {
     "loading": "Cargando…",
     "noData": "No hay datos disponibles",
+    "autoRefresh": {
+      "title": "Auto-refresco",
+      "off": "Desactivado",
+      "seconds": "Cada {{seconds}} segundos"
+    },
     "columnSelector": {
       "title": "Columnas"
     },

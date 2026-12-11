@@ -29,6 +29,8 @@
 
 <!-- Data table -->
 <tp-data-table
+  [autoRefreshEnabled]="true"
+  (refresh)="loadBlocks()"
   [columns]="columns"
   [data]="blocks()"
   [loading]="isLoading()"

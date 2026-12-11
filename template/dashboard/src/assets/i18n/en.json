@@ -156,6 +156,11 @@
   "common": {
     "loading": "Loading…",
     "noData": "No data available",
+    "autoRefresh": {
+      "title": "Auto-refresh",
+      "off": "Off",
+      "seconds": "Every {{seconds}} seconds"
+    },
     "columnSelector": {
       "title": "Columns"
     },

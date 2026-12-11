@@ -18,7 +18,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { fromEvent, Subject } from 'rxjs';
+import { fromEvent, interval, Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 import { ColumnDef } from './models/column-def.model';
@@ -84,6 +84,12 @@ export class TpDataTableComponent<T extends { id?: number | string | null }> imp
   /** data-testid attribute for the table element. */
   @Input() testId = '';
 
+  /** Whether the auto-refresh option is offered in the table menu. Defaults to false. */
+  @Input() autoRefreshEnabled = false;
+
+  /** Auto-refresh intervals (in seconds) offered in the table menu. */
+  @Input() autoRefreshOptions: number[] = [5, 15, 30];
+
   // ─── Outputs ───────────────────────────────────────────────
 
   /** Emitted when the user navigates to a different page. */
@@ -106,6 +112,9 @@ export class TpDataTableComponent<T extends { id?: number | string | null }> imp
 
   /** Emitted when columns are reordered via drag & drop. Emits the new column order. */
   @Output() readonly columnsReorder = new EventEmitter<ColumnDef[]>();
+
+  /** Emitted periodically while auto-refresh is active. The parent should reload the data. */
+  @Output() readonly refresh = new EventEmitter<void>();
 
   // ─── Content Children ──────────────────────────────────────
 
@@ -143,6 +152,9 @@ export class TpDataTableComponent<T extends { id?: number | string | null }> imp
   hiddenColumnKeys = new Set<string>();
   /** Whether the column selector menu is open. */
   columnMenuOpen = false;
+  /** Selected auto-refresh interval in seconds (0 = disabled). */
+  autoRefreshSeconds = 0;
+  private autoRefreshSub?: Subscription;
   columnMenuTop = 0;
   columnMenuLeft = 0;
 
@@ -150,6 +162,7 @@ export class TpDataTableComponent<T extends { id?: number | string | null }> imp
 
   ngOnInit(): void {
     this.initColumnWidths();
+    this.destroyRef.onDestroy(() => this.autoRefreshSub?.unsubscribe());
   }
 
   // ─── Computed Values ───────────────────────────────────────
@@ -191,6 +204,17 @@ export class TpDataTableComponent<T extends { id?: number | string | null }> imp
   }
 
   // ─── Column Visibility Methods ─────────────────────────────
+  /** Sets the auto-refresh interval in seconds (0 disables it). */
+  setAutoRefresh(seconds: number): void {
+    this.autoRefreshSub?.unsubscribe();
+    this.autoRefreshSub = undefined;
+    this.autoRefreshSeconds = seconds;
+    if (seconds > 0) {
+      this.autoRefreshSub = interval(seconds * 1000).subscribe(() => this.refresh.emit());
+    }
+    this.cdr.markForCheck();
+  }
+
   isColumnVisible(key: string): boolean {
     return !this.hiddenColumnKeys.has(key);
   }

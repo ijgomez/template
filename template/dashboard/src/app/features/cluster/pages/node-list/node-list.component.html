@@ -65,6 +65,8 @@
 
 <!-- Data table -->
   <tp-data-table
+    [autoRefreshEnabled]="true"
+    (refresh)="loadNodes()"
     [columns]="columns"
     [data]="paginatedNodes()"
     [loading]="isLoading()"

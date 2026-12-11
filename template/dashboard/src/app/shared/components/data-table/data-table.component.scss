@@ -181,3 +181,11 @@ th[aria-sort='descending'] .tp-table__sort-icon {
     background-color: var(--bs-tertiary-bg, #f8f9fa);
   }
 }
+
+.tp-table__column-menu-separator {
+  margin: 0.5rem 0;
+}
+
+.tp-table__column-menu-field {
+  padding: 0.25rem 1rem;
+}

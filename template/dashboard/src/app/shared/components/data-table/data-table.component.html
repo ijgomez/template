@@ -27,6 +27,23 @@
                      [attr.data-testid]="testId ? testId + '-column-menu' : 'column-menu'"
                      (click)="$event.stopPropagation()"
                      (keydown.escape)="closeColumnMenu()">
+                  @if (autoRefreshEnabled) {
+                    <div class="tp-table__column-menu-title">{{ 'common.autoRefresh.title' | translate }}</div>
+                    <div class="tp-table__column-menu-field">
+                      <select class="form-select form-select-sm"
+                              [attr.aria-label]="'common.autoRefresh.title' | translate"
+                              [attr.data-testid]="testId ? testId + '-auto-refresh' : 'auto-refresh'"
+                              [ngModel]="autoRefreshSeconds"
+                              [ngModelOptions]="{ standalone: true }"
+                              (ngModelChange)="setAutoRefresh($event)">
+                        <option [ngValue]="0">{{ 'common.autoRefresh.off' | translate }}</option>
+                        @for (sec of autoRefreshOptions; track sec) {
+                          <option [ngValue]="sec">{{ 'common.autoRefresh.seconds' | translate: { seconds: sec } }}</option>
+                        }
+                      </select>
+                    </div>
+                    <hr class="tp-table__column-menu-separator" />
+                  }
                   <div class="tp-table__column-menu-title">{{ 'common.columnSelector.title' | translate }}</div>
                   @for (col of columns; track col.key) {
                     <label class="tp-table__column-menu-item">
