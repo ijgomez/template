@@ -156,6 +156,9 @@
   "common": {
     "loading": "Loading…",
     "noData": "No data available",
+    "columnSelector": {
+      "title": "Columns"
+    },
     "actions": "Actions",
     "detail": "Detail",
     "all": "All",

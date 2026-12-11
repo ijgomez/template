@@ -328,4 +328,34 @@ describe('TpDataTableComponent', () => {
       expect(component.dragOverColumnKey).toBeNull();
     });
   });
+  describe('column visibility menu', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    it('should render the gear as first header cell and open the menu', () => {
+      const first = el().querySelector('thead th');
+      expect(first?.querySelector('.bi-gear')).toBeTruthy();
+      el().querySelector<HTMLButtonElement>('.tp-table__settings-btn')?.click();
+      fixture.detectChanges();
+      expect(el().querySelectorAll('.tp-table__column-menu input[type="checkbox"]').length).toBe(3);
+    });
+    it('should hide and show a column when toggled', () => {
+      component.toggleColumn('name');
+      fixture.detectChanges();
+      expect(component.visibleColumns.map((c) => c.key)).toEqual(['id', 'actions']);
+      expect(el().querySelectorAll('thead th').length).toBe(3);
+      component.toggleColumn('name');
+      expect(component.visibleColumns.length).toBe(3);
+    });
+    it('should not hide the last visible column', () => {
+      component.toggleColumn('id');
+      component.toggleColumn('name');
+      component.toggleColumn('actions');
+      expect(component.visibleColumns.map((c) => c.key)).toEqual(['actions']);
+    });
+    it('should close the menu on outside click', () => {
+      el().querySelector<HTMLButtonElement>('.tp-table__settings-btn')?.click();
+      expect(component.columnMenuOpen).toBe(true);
+      document.body.click();
+      expect(component.columnMenuOpen).toBe(false);
+    });
+  });
 });

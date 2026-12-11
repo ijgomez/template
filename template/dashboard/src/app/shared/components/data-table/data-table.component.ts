@@ -11,6 +11,8 @@ import {
   DestroyRef,
   inject,
   OnInit,
+  HostListener,
+  ElementRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -42,6 +44,7 @@ export class TpDataTableComponent<T extends { id?: number | string | null }> imp
   private readonly renderer = inject(Renderer2);
   private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
 
   // ─── Inputs ────────────────────────────────────────────────
 
@@ -135,6 +138,14 @@ export class TpDataTableComponent<T extends { id?: number | string | null }> imp
   /** The column key currently being hovered over during drag. */
   dragOverColumnKey: string | null = null;
 
+  // ─── Column Visibility State ───────────────────────────────
+  /** Keys of the columns hidden by the user. */
+  hiddenColumnKeys = new Set<string>();
+  /** Whether the column selector menu is open. */
+  columnMenuOpen = false;
+  columnMenuTop = 0;
+  columnMenuLeft = 0;
+
   // ─── Lifecycle ─────────────────────────────────────────────
 
   ngOnInit(): void {
@@ -142,6 +153,11 @@ export class TpDataTableComponent<T extends { id?: number | string | null }> imp
   }
 
   // ─── Computed Values ───────────────────────────────────────
+  /** Columns currently shown (those not hidden by the user). */
+  get visibleColumns(): ColumnDef[] {
+    return this.columns.filter(c => !this.hiddenColumnKeys.has(c.key));
+  }
+
 
   get totalPages(): number {
     return Math.ceil(this.totalElements / this.pageSize) || 0;
@@ -172,6 +188,61 @@ export class TpDataTableComponent<T extends { id?: number | string | null }> imp
       pages.push(i);
     }
     return pages;
+  }
+
+  // ─── Column Visibility Methods ─────────────────────────────
+  isColumnVisible(key: string): boolean {
+    return !this.hiddenColumnKeys.has(key);
+  }
+
+  /** Opens/closes the column selector menu, positioned under the gear button. */
+  toggleColumnMenu(event: Event): void {
+    event.stopPropagation();
+    if (!this.columnMenuOpen) {
+      const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+      this.columnMenuTop = rect.bottom + 4;
+      this.columnMenuLeft = rect.left;
+    }
+    this.columnMenuOpen = !this.columnMenuOpen;
+    this.cdr.markForCheck();
+  }
+
+  closeColumnMenu(): void {
+    if (this.columnMenuOpen) {
+      this.columnMenuOpen = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  /** Shows/hides a column. The last visible column cannot be hidden. */
+  toggleColumn(key: string): void {
+    const next = new Set(this.hiddenColumnKeys);
+    if (next.has(key)) {
+      next.delete(key);
+    } else {
+      if (this.visibleColumns.length <= 1) return;
+      next.add(key);
+    }
+    this.hiddenColumnKeys = next;
+    this.cdr.markForCheck();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    if (this.columnMenuOpen && !this.host.nativeElement.contains(event.target as Node)) {
+      this.closeColumnMenu();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.closeColumnMenu();
+  }
+
+  @HostListener('window:scroll')
+  @HostListener('window:resize')
+  onViewportChange(): void {
+    this.closeColumnMenu();
   }
 
   // ─── Sort Methods ──────────────────────────────────────────

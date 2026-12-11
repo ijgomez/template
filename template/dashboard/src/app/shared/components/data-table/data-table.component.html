@@ -9,7 +9,40 @@
              [attr.data-testid]="testId">
         <thead>
           <tr>
-            @for (col of columns; track col.key) {
+            <th scope="col" class="tp-table__th--settings">
+              <button type="button"
+                      class="btn btn-link tp-table__settings-btn"
+                      aria-haspopup="true"
+                      [attr.aria-expanded]="columnMenuOpen"
+                      [attr.aria-label]="'common.columnSelector.title' | translate"
+                      [attr.data-testid]="testId ? testId + '-column-menu-btn' : 'column-menu-btn'"
+                      (click)="toggleColumnMenu($event)">
+                <i class="bi bi-gear" aria-hidden="true"></i>
+              </button>
+              @if (columnMenuOpen) {
+                <div class="tp-table__column-menu"
+                     role="menu"
+                     [style.top.px]="columnMenuTop"
+                     [style.left.px]="columnMenuLeft"
+                     [attr.data-testid]="testId ? testId + '-column-menu' : 'column-menu'"
+                     (click)="$event.stopPropagation()"
+                     (keydown.escape)="closeColumnMenu()">
+                  <div class="tp-table__column-menu-title">{{ 'common.columnSelector.title' | translate }}</div>
+                  @for (col of columns; track col.key) {
+                    <label class="tp-table__column-menu-item">
+                      <input type="checkbox"
+                             class="form-check-input"
+                             [checked]="isColumnVisible(col.key)"
+                             [disabled]="isColumnVisible(col.key) && visibleColumns.length === 1"
+                             [attr.data-testid]="'column-toggle-' + col.key"
+                             (change)="toggleColumn(col.key)" />
+                      <span>{{ col.header | translate }}</span>
+                    </label>
+                  }
+                </div>
+              }
+            </th>
+            @for (col of visibleColumns; track col.key) {
               <th #thEl
                   scope="col"
                   [ngClass]="col.cssClass ?? ''"
@@ -61,7 +94,7 @@
         <tbody>
           @if (loading) {
             <tr>
-              <td [attr.colspan]="columns.length" class="text-center py-4">
+              <td [attr.colspan]="visibleColumns.length + 1" class="text-center py-4">
                 <output class="spinner-border spinner-border-sm">
                   <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
                 </output>
@@ -69,7 +102,7 @@
             </tr>
           } @else if (data.length === 0) {
             <tr>
-              <td [attr.colspan]="columns.length" class="text-center py-4 text-muted">
+              <td [attr.colspan]="visibleColumns.length + 1" class="text-center py-4 text-muted">
                 {{ 'common.noData' | translate }}
               </td>
             </tr>
@@ -84,7 +117,8 @@
                   (keydown.enter)="onRowClick(item)"
                   (keydown.space)="onRowClick(item); $event.preventDefault()"
                   (dblclick)="onRowDoubleClick(item)">
-                @for (col of columns; track col.key) {
+                <td class="tp-table__td--settings"></td>
+                @for (col of visibleColumns; track col.key) {
                   <td [ngClass]="col.cssClass ?? ''" [ngStyle]="getColumnStyle(col)">
                     @if (getColumnTemplate(col.key); as tmpl) {
                       <ng-container *ngTemplateOutlet="tmpl.templateRef; context: { $implicit: item }"></ng-container>
