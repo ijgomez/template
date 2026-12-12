@@ -34,7 +34,7 @@ export class BlockListComponent implements OnInit {
   // Column definitions for tp-data-table
   readonly columns: ColumnDef[] = [
     { key: 'name', header: 'cluster.blocks.fields.name', sortable: true, resizable: true, reorderable: true },
-    { key: 'startDate', header: 'cluster.blocks.fields.startDate', sortable: true, resizable: true, reorderable: true },
+    { key: 'startDate', header: 'cluster.blocks.fields.startDate', sortable: true, resizable: true, reorderable: true, width: '152px', cssClass: 'text-nowrap' },
     { key: 'avgTime', header: 'cluster.blocks.fields.avgTime', sortable: true, resizable: true, reorderable: true, cssClass: 'text-end' },
     { key: 'minTime', header: 'cluster.blocks.fields.minTime', sortable: true, resizable: true, reorderable: true, cssClass: 'text-end' },
     { key: 'maxTime', header: 'cluster.blocks.fields.maxTime', sortable: true, resizable: true, reorderable: true, cssClass: 'text-end' },

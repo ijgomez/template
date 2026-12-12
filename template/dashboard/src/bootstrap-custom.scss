@@ -5,6 +5,10 @@
 // Bootstrap 5.3 partials still rely on Sass @import, so the module-system
 // deprecation warnings below are expected until Bootstrap 6.
 @import 'bootstrap/scss/functions';
+// Brand colour: single source of truth is --tp-color-primary in styles.scss.
+// Bootstrap derives buttons, links, focus rings, badges and pagination from
+// $primary, so it must match that token (keep both values in sync).
+$primary: #1d4ed8;
 @import 'bootstrap/scss/variables';
 @import 'bootstrap/scss/variables-dark';
 @import 'bootstrap/scss/maps';

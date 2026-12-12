@@ -274,6 +274,12 @@ body {
   }
 }
 
+// ─── Badges ──────────────────────────────────────────────────
+// Bootstrap sizes .badge at .75em of its context (9.75px inside tables); keep at
+// least 12px so status and profile labels stay legible.
+.badge {
+  font-size: 0.75rem;
+}
 // ─── Card & Panel Styles ─────────────────────────────────────
 .card,
 .tp-card {

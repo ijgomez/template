@@ -57,6 +57,9 @@
     <h6 class="tp-section-label text-muted text-uppercase fw-semibold mb-2">
       {{ 'users.form.sectionGeneral' | translate }}
     </h6>
+    @if (!isReadonly()) {
+      <p class="text-muted small mb-2" data-testid="required-legend">{{ 'common.requiredLegend' | translate }}</p>
+    }
     <div class="row g-2 mb-3">
       <div class="col-md-4">
         <label for="username" class="form-label form-label-sm mb-1">
@@ -129,7 +132,7 @@
                name="email"
                #email="ngModel"
                email
-               [placeholder]="isReadonly() ? '' : 'usuario@ejemplo.com'"
+               [placeholder]="isReadonly() ? '' : ('users.form.emailPlaceholder' | translate)"
                [readonly]="isReadonly()"
                [disabled]="isReadonly()"
                [attr.aria-label]="'users.fields.email' | translate"

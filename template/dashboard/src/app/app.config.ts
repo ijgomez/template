@@ -9,6 +9,7 @@ import { lastValueFrom } from 'rxjs';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { AuthService } from './core/services/auth.service';
+import { I18nService } from './core/services/i18n.service';
 
 /**
  * Application initializer that attempts to restore the user session on startup.
@@ -18,6 +19,14 @@ import { AuthService } from './core/services/auth.service';
 function initializeAuth(): Promise<void> {
   const authService = inject(AuthService);
   return lastValueFrom(authService.tryRestoreSession()).then(() => undefined);
+}
+
+/**
+ * Instantiates I18nService at startup so the saved (or browser) language and
+ * `<html lang>` are applied on every entry route, not only when the login page is shown.
+ */
+function initializeLanguage(): void {
+  inject(I18nService);
 }
 
 export const appConfig: ApplicationConfig = {
@@ -37,6 +46,7 @@ export const appConfig: ApplicationConfig = {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
+    provideAppInitializer(initializeLanguage),
     provideAppInitializer(initializeAuth),
   ],
 };

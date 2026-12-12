@@ -65,7 +65,7 @@ export class ProfileListComponent implements OnInit {
     { key: 'name', header: 'profiles.fields.name', sortable: true, resizable: true, reorderable: true },
     { key: 'description', header: 'profiles.fields.description', sortable: true, resizable: true, reorderable: true, width: '40%' },
     { key: 'actions', header: 'profiles.fields.actions', sortable: true, resizable: true, reorderable: true, cssClass: 'text-center' },
-    { key: 'createdAt', header: 'profiles.fields.createdAt', sortable: true, resizable: true, reorderable: true },
+    { key: 'createdAt', header: 'profiles.fields.createdAt', sortable: true, resizable: true, reorderable: true, width: '152px', cssClass: 'text-nowrap' },
   ];
 
   // Sort state

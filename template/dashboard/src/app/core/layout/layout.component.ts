@@ -1,8 +1,9 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef, Renderer2, HostListener } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive, NavigationEnd, ActivatedRoute } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
-import { filter, fromEvent, Subject, takeUntil } from 'rxjs';
+import { Title } from '@angular/platform-browser';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { filter, fromEvent, of, Subject, Subscription, takeUntil } from 'rxjs';
 
 import packageJson from '../../../../package.json';
 import { environment } from '../../../environments/environment';
@@ -59,6 +60,9 @@ export class LayoutComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly reportService = inject(ReportService);
   private readonly router = inject(Router);
+  private readonly titleService = inject(Title);
+  private readonly translateService = inject(TranslateService);
+  private titleSubscription?: Subscription;
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly renderer = inject(Renderer2);
@@ -66,6 +70,7 @@ export class LayoutComponent implements OnInit {
   /** Subject to signal end of a resize drag operation. */
   private readonly resizeStop$ = new Subject<void>();
 
+  private static readonly APP_TITLE = 'Template';
   private static readonly STORAGE_KEY = 'tp-sidebar-collapsed';
   private static readonly WIDTH_STORAGE_KEY = 'tp-sidebar-width';
   private static readonly DEFAULT_WIDTH = 260;
@@ -307,6 +312,7 @@ export class LayoutComponent implements OnInit {
       });
     }
 
+    this.destroyRef.onDestroy(() => this.titleSubscription?.unsubscribe());
     // Build breadcrumbs on navigation
     this.updateBreadcrumbs();
     this.router.events.pipe(
@@ -335,6 +341,13 @@ export class LayoutComponent implements OnInit {
     forbidden: 'forbidden.title',
   };
 
+  /** Labels for the in-place form views opened through the `view` query param. */
+  private readonly viewLabels: Record<string, string> = {
+    create: 'button.create',
+    edit: 'button.edit',
+    detail: 'common.detail',
+  };
+
   private updateBreadcrumbs(): void {
     const url = this.router.url.split('?')[0];
     this.currentUrl.set(url);
@@ -357,7 +370,31 @@ export class LayoutComponent implements OnInit {
       }
     }
 
+    // List screens open their form in place (?view=create|edit|detail): reflect it as the last crumb.
+    const view = new URLSearchParams(this.router.url.split('?')[1]?.split('#')[0] ?? '').get('view');
+    const viewKey = view !== null && Object.hasOwn(this.viewLabels, view) ? this.viewLabels[view] : null;
+    if (viewKey && crumbs.length > 0) {
+      crumbs.push({ label: viewKey, path: this.router.url, translatable: true });
+    }
     this.breadcrumbs.set(crumbs);
+    this.updateDocumentTitle(crumbs);
+  }
+
+  /**
+   * Sets `document.title` to "<current page> · <app name>" so tabs, history and
+   * screen readers can tell pages apart. Follows language changes via `stream`.
+   */
+  private updateDocumentTitle(crumbs: BreadcrumbSegment[]): void {
+    this.titleSubscription?.unsubscribe();
+    const current = crumbs.at(-1);
+    if (!current) {
+      this.titleService.setTitle(LayoutComponent.APP_TITLE);
+      return;
+    }
+    const label$ = current.translatable ? this.translateService.stream(current.label) : of(current.label);
+    this.titleSubscription = label$.subscribe((label) =>
+      this.titleService.setTitle(`${label} · ${LayoutComponent.APP_TITLE}`),
+    );
   }
 
   /** Toggle the sidebar collapse state and persist it. */

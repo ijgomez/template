@@ -6,3 +6,16 @@
   font-size: 0.875rem;
   color: var(--tp-color-text);
 }
+
+// Summary cards link to the screen that holds the detail.
+.tp-stat-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--tp-border-radius);
+  &:focus-visible {
+    outline: 2px solid var(--tp-color-primary);
+    outline-offset: 2px;
+  }
+}

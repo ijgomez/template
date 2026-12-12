@@ -64,7 +64,7 @@ export class UserListComponent implements OnInit {
     { key: 'email', header: 'users.fields.email', sortable: true, resizable: true, reorderable: true },
     { key: 'profileName', header: 'users.fields.profile', sortable: true, resizable: true, reorderable: true },
     { key: 'locked', header: 'users.fields.locked', resizable: true, reorderable: true },
-    { key: 'lastAccess', header: 'users.fields.lastAccess', sortable: true, resizable: true, reorderable: true },
+    { key: 'lastAccess', header: 'users.fields.lastAccess', sortable: true, resizable: true, reorderable: true, width: '152px', cssClass: 'text-nowrap' },
   ];
 
   // Sort state

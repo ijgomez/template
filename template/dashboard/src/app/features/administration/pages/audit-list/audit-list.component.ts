@@ -80,7 +80,7 @@ export class AuditListComponent implements OnInit {
 
   // Column definitions for tp-data-table
   readonly columns: ColumnDef[] = [
-    { key: 'timestamp', header: 'audit.fields.timestamp', sortable: true, resizable: true, reorderable: true },
+    { key: 'timestamp', header: 'audit.fields.timestamp', sortable: true, resizable: true, reorderable: true, width: '152px', cssClass: 'text-nowrap' },
     { key: 'username', header: 'audit.fields.username', sortable: true, resizable: true, reorderable: true },
     { key: 'operationType', header: 'audit.fields.operationType', sortable: true, resizable: true, reorderable: true },
     { key: 'section', header: 'audit.fields.section', sortable: true, resizable: true, reorderable: true },

@@ -250,10 +250,12 @@ describe('LayoutComponent', () => {
     expect(header).toBeTruthy();
   });
 
-  it('should render the sidebar as a navigation landmark', () => {
+  it('should render the sidebar with a single navigation landmark', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const sidebar = compiled.querySelector('nav.tp-sidebar');
+    const sidebar = compiled.querySelector('aside.tp-sidebar');
     expect(sidebar).toBeTruthy();
+    expect(sidebar?.querySelectorAll('nav').length).toBe(1);
+    expect(sidebar?.querySelector('nav.sidebar-nav')?.getAttribute('aria-label')).toBeTruthy();
   });
 
   it('should render the main content area', () => {
@@ -482,6 +484,30 @@ describe('LayoutComponent', () => {
     expect(component.isItemVisible({ labelKey: 'menu.dashboard', icon: 'speedometer2', actions: ['DASHBOARD_READ'] })).toBe(true);
     expect(component.isItemVisible({ labelKey: 'menu.reports', icon: 'file-earmark-bar-graph', actions: ['REPORT_READ'] })).toBe(true);
     expect(component.isItemVisible({ labelKey: 'menu.hidden', icon: 'lock', actions: ['UNKNOWN_ACTION'] })).toBe(false);
+  });
+
+  it('should append the in-place form view as the last breadcrumb', () => {
+    (component as any).router = { url: '/administration/security/users?view=create' };
+    (component as any).updateBreadcrumbs();
+
+    const crumbs = component.breadcrumbs();
+    expect(crumbs.at(-1)?.label).toBe('button.create');
+    expect(crumbs.at(-2)?.path).toBe('/administration/security/users');
+  });
+
+  it('should ignore unknown view query values', () => {
+    (component as any).router = { url: '/administration/security/users?view=constructor' };
+    (component as any).updateBreadcrumbs();
+
+    expect(component.breadcrumbs().at(-1)?.label).toBe('menu.administration.security.users');
+  });
+
+  it('should set the document title from the current page', () => {
+    (component as any).router = { url: '/administration/cluster/nodes' };
+    (component as any).updateBreadcrumbs();
+
+    expect(document.title).toContain('Template');
+    expect(document.title).toContain('·');
   });
 
   it('should build breadcrumbs for report detail URLs and custom titles', () => {

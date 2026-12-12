@@ -9,7 +9,7 @@
 
   <!-- Filter bar -->
   <div class="tp-filter-bar">
-    <form class="row g-3 align-items-end" (ngSubmit)="applyFilters()" aria-label="Filtros de búsqueda de auditoría" data-testid="audit-filter-form">
+    <form class="row g-3 align-items-end" (ngSubmit)="applyFilters()" [attr.aria-label]="'common.filterForm' | translate" data-testid="audit-filter-form">
       <div class="col-md-2">
         <label for="filterUsername" class="form-label">{{ 'audit.fields.username' | translate }}</label>
         <input autocomplete="off" id="filterUsername" type="text" class="form-control form-control-sm"
@@ -85,6 +85,7 @@
 
   <!-- Data table -->
   <tp-data-table
+      [selectionHint]="true"
     [autoRefreshEnabled]="true"
     (refresh)="loadAuditLogs()"
     [columns]="columns"

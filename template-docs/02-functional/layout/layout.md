@@ -18,7 +18,7 @@ Identificadores locales de este documento: `RF-LAY-*` (funcionales) y `RNF-LAY-*
 #### RF-LAY-1: Estructura de la página
 
 **Criterios de aceptación:**
-- AC1.1: El layout contiene menú lateral (`nav`), cabecera (`header`, `role="banner"`), breadcrumb, contenido (`main`) y pie (`footer`, `role="contentinfo"`).
+- AC1.1: El layout contiene menú lateral (`aside` con un único `nav`), cabecera (`header`, `role="banner"`), breadcrumb, contenido (`main`) y pie (`footer`, `role="contentinfo"`).
 - AC1.2: Existe un enlace de salto al contenido principal (`#tp-main-content`), visible al recibir foco.
 
 #### RF-LAY-2: Menú según permisos
@@ -86,6 +86,23 @@ Identificadores locales de este documento: `RF-LAY-*` (funcionales) y `RNF-LAY-*
 - AC10.1: Muestra título de la aplicación, versión (de `package.json`) y entorno.
 - AC10.2: Muestra el año actual y el titular configurado (`applicationOwner`).
 
+#### RF-LAY-11: Título del documento y breadcrumb de formularios
+**Criterios de aceptación:**
+- AC11.1: `document.title` es `<pantalla actual> · Template`, con la pantalla tomada del último elemento del breadcrumb, y se actualiza al cambiar de idioma.
+- AC11.2: Si la URL lleva `?view=create|edit|detail`, el breadcrumb añade `Crear`, `Editar` o `Detalle` como último elemento, y el elemento anterior (la lista) sigue siendo un enlace.
+- AC11.3: Un valor de `view` desconocido no añade ningún elemento.
+#### RF-LAY-12: Idioma al arrancar
+**Criterios de aceptación:**
+- AC12.1: Al cargar cualquier ruta, la interfaz usa el idioma guardado en `app_language` (o el del navegador si no hay uno guardado), no solo al pasar por el login.
+- AC12.2: `<html lang>` coincide con el idioma activo.
+- AC12.3: Los textos fijos de interfaz de las listas y formularios (placeholders, `aria-label` de los filtros) salen del catálogo de traducciones.
+#### RF-LAY-13: Adaptación a pantallas pequeñas y listas
+**Criterios de aceptación:**
+- AC13.1: En anchos menores de 992 px el contenido ocupa todo el ancho y la página no tiene desplazamiento horizontal.
+- AC13.2: Las tablas de datos mantienen un ancho mínimo legible y se desplazan horizontalmente dentro de su contenedor, sin partir el texto carácter a carácter.
+- AC13.3: Las cabeceras de columna no se truncan con puntos suspensivos; pasan a una segunda línea si no caben.
+- AC13.4: Las fechas de las tablas no se parten en varias líneas.
+- AC13.5: En las listas con acciones sobre fila, mientras no haya fila seleccionada se muestra el texto de ayuda `selection-hint`; desaparece al seleccionar una fila.
 ### 1.2. Requisitos no funcionales
 
 - **RNF-LAY-1 (Accesibilidad):** landmarks semánticos, `aria-label` en navegación, botones de alternancia con `aria-expanded`, enlace de salto y elementos interactivos con `data-testid`.
@@ -146,11 +163,20 @@ flowchart TD
 | Notificaciones                          | `btn-notifications`                    |
 | Menú de usuario, perfil, configuración, logout | `btn-user-menu`, `link-user-profile`, `link-user-configuration`, `btn-logout` |
 | Pie: versión y titular                  | `footer-version` / `footer-owner`      |
+| Ayuda de selección de fila (listas)     | `selection-hint`                       |
+| Leyenda de campos obligatorios (formularios) | `required-legend`                 |
 | Buscador global                         | `input-global-search`                  |
 
 ### 2.6. Mensajes e internacionalización
 
-Claves en `es.json` y `en.json`: `layout.skipToContent`, `layout.sidebar.{navigation|menu|expand|collapse|resize}`, `layout.header.{notifications|noNotifications}`, `layout.user.{profile|configuration|logout}`, `menu.*` y `app.title`.
+Claves en `es.json` y `en.json`: `layout.skipToContent`, `layout.sidebar.{navigation|menu|expand|collapse|resize}`, `layout.header.{notifications|noNotifications}`, `layout.user.{profile|configuration|logout}`, `menu.*` y `app.title`; `common.{selectionHint|filterForm|requiredLegend}` y `users.form.emailPlaceholder`.
+
+### 2.7. Título del documento, breadcrumb de formularios y landmarks
+- `document.title` se compone como `<pantalla actual> · Template` a partir del último elemento del breadcrumb y sigue los cambios de idioma.
+- Las listas que abren su formulario en el mismo URL con `?view=create|edit|detail` añaden un último elemento al breadcrumb (`Crear`, `Editar` o `Detalle`); los valores de `view` desconocidos se ignoran.
+- El menú lateral es un `aside` con un único `nav` (etiqueta `layout.sidebar.navigation`), sin landmarks de navegación anidados.
+- El idioma guardado en `app_language` (o el del navegador) se aplica al arrancar la aplicación en cualquier ruta, no solo desde el login, y mantiene `<html lang>` sincronizado.
+- En pantallas menores de 992 px el contenido ocupa todo el ancho (`margin-left: 0`); el ancho del menú de escritorio se transmite con la variable CSS `--tp-sidebar-offset`, no con un estilo en línea.
 
 ---
 
@@ -206,7 +232,7 @@ No aplica.
 
 | Ubicación                            | Alcance                                                                                                                      |
 |--------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
-| `layout.component.spec.ts`           | Landmarks y `data-testid`, menú y jerarquía, acordeón, flyout, rama activa, persistencia del menú, versión, entorno y titular del pie, menú móvil, breadcrumb y logout |
+| `layout.component.spec.ts`           | Landmarks y `data-testid`, menú y jerarquía, acordeón, flyout, rama activa, persistencia del menú, versión, entorno y titular del pie, menú móvil, breadcrumb (incluida la vista de formulario `?view=`), título del documento, un único `nav` en el menú y logout |
 | `layout.component.behavior.spec.ts`  | Redimensionado (arrastre, límites, persistencia, doble clic, menú contraído), restauración de ancho y estado, logout con fallo, fondo móvil y breadcrumb |
 | `layout.component.property.spec.ts`  | Propiedad: la visibilidad del menú coincide con las acciones del usuario (hijos, padres, sin acciones, todas, una sola)       |
 | `global-search.component.spec.ts`    | Ver [Buscador global](../global-search/global-search.md#42-cobertura-unitaria-frontend)                                      |
@@ -229,7 +255,7 @@ Para variables (`{{BASE_URL_UI}}`, `{{ADMIN_USER}}`) y modelo de ejecución, con
 
 #### TC-LAY-01 · Estructura y pie de página
 
-- **Versión:** 1.0 · **Prioridad:** Media · **Tipo:** Funcional, Accesibilidad · **Traza:** RF-LAY-1, RF-LAY-10, RNF-LAY-1 · **Independiente:** Sí · **Dependencias:** ninguna
+- **Versión:** 1.1 · **Prioridad:** Media · **Tipo:** Funcional, Accesibilidad · **Traza:** RF-LAY-1, RF-LAY-10, RNF-LAY-1 · **Independiente:** Sí · **Dependencias:** ninguna
 - **Setup:** login con `{{ADMIN_USER}}`.
 - **Teardown:** logout.
 
@@ -239,6 +265,7 @@ Para variables (`{{BASE_URL_UI}}`, `{{ADMIN_USER}}`) y modelo de ejecución, con
 | 2 | Revisar `footer-version`       | Muestra título, versión y entorno                                                    |
 | 3 | Revisar `footer-owner`         | Muestra el año actual y el titular                                                   |
 | 4 | Pulsar Tab                     | Aparece el enlace de salto al contenido                                              |
+| 5 | Revisar el menú lateral        | Es un `aside` con un único `nav` etiquetado                                          |
 
 #### TC-LAY-02 · Menú según permisos
 
@@ -337,8 +364,47 @@ Para variables (`{{BASE_URL_UI}}`, `{{ADMIN_USER}}`) y modelo de ejecución, con
 | 2 | Pulsar un ancestro                               | Navega a su ruta                                                               |
 | 3 | Abrir el detalle de un informe                   | El último segmento muestra el nombre del informe                               |
 
+#### TC-LAY-10 · Título del documento y breadcrumb de formulario
+- **Versión:** 1.0 · **Prioridad:** Media · **Tipo:** Funcional, Accesibilidad · **Traza:** RF-LAY-11 · **Independiente:** Sí · **Dependencias:** ninguna
+- **Setup:** login con `{{ADMIN_USER}}`.
+- **Teardown:** logout.
+| # | Acción                                           | Resultado esperado                                                                  |
+|---|--------------------------------------------------|-------------------------------------------------------------------------------------|
+| 1 | Navegar a Administración › Seguridad › Usuarios  | El título de la pestaña es `Usuarios · Template` (o `Users · Template` en inglés)   |
+| 2 | Navegar a Cluster › Nodos                        | El título cambia a `Nodos · Template`                                               |
+| 3 | Pulsar el botón de crear en Usuarios             | La URL lleva `?view=create`, el breadcrumb termina en `Crear` y el título es `Crear · Template` |
+| 4 | Pulsar `Usuarios` en el breadcrumb               | Vuelve a la lista                                                                   |
+| 5 | Abrir `/administration/security/users?view=constructor` | El breadcrumb termina en `Usuarios`, sin elemento adicional                  |
+#### TC-LAY-11 · Idioma tras recargar
+- **Versión:** 1.0 · **Prioridad:** Alta · **Tipo:** Funcional, Accesibilidad · **Traza:** RF-LAY-12, RNF-LAY-2 · **Independiente:** Sí · **Dependencias:** ninguna
+- **Setup:** login con `{{ADMIN_USER}}`.
+- **Teardown:** restaurar `app_language` a su valor previo; logout.
+| # | Acción                                                                  | Resultado esperado                                                        |
+|---|-------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| 1 | Guardar `app_language = es` y abrir directamente `/administration/security/users` | El menú, el título y las etiquetas salen en español y `<html lang>` es `es` |
+| 2 | Pulsar el botón de crear                                                | El placeholder del email es `usuario@ejemplo.com`                          |
+| 3 | Guardar `app_language = en` y abrir `/administration/cluster/nodes`     | Todo sale en inglés, `<html lang>` es `en` y el `aria-label` del formulario de filtros es `Search filters` |
+#### TC-LAY-12 · Pantallas pequeñas sin desbordamiento
+- **Versión:** 1.0 · **Prioridad:** Alta · **Tipo:** Responsive · **Traza:** RF-LAY-13, RNF-LAY-3 · **Independiente:** Sí · **Dependencias:** viewports 768x1024 y 390x844
+- **Setup:** login con `{{ADMIN_USER}}`.
+- **Teardown:** restaurar el viewport; logout.
+| # | Acción                                                         | Resultado esperado                                                                         |
+|---|----------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| 1 | Con viewport de 390 px abrir `/dashboard`                      | El contenido empieza en el borde izquierdo y `scrollWidth` del documento es 390             |
+| 2 | Abrir Usuarios, Nodos, Auditoría y Parámetros a 390 px y 768 px | La página no se desplaza horizontalmente; la tabla sí, dentro de su contenedor              |
+| 3 | Revisar el texto de las celdas de la tabla de nodos            | Hostnames, IP y fechas se leen enteros; ninguna celda se parte carácter a carácter           |
+| 4 | Revisar las cabeceras de la tabla de nodos a 1440 px           | Ninguna acaba en puntos suspensivos (`Used (GB)` puede ocupar dos líneas)                    |
+| 5 | Revisar las columnas de fecha                                  | Cada fecha ocupa una sola línea                                                             |
+#### TC-LAY-13 · Ayuda de selección de fila
+- **Versión:** 1.0 · **Prioridad:** Media · **Tipo:** Funcional, Usabilidad · **Traza:** RF-LAY-13 · **Independiente:** Sí · **Dependencias:** ninguna
+- **Setup:** login con `{{ADMIN_USER}}`.
+- **Teardown:** logout.
+| # | Acción                               | Resultado esperado                                                       |
+|---|--------------------------------------|--------------------------------------------------------------------------|
+| 1 | Abrir Usuarios con al menos una fila | `selection-hint` muestra «Seleccione una fila para habilitar las acciones.» y los botones Detalle, Editar y Eliminar están deshabilitados |
+| 2 | Seleccionar una fila                 | `selection-hint` desaparece y los botones se habilitan                    |
+| 3 | Abrir Bloqueos del cluster           | No aparece `selection-hint` (esa lista no tiene acciones sobre fila)      |
 ---
-
 ## Referencias
 
 - [Layout (técnico)](../../03-technical/frontend/layout.md)

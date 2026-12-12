@@ -111,6 +111,7 @@
 
   <!-- Data table -->
   <tp-data-table
+      [selectionHint]="true"
     [autoRefreshEnabled]="true"
     (refresh)="loadLogs()"
     [columns]="columns"

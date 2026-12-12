@@ -75,6 +75,10 @@ Identificadores locales de este documento: `RF-DSH-*` (funcionales) y `RNF-DSH-*
 - AC9.1: Las señales de salud (nodos e interfaces) usan estilos de éxito o aviso; las métricas de contexto (usuarios) no.
 - AC9.2: Con todo sano, la zona de salud no usa colores de alarma; la excepción destaca por escasez.
 
+#### RF-DSH-10: Tarjetas enlazadas
+**Criterios de aceptación:**
+- AC10.1: Cada tarjeta visible es un enlace a su pantalla de detalle: usuarios a Usuarios, nodos a Nodos del cluster e interfaces a Monitor de interfaces.
+- AC10.2: Los enlaces son accesibles con teclado y muestran indicador de foco.
 ### 1.2. Requisitos no funcionales
 
 - **RNF-DSH-1 (Rendimiento):** carga con `OnPush` y signals; peticiones independientes en paralelo. El endpoint agregado `GET /dashboard/stats` queda como evolución.
@@ -106,7 +110,7 @@ Que el usuario vea, al entrar en la aplicación, si el sistema está sano y a d�
 | Zona                | Contenido                                                  | Permiso de lectura                 |
 |---------------------|------------------------------------------------------------|------------------------------------|
 | Cabecera            | Título, frescura y botón de recarga                        | `DASHBOARD_READ`                   |
-| Tarjeta usuarios    | Total de usuarios                                          | `USER_READ` o `USER_WRITE`         |
+| Tarjeta usuarios    | Total de usuarios; la tarjeta enlaza a Usuarios            | `USER_READ` o `USER_WRITE`         |
 | Tarjeta nodos       | Activos / total y enlace a nodos degradados                | `CLUSTER_NODE_READ` o `CLUSTER_NODE_WRITE` |
 | Tarjeta interfaces  | Total y enlace a interfaces en error                       | `INTERFACES_READ`                  |
 
@@ -143,6 +147,7 @@ flowchart TD
 | Nodos operativos / enlace degradados  | `stat-cluster-nodes-ok` / `stat-cluster-nodes-link` |
 | Tarjeta y valor de interfaces         | `stat-interfaces` / `stat-interfaces-value`         |
 | Interfaces sin error / enlace de error | `stat-interfaces-ok` / `stat-interfaces-error-link` |
+| Enlace de la tarjeta (usuarios / nodos / interfaces) | `stat-link-users` / `stat-link-nodes` / `stat-link-interfaces` |
 
 ### 2.6. Mensajes e internacionalización
 
@@ -304,6 +309,17 @@ Para variables (`{{BASE_URL_UI}}`, `{{ADMIN_USER}}`) y modelo de ejecución, con
 | 2 | Esperar más de un minuto         | La etiqueta pasa a «actualizado hace N minutos»                           |
 | 3 | Pulsar `dashboard-reload`        | Se relanzan las peticiones y la etiqueta vuelve a «actualizado ahora»     |
 
+#### TC-DSH-09 · Tarjetas enlazadas
+- **Versión:** 1.0 · **Prioridad:** Media · **Tipo:** Funcional, Accesibilidad · **Traza:** RF-DSH-10 · **Independiente:** Sí · **Dependencias:** ninguna
+- **Setup:** login con `{{ADMIN_USER}}`.
+- **Teardown:** logout.
+| # | Acción                               | Resultado esperado                                                                    |
+|---|--------------------------------------|---------------------------------------------------------------------------------------|
+| 1 | Abrir `/dashboard`                   | Existen `stat-link-users`, `stat-link-nodes` y `stat-link-interfaces`                 |
+| 2 | Pulsar `stat-link-nodes`             | Navega a `/administration/cluster/nodes`                                              |
+| 3 | Volver y pulsar `stat-link-users`    | Navega a `/administration/security/users`                                             |
+| 4 | Volver y pulsar `stat-link-interfaces` | Navega a `/interfaces/monitor`                                                      |
+| 5 | Recorrer la página con Tab           | Cada enlace recibe foco visible                                                       |
 ---
 
 ## Referencias

@@ -203,7 +203,7 @@ test.describe('Audit log', () => {
         `${first.toLocaleDateString('es-ES', { timeZone: TIME_ZONE })} ` +
         `${first.toLocaleTimeString('es-ES', { timeZone: TIME_ZONE })}`;
       const utcRendering = first.toLocaleTimeString('es-ES', { timeZone: 'UTC' });
-      const timestampCell = auditPage.rows.first().locator('td').first();
+      const timestampCell = auditPage.rows.first().locator('td:not(.tp-table__td--settings)').first();
       await expect(timestampCell).toHaveText(expectedLocal);
       await expect(timestampCell).not.toContainText(utcRendering);
     });

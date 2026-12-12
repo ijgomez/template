@@ -3,18 +3,17 @@
 </a>
 <div class="tp-wrapper" [class.sidebar-collapsed]="sidebarCollapsed()" [class.mobile-menu-open]="mobileMenuOpen()" [class.sidebar-resizing]="resizing()">
   <!-- Sidebar -->
-  <nav
+  <aside
     class="tp-sidebar"
     [class.collapsed]="sidebarCollapsed()"
     [class.mobile-open]="mobileMenuOpen()"
     [style.width.px]="sidebarCollapsed() ? null : sidebarWidth()"
-    [attr.aria-label]="'layout.sidebar.navigation' | translate"
   >
     <div class="sidebar-brand">
       <div class="brand-icon" aria-hidden="true">T</div>
       <span class="brand-name" translate="no">Template</span>
     </div>
-    <nav class="sidebar-nav" [attr.aria-label]="'layout.sidebar.menu' | translate">
+    <nav class="sidebar-nav" [attr.aria-label]="'layout.sidebar.navigation' | translate">
       <ul class="nav flex-column">
         @for (item of computedNavItems(); track item.labelKey) {
           @if (isItemVisible(item)) {
@@ -134,10 +133,10 @@
       aria-orientation="vertical"
       data-testid="sidebar-resize-handle"
     />
-  </nav>
+  </aside>
 
   <!-- Main -->
-  <div class="tp-main" [style.margin-left.px]="sidebarCollapsed() ? null : sidebarWidth()">
+  <div class="tp-main" [style.--tp-sidebar-offset.px]="sidebarCollapsed() ? null : sidebarWidth()">
     <!-- Header -->
     <header class="tp-header" role="banner">
       <div class="header-left">

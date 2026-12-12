@@ -95,7 +95,7 @@ export class InterfaceListComponent implements OnInit {
 
   // Column definitions for tp-data-table
   readonly columns: ColumnDef[] = [
-    { key: 'timestamp', header: 'interfaces.interfaceList.fields.timestamp', sortable: true, resizable: true, reorderable: true },
+    { key: 'timestamp', header: 'interfaces.interfaceList.fields.timestamp', sortable: true, resizable: true, reorderable: true, width: '152px', cssClass: 'text-nowrap' },
     { key: 'operationType', header: 'interfaces.interfaceList.fields.operationType', sortable: true, resizable: true, reorderable: true },
     { key: 'interfaceName', header: 'interfaces.interfaceList.fields.interfaceName', sortable: true, resizable: true, reorderable: true },
     { key: 'status', header: 'interfaces.interfaceList.fields.status', sortable: true, resizable: true, reorderable: true },

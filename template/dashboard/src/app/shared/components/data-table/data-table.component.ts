@@ -69,6 +69,9 @@ export class TpDataTableComponent<T extends { id?: number | string | null }> imp
   /** Available page size options. */
   @Input() pageSizes: number[] = [5, 10, 20, 50];
 
+  /** Shows a hint under the record counter while no row is selected (for lists with row actions). */
+  @Input() selectionHint = false;
+
   /** Whether rows are selectable. */
   @Input() selectable = true;
 
@@ -352,6 +355,33 @@ export class TpDataTableComponent<T extends { id?: number | string | null }> imp
           this.columnResize.emit({ column: col.key, width: this.columnWidths[col.key] });
         }
       });
+  }
+
+  /**
+   * Minimum table width (px) so columns keep a
+   * readable width and the `.table-responsive` wrapper scrolls horizontally instead
+   * of squeezing fixed-layout columns to a few characters.
+   */
+  get minTableWidth(): number {
+    const settingsColumn = 40;
+    const defaultColumn = 140;
+    const minDeclaredColumn = 64;
+    let fixed = settingsColumn;
+    let percent = 0;
+    for (const col of this.visibleColumns) {
+      const runtime = this.columnWidths[col.key];
+      if (runtime) {
+        fixed += Math.max(runtime, minDeclaredColumn);
+      } else if (col.width?.endsWith('px')) {
+        fixed += Math.max(Number.parseInt(col.width, 10), minDeclaredColumn);
+      } else if (col.width?.endsWith('%')) {
+        percent += Number.parseFloat(col.width);
+      } else {
+        fixed += defaultColumn;
+      }
+    }
+    // Percent columns resolve against the table width, so solve fixed / (1 - percent).
+    return Math.ceil(fixed / Math.max(1 - percent / 100, 0.25));
   }
 
   /**

@@ -38,7 +38,7 @@ test.describe('Cluster nodes', () => {
     const nodesPage = new ClusterNodesPage(page);
     await nodesPage.goto();
 
-    const hostname = (await nodesPage.rows.first().locator('td').first().textContent())?.trim();
+    const hostname = (await nodesPage.rows.first().locator('td:not(.tp-table__td--settings)').first().textContent())?.trim();
     expect(hostname).toBeTruthy();
     if (!hostname) {
       throw new Error('Expected the first node row to have a hostname');
@@ -57,7 +57,7 @@ test.describe('Cluster nodes', () => {
     await nodesPage.goto();
 
     const firstRow = nodesPage.rows.first();
-    const hostname = (await firstRow.locator('td').first().textContent())?.trim();
+    const hostname = (await firstRow.locator('td:not(.tp-table__td--settings)').first().textContent())?.trim();
     await nodesPage.openDetail(firstRow);
 
     await expect(nodesPage.backButton).toBeVisible();

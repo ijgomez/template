@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, DestroyRef, OnInit, inject, signal, computed } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../../core/services/auth.service';
@@ -25,7 +26,7 @@ const FRESHNESS_TICK_MS = 30_000;
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [TranslatePipe, TpUserCardComponent, TpNodeCardComponent, TpInterfaceCardComponent],
+  imports: [RouterLink, TranslatePipe, TpUserCardComponent, TpNodeCardComponent, TpInterfaceCardComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

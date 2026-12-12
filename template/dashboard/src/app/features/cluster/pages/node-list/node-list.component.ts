@@ -128,12 +128,12 @@ export class NodeListComponent implements OnInit {
 
   // Column definitions for tp-data-table
   readonly columns: ColumnDef[] = [
-    { key: 'hostname', header: 'cluster.nodes.fields.hostname', sortable: true, resizable: true, reorderable: true, width: '15%' },
-    { key: 'ip', header: 'cluster.nodes.fields.ip', sortable: true, resizable: true, reorderable: true },
-    { key: 'status', header: 'cluster.nodes.fields.status', sortable: true, resizable: true, reorderable: true, width: '80px' },
-    { key: 'master', header: 'cluster.nodes.fields.master', sortable: true, resizable: true, reorderable: true, width: '80px' },
-    { key: 'startedAt', header: 'cluster.nodes.fields.startedAt', sortable: true, resizable: true, reorderable: true },
-    { key: 'lastModifiedAt', header: 'cluster.nodes.fields.lastModifiedAt', sortable: true, resizable: true, reorderable: true },
+    { key: 'hostname', header: 'cluster.nodes.fields.hostname', sortable: true, resizable: true, reorderable: true, width: '160px' },
+    { key: 'ip', header: 'cluster.nodes.fields.ip', sortable: true, resizable: true, reorderable: true, width: '120px' },
+    { key: 'status', header: 'cluster.nodes.fields.status', sortable: true, resizable: true, reorderable: true, width: '96px' },
+    { key: 'master', header: 'cluster.nodes.fields.master', sortable: true, resizable: true, reorderable: true, width: '96px' },
+    { key: 'startedAt', header: 'cluster.nodes.fields.startedAt', sortable: true, resizable: true, reorderable: true, width: '152px', cssClass: 'text-nowrap' },
+    { key: 'lastModifiedAt', header: 'cluster.nodes.fields.lastModifiedAt', sortable: true, resizable: true, reorderable: true, width: '152px', cssClass: 'text-nowrap' },
     { key: 'usedMemoryGb', header: 'cluster.nodes.fields.usedMemoryGb', sortable: true, resizable: true, reorderable: true, width: '100px', cssClass: 'text-end' },
     { key: 'totalMemoryGb', header: 'cluster.nodes.fields.totalMemoryGb', sortable: true, resizable: true, reorderable: true, width: '100px', cssClass: 'text-end' },
     { key: 'freeMemoryPercent', header: 'cluster.nodes.fields.freeMemoryPercent', sortable: true, resizable: true, reorderable: true, width: '90px', cssClass: 'text-end' },

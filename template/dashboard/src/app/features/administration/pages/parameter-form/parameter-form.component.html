@@ -56,6 +56,9 @@
     <h6 class="tp-section-label text-muted text-uppercase fw-semibold mb-2">
       {{ 'parameters.form.sectionGeneral' | translate }}
     </h6>
+    @if (!isReadonly()) {
+      <p class="text-muted small mb-2" data-testid="required-legend">{{ 'common.requiredLegend' | translate }}</p>
+    }
     <div class="row g-2 mb-3">
       <div class="col-md-4">
         <label for="paramCode" class="form-label form-label-sm mb-1">

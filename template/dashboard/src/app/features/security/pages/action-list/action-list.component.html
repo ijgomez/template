@@ -9,7 +9,7 @@
 
   <!-- Filter bar -->
   <div class="tp-filter-bar">
-    <form class="row g-3 align-items-end" (ngSubmit)="applyFilters()" aria-label="Filtros de búsqueda de acciones" data-testid="actions-filter-form">
+    <form class="row g-3 align-items-end" (ngSubmit)="applyFilters()" [attr.aria-label]="'common.filterForm' | translate" data-testid="actions-filter-form">
       <div class="col-md-4">
         <label for="filterCode" class="form-label">{{ 'actions.fields.code' | translate }}</label>
         <input autocomplete="off" id="filterCode" type="text" class="form-control form-control-sm"
@@ -51,6 +51,7 @@
 
   <!-- Data table -->
   <tp-data-table
+      [selectionHint]="true"
     [columns]="columns"
     [data]="actions()"
     [loading]="isLoading()"

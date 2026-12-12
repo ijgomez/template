@@ -9,7 +9,7 @@
 
 <!-- Filter bar -->
 <div class="tp-filter-bar">
-  <form class="row g-3 align-items-end" (ngSubmit)="applyFilters()" aria-label="Filtros de búsqueda de nodos" data-testid="nodes-filter-form">
+  <form class="row g-3 align-items-end" (ngSubmit)="applyFilters()" [attr.aria-label]="'common.filterForm' | translate" data-testid="nodes-filter-form">
     <div class="col-md-3">
       <label for="filterHostname" class="form-label">{{ 'cluster.nodes.fields.hostname' | translate }}</label>
       <input autocomplete="off" id="filterHostname" type="text" class="form-control form-control-sm"
@@ -65,6 +65,7 @@
 
 <!-- Data table -->
   <tp-data-table
+      [selectionHint]="true"
     [autoRefreshEnabled]="true"
     (refresh)="loadNodes()"
     [columns]="columns"

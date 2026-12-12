@@ -169,6 +169,9 @@
     "all": "Todos",
     "yes": "Sí",
     "no": "No",
+    "selectionHint": "Seleccione una fila para habilitar las acciones.",
+    "filterForm": "Filtros de búsqueda",
+    "requiredLegend": "* campo obligatorio",
     "pagination": {
       "showing": "Mostrando {{from}} a {{to}} de {{total}} registros",
       "previous": "Página anterior",
@@ -214,6 +217,7 @@
       "createTitle": "Crear Usuario",
       "editTitle": "Editar Usuario",
       "selectProfile": "Seleccione un perfil…",
+      "emailPlaceholder": "usuario@ejemplo.com",
       "sectionGeneral": "Datos generales",
       "lockedHint": "Bloquea el acceso de la cuenta de forma indefinida hasta que se desmarque."
     },

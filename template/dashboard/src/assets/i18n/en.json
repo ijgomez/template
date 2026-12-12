@@ -169,6 +169,9 @@
     "all": "All",
     "yes": "Yes",
     "no": "No",
+    "selectionHint": "Select a row to enable the actions.",
+    "filterForm": "Search filters",
+    "requiredLegend": "* required field",
     "pagination": {
       "showing": "Showing {{from}} to {{to}} of {{total}} records",
       "previous": "Previous page",
@@ -214,6 +217,7 @@
       "createTitle": "Create User",
       "editTitle": "Edit User",
       "selectProfile": "Select a profile…",
+      "emailPlaceholder": "user@example.com",
       "sectionGeneral": "General data",
       "lockedHint": "Blocks access to the account indefinitely until it is unchecked."
     },
