@@ -9,6 +9,9 @@
 // Bootstrap derives buttons, links, focus rings, badges and pagination from
 // $primary, so it must match that token (keep both values in sync).
 $primary: #1d4ed8;
+// Secondary text/outline colour: Bootstrap's #6c757d gives 4.48:1 on the light
+// surfaces, just under WCAG AA (4.5:1). #5c636a (Bootstrap's gray-700 tone) gives ~6:1.
+$secondary: #5c636a;
 @import 'bootstrap/scss/variables';
 @import 'bootstrap/scss/variables-dark';
 @import 'bootstrap/scss/maps';

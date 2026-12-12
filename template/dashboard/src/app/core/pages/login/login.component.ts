@@ -1,8 +1,10 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { UpperCasePipe } from '@angular/common';
 
 import { AuthService } from '../../services/auth.service';
@@ -26,6 +28,16 @@ export class LoginComponent {
   private readonly authService = inject(AuthService);
   private readonly i18nService = inject(I18nService);
   private readonly router = inject(Router);
+  private readonly titleService = inject(Title);
+  private readonly translateService = inject(TranslateService);
+
+  constructor() {
+    // The layout sets the document title for authenticated pages; the login lives outside it.
+    this.translateService
+      .stream('login.submit')
+      .pipe(takeUntilDestroyed())
+      .subscribe((label) => this.titleService.setTitle(`${label} · Template`));
+  }
 
   readonly loginForm = this.fb.nonNullable.group({
     username: ['', Validators.required],

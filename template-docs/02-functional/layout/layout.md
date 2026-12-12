@@ -91,6 +91,7 @@ Identificadores locales de este documento: `RF-LAY-*` (funcionales) y `RNF-LAY-*
 - AC11.1: `document.title` es `<pantalla actual> · Template`, con la pantalla tomada del último elemento del breadcrumb, y se actualiza al cambiar de idioma.
 - AC11.2: Si la URL lleva `?view=create|edit|detail`, el breadcrumb añade `Crear`, `Editar` o `Detalle` como último elemento, y el elemento anterior (la lista) sigue siendo un enlace.
 - AC11.3: Un valor de `view` desconocido no añade ningún elemento.
+- AC11.4: La pantalla de login, que está fuera del layout, fija su propio título (`<texto del botón de acceso> · Template`) y lo actualiza al cambiar de idioma.
 #### RF-LAY-12: Idioma al arrancar
 **Criterios de aceptación:**
 - AC12.1: Al cargar cualquier ruta, la interfaz usa el idioma guardado en `app_language` (o el del navegador si no hay uno guardado), no solo al pasar por el login.
@@ -103,6 +104,8 @@ Identificadores locales de este documento: `RF-LAY-*` (funcionales) y `RNF-LAY-*
 - AC13.3: Las cabeceras de columna no se truncan con puntos suspensivos; pasan a una segunda línea si no caben.
 - AC13.4: Las fechas de las tablas no se parten en varias líneas.
 - AC13.5: En las listas con acciones sobre fila, mientras no haya fila seleccionada se muestra el texto de ayuda `selection-hint`; desaparece al seleccionar una fila.
+- AC13.6: En anchos menores de 992 px los campos de formulario, los botones (salvo los de tipo enlace) y los botones de la cabecera miden al menos 44 px de alto; los enlaces de idioma del login miden al menos 24 px.
+- AC13.7: El texto secundario y los botones de contorno secundarios alcanzan un contraste de 4,5:1 sobre las superficies claras.
 ### 1.2. Requisitos no funcionales
 
 - **RNF-LAY-1 (Accesibilidad):** landmarks semánticos, `aria-label` en navegación, botones de alternancia con `aria-expanded`, enlace de salto y elementos interactivos con `data-testid`.
@@ -365,7 +368,7 @@ Para variables (`{{BASE_URL_UI}}`, `{{ADMIN_USER}}`) y modelo de ejecución, con
 | 3 | Abrir el detalle de un informe                   | El último segmento muestra el nombre del informe                               |
 
 #### TC-LAY-10 · Título del documento y breadcrumb de formulario
-- **Versión:** 1.0 · **Prioridad:** Media · **Tipo:** Funcional, Accesibilidad · **Traza:** RF-LAY-11 · **Independiente:** Sí · **Dependencias:** ninguna
+- **Versión:** 1.1 · **Prioridad:** Media · **Tipo:** Funcional, Accesibilidad · **Traza:** RF-LAY-11 · **Independiente:** Sí · **Dependencias:** ninguna
 - **Setup:** login con `{{ADMIN_USER}}`.
 - **Teardown:** logout.
 | # | Acción                                           | Resultado esperado                                                                  |
@@ -375,6 +378,7 @@ Para variables (`{{BASE_URL_UI}}`, `{{ADMIN_USER}}`) y modelo de ejecución, con
 | 3 | Pulsar el botón de crear en Usuarios             | La URL lleva `?view=create`, el breadcrumb termina en `Crear` y el título es `Crear · Template` |
 | 4 | Pulsar `Usuarios` en el breadcrumb               | Vuelve a la lista                                                                   |
 | 5 | Abrir `/administration/security/users?view=constructor` | El breadcrumb termina en `Usuarios`, sin elemento adicional                  |
+| 6 | Abrir `/login`                                                                   | El título de la pestaña es `Sign In · Template` (o `Iniciar sesión · Template`) |
 #### TC-LAY-11 · Idioma tras recargar
 - **Versión:** 1.0 · **Prioridad:** Alta · **Tipo:** Funcional, Accesibilidad · **Traza:** RF-LAY-12, RNF-LAY-2 · **Independiente:** Sí · **Dependencias:** ninguna
 - **Setup:** login con `{{ADMIN_USER}}`.
@@ -385,7 +389,7 @@ Para variables (`{{BASE_URL_UI}}`, `{{ADMIN_USER}}`) y modelo de ejecución, con
 | 2 | Pulsar el botón de crear                                                | El placeholder del email es `usuario@ejemplo.com`                          |
 | 3 | Guardar `app_language = en` y abrir `/administration/cluster/nodes`     | Todo sale en inglés, `<html lang>` es `en` y el `aria-label` del formulario de filtros es `Search filters` |
 #### TC-LAY-12 · Pantallas pequeñas sin desbordamiento
-- **Versión:** 1.0 · **Prioridad:** Alta · **Tipo:** Responsive · **Traza:** RF-LAY-13, RNF-LAY-3 · **Independiente:** Sí · **Dependencias:** viewports 768x1024 y 390x844
+- **Versión:** 1.1 · **Prioridad:** Alta · **Tipo:** Responsive · **Traza:** RF-LAY-13, RNF-LAY-3 · **Independiente:** Sí · **Dependencias:** viewports 768x1024 y 390x844
 - **Setup:** login con `{{ADMIN_USER}}`.
 - **Teardown:** restaurar el viewport; logout.
 | # | Acción                                                         | Resultado esperado                                                                         |
@@ -395,6 +399,7 @@ Para variables (`{{BASE_URL_UI}}`, `{{ADMIN_USER}}`) y modelo de ejecución, con
 | 3 | Revisar el texto de las celdas de la tabla de nodos            | Hostnames, IP y fechas se leen enteros; ninguna celda se parte carácter a carácter           |
 | 4 | Revisar las cabeceras de la tabla de nodos a 1440 px           | Ninguna acaba en puntos suspensivos (`Used (GB)` puede ocupar dos líneas)                    |
 | 5 | Revisar las columnas de fecha                                  | Cada fecha ocupa una sola línea                                                             |
+| 6 | Revisar campos y botones de la lista y del formulario de usuarios a 390 px | Miden al menos 44 px de alto y la página no se desplaza horizontalmente         |
 #### TC-LAY-13 · Ayuda de selección de fila
 - **Versión:** 1.0 · **Prioridad:** Media · **Tipo:** Funcional, Usabilidad · **Traza:** RF-LAY-13 · **Independiente:** Sí · **Dependencias:** ninguna
 - **Setup:** login con `{{ADMIN_USER}}`.

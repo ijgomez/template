@@ -33,7 +33,10 @@ Convenciones: **[Confirmado]** = observado en la interfaz renderizada o en estil
 
 - **H-14 (enlaces anidados):** corregido. Cada tarjeta lleva un único enlace en su etiqueta, extendido a toda la tarjeta, y el aviso interior es un enlace aparte; `a a` devuelve 0 en las 10 rutas medidas.
 - **H-15 (contraste de insignias):** corregido. Con `bg-*-subtle text-*` ahora se usa el color de énfasis de Bootstrap; el análisis automático de contraste ya no marca ninguna insignia en las 10 rutas.
-- **H-16:** sigue abierto; el texto del botón `Export` da 4,48:1.
+- **H-16 (contraste de botones secundarios):** corregido con `$secondary: #5c636a` en `bootstrap-custom.scss`; el análisis automático no marca ningún texto en 12 rutas.
+- **H-17 (login):** título propio en el login y enlaces de idioma de 36×30 y 34×30 px. La casilla «Recordarme» sigue en 14 px, aunque su etiqueta amplía el área pulsable.
+- **H-19 (controles táctiles):** por debajo de 992 px, campos, botones y botones de cabecera miden al menos 44 px en 12 rutas a 768 y 390 px, sin desbordamiento. El pie de la tabla pasa a varias líneas en móvil.
+- **Siguen abiertos:** H-18, H-20, H-21.
 
 ---
 
