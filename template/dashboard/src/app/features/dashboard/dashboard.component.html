@@ -22,25 +22,19 @@
 <div class="row g-3 mb-4">
   <div class="col-sm-6 col-xl-4">
     @if (canReadUsers) {
-      <a class="tp-stat-link" routerLink="/administration/security/users" data-testid="stat-link-users">
-        <tp-user-card class="d-block h-100" [total]="totalUsers()" [loading]="usersLoading()" [error]="usersError()" />
-      </a>
+      <tp-user-card class="d-block h-100" link="/administration/security/users" [total]="totalUsers()" [loading]="usersLoading()" [error]="usersError()" />
     }
   </div>
   <div class="col-sm-6 col-xl-4">
     @if (canReadNodes) {
-      <a class="tp-stat-link" routerLink="/administration/cluster/nodes" data-testid="stat-link-nodes">
-        <tp-node-card class="d-block h-100" [activeNodes]="activeNodes()" [totalNodes]="totalNodes()"
-                      [loading]="nodesLoading()" [error]="nodesError()" />
-      </a>
+      <tp-node-card class="d-block h-100" link="/administration/cluster/nodes" [activeNodes]="activeNodes()" [totalNodes]="totalNodes()"
+                    [loading]="nodesLoading()" [error]="nodesError()" />
     }
   </div>
   <div class="col-sm-6 col-xl-4">
     @if (canReadInterfaces) {
-      <a class="tp-stat-link" routerLink="/interfaces/monitor" data-testid="stat-link-interfaces">
-        <tp-interface-card class="d-block h-100" [total]="totalInterfaces()" [withError]="interfacesWithError()"
-                           [loading]="interfacesLoading()" [error]="interfacesError()" />
-      </a>
+      <tp-interface-card class="d-block h-100" link="/interfaces/monitor" [total]="totalInterfaces()" [withError]="interfacesWithError()"
+                         [loading]="interfacesLoading()" [error]="interfacesError()" />
     }
   </div>
 </div>

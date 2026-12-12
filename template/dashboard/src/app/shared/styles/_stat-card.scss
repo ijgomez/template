@@ -27,6 +27,22 @@
     }
   }
 
+  // Whole-card link: the label carries a stretched-link overlay, so any inner
+  // link (e.g. "4 inactive") must sit above it instead of being nested.
+  .tp-stat-card__link {
+    text-decoration: none;
+    &:hover {
+      color: var(--tp-color-text);
+    }
+  }
+  .tp-stat-card:has(.tp-stat-card__link:focus-visible) {
+    outline: 2px solid var(--tp-color-primary);
+    outline-offset: 2px;
+  }
+  .tp-stat-card__action {
+    position: relative;
+    z-index: 2;
+  }
   .tp-stat-card-success {
     border-top-color: var(--tp-color-success);
   }

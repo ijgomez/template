@@ -19,6 +19,8 @@ export class TpInterfaceCardComponent {
   readonly total = input<number>(0);
   /** Number of interfaces in ERROR status. */
   readonly withError = input<number>(0);
+  /** Optional route the whole card links to. */
+  readonly link = input<string | null>(null);
   /** Whether the interfaces are being loaded. */
   readonly loading = input<boolean>(false);
   /** Whether loading the interfaces failed. */

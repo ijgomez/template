@@ -3,7 +3,12 @@
      [class.tp-stat-card-warning]="!loading() && !error() && withError() > 0"
      data-testid="stat-interfaces">
   <div class="card-body">
-    <div class="stat-label">{{ 'dashboard.stats.interfaces' | translate }}</div>
+    @if (link(); as target) {
+      <a class="stat-label stretched-link tp-stat-card__link" [routerLink]="target"
+         data-testid="stat-link-interfaces">{{ 'dashboard.stats.interfaces' | translate }}</a>
+    } @else {
+      <div class="stat-label">{{ 'dashboard.stats.interfaces' | translate }}</div>
+    }
     @if (loading()) {
       <div class="stat-value" aria-hidden="true">
         <output class="spinner-border spinner-border-sm text-muted"></output>
@@ -19,7 +24,7 @@
       <div class="stat-value tp-enter-fade" animate.enter="tp-enter-fade"
            data-testid="stat-interfaces-value">{{ total() }}</div>
       @if (withError() > 0) {
-        <a routerLink="/interfaces/configuration" class="small tp-text-warning text-decoration-none"
+        <a routerLink="/interfaces/configuration" class="small tp-text-warning text-decoration-none tp-stat-card__action"
            data-testid="stat-interfaces-error-link">
           <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
           {{ 'dashboard.stats.withError' | translate: { count: withError() } }}

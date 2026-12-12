@@ -280,6 +280,14 @@ body {
 .badge {
   font-size: 0.75rem;
 }
+// Subtle badges (bg-*-subtle + text-*): Bootstrap's accent colour on its own light
+// background gives 1.5-3.7:1 contrast (READ, WRITE, SUCCESS, ERROR...). Use the
+// matching text-emphasis colour, which keeps the hue and reaches AA (>= 4.5:1).
+@each $tone in (primary, secondary, success, danger, warning, info) {
+  .bg-#{$tone}-subtle.text-#{$tone} {
+    color: var(--bs-#{$tone}-text-emphasis) !important;
+  }
+}
 // ─── Card & Panel Styles ─────────────────────────────────────
 .card,
 .tp-card {

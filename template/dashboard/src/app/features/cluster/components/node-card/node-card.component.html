@@ -3,7 +3,12 @@
      [class.tp-stat-card-warning]="!loading() && !error() && !allNodesOperational()"
      data-testid="stat-cluster-nodes">
   <div class="card-body">
-    <div class="stat-label">{{ 'dashboard.stats.clusterNodes' | translate }}</div>
+    @if (link(); as target) {
+      <a class="stat-label stretched-link tp-stat-card__link" [routerLink]="target"
+         data-testid="stat-link-nodes">{{ 'dashboard.stats.clusterNodes' | translate }}</a>
+    } @else {
+      <div class="stat-label">{{ 'dashboard.stats.clusterNodes' | translate }}</div>
+    }
 
     @if (loading()) {
       <div class="stat-value" aria-hidden="true">
@@ -27,7 +32,7 @@
           {{ 'dashboard.stats.allOperational' | translate }}
         </small>
       } @else {
-        <a routerLink="/administration/cluster/nodes" class="small tp-text-warning text-decoration-none"
+        <a routerLink="/administration/cluster/nodes" class="small tp-text-warning text-decoration-none tp-stat-card__action"
            data-testid="stat-cluster-nodes-link">
           <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
           {{ 'dashboard.stats.nodesDegraded' | translate: { count: inactiveNodes() } }}

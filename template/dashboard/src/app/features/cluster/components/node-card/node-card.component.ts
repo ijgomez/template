@@ -19,6 +19,8 @@ export class TpNodeCardComponent {
   readonly activeNodes = input<number>(0);
   /** Total number of nodes. */
   readonly totalNodes = input<number>(0);
+  /** Optional route the whole card links to. */
+  readonly link = input<string | null>(null);
   /** Whether the nodes are being loaded. */
   readonly loading = input<boolean>(false);
   /** Whether loading the nodes failed. */

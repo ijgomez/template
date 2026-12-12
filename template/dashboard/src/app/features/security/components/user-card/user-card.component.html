@@ -1,6 +1,11 @@
 <div class="card tp-stat-card h-100" data-testid="stat-users">
   <div class="card-body">
-    <div class="stat-label">{{ 'dashboard.stats.totalUsers' | translate }}</div>
+    @if (link(); as target) {
+      <a class="stat-label stretched-link tp-stat-card__link" [routerLink]="target"
+         data-testid="stat-link-users">{{ 'dashboard.stats.totalUsers' | translate }}</a>
+    } @else {
+      <div class="stat-label">{{ 'dashboard.stats.totalUsers' | translate }}</div>
+    }
     @if (loading()) {
       <div class="stat-value" aria-hidden="true">
         <output class="spinner-border spinner-border-sm text-muted"></output>

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 /**
@@ -8,7 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 @Component({
   selector: 'tp-user-card',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './user-card.component.html',
   styleUrls: ['./user-card.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -16,6 +17,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 export class TpUserCardComponent {
   /** Total number of users. */
   readonly total = input<number>(0);
+  /** Optional route the whole card links to. */
+  readonly link = input<string | null>(null);
   /** Whether the total is being loaded. */
   readonly loading = input<boolean>(false);
   /** Whether loading the total failed. */

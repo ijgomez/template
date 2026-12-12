@@ -79,6 +79,7 @@ Identificadores locales de este documento: `RF-DSH-*` (funcionales) y `RNF-DSH-*
 **Criterios de aceptación:**
 - AC10.1: Cada tarjeta visible es un enlace a su pantalla de detalle: usuarios a Usuarios, nodos a Nodos del cluster e interfaces a Monitor de interfaces.
 - AC10.2: Los enlaces son accesibles con teclado y muestran indicador de foco.
+- AC10.3: El enlace de la tarjeta es el de su etiqueta, extendido a toda la tarjeta (`stretched-link`). El aviso interior (nodos inactivos, interfaces con error) es un enlace propio con su destino y no se anida dentro de otro enlace.
 ### 1.2. Requisitos no funcionales
 
 - **RNF-DSH-1 (Rendimiento):** carga con `OnPush` y signals; peticiones independientes en paralelo. El endpoint agregado `GET /dashboard/stats` queda como evolución.
@@ -147,7 +148,7 @@ flowchart TD
 | Nodos operativos / enlace degradados  | `stat-cluster-nodes-ok` / `stat-cluster-nodes-link` |
 | Tarjeta y valor de interfaces         | `stat-interfaces` / `stat-interfaces-value`         |
 | Interfaces sin error / enlace de error | `stat-interfaces-ok` / `stat-interfaces-error-link` |
-| Enlace de la tarjeta (usuarios / nodos / interfaces) | `stat-link-users` / `stat-link-nodes` / `stat-link-interfaces` |
+| Enlace de la tarjeta, en su etiqueta (usuarios / nodos / interfaces) | `stat-link-users` / `stat-link-nodes` / `stat-link-interfaces` |
 
 ### 2.6. Mensajes e internacionalización
 
@@ -310,7 +311,7 @@ Para variables (`{{BASE_URL_UI}}`, `{{ADMIN_USER}}`) y modelo de ejecución, con
 | 3 | Pulsar `dashboard-reload`        | Se relanzan las peticiones y la etiqueta vuelve a «actualizado ahora»     |
 
 #### TC-DSH-09 · Tarjetas enlazadas
-- **Versión:** 1.0 · **Prioridad:** Media · **Tipo:** Funcional, Accesibilidad · **Traza:** RF-DSH-10 · **Independiente:** Sí · **Dependencias:** ninguna
+- **Versión:** 1.1 · **Prioridad:** Media · **Tipo:** Funcional, Accesibilidad · **Traza:** RF-DSH-10 · **Independiente:** Sí · **Dependencias:** ninguna
 - **Setup:** login con `{{ADMIN_USER}}`.
 - **Teardown:** logout.
 | # | Acción                               | Resultado esperado                                                                    |
@@ -320,6 +321,7 @@ Para variables (`{{BASE_URL_UI}}`, `{{ADMIN_USER}}`) y modelo de ejecución, con
 | 3 | Volver y pulsar `stat-link-users`    | Navega a `/administration/security/users`                                             |
 | 4 | Volver y pulsar `stat-link-interfaces` | Navega a `/interfaces/monitor`                                                      |
 | 5 | Recorrer la página con Tab           | Cada enlace recibe foco visible                                                       |
+| 6 | Pulsar el aviso de nodos inactivos o de interfaces con error | Navega a Nodos o a Configuración de interfaces; no hay enlaces anidados (`a a`) en la página |
 ---
 
 ## Referencias
