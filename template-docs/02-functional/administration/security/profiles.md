@@ -32,6 +32,7 @@ Identificadores locales de este documento: `RF-PRO-*` (requisitos funcionales) y
 - AC2.1: El filtro de nombre aplica coincidencia parcial.
 - AC2.2: Al aplicar el filtro, el listado vuelve a la primera página.
 - AC2.3: La acción de limpiar restablece el filtro y recarga el listado completo.
+- AC2.4: La URL del listado refleja los filtros, la página, el tamaño de página y el orden activos: recargar o compartir la URL muestra el mismo listado. Los cambios no añaden entradas al historial del navegador y, al volver del detalle, se conservan.
 
 #### RF-PRO-3: Alta de perfil
 
@@ -426,6 +427,7 @@ Datos de referencia consumidos por el formulario:
 - La paginación y el orden se envían como parámetros `page`, `size` y `sort` (formato `campo,dirección`).
 - El filtro de nombre se envía solo si existe valor no vacío.
 - La ordenación de la columna `actions` se resuelve en cliente, porque es un contador derivado de la relación y no existe como propiedad JPA ordenable del backend.
+- Estado del listado en la URL (AC2.4): `?name=&page=&size=&sort=`, gestionado con `ListUrlState` (patrón en [list-filters.md §7](../../../03-technical/frontend/list-filters.md#7-estado-del-listado-en-la-url)). El orden por la columna `actions` se resuelve en cliente y no se guarda en la URL.
 
 ### 3.7. Seguridad y permisos
 

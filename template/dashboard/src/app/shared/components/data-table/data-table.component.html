@@ -159,11 +159,11 @@
          data-testid="table-pagination">
       <!-- Record counter -->
       <div class="d-flex flex-column">
-        <span class="text-muted" style="font-size: 0.8125rem;" data-testid="pagination-info">
+        <span class="text-muted tp-text-ui" data-testid="pagination-info">
           {{ 'common.pagination.showing' | translate: { from: showingFrom, to: showingTo, total: totalElements } }}
         </span>
         @if (selectionHint && selectable && !selectedItem) {
-          <span class="text-muted" style="font-size: 0.75rem;" data-testid="selection-hint">
+          <span class="text-muted tp-text-sm" data-testid="selection-hint">
             {{ 'common.selectionHint' | translate }}
           </span>
         }
@@ -207,13 +207,11 @@
       <!-- Page size selector -->
       <div class="d-flex align-items-center gap-2 ms-3">
         <label for="tp-table-page-size"
-               class="text-muted text-nowrap mb-0"
-               style="font-size: 0.8125rem;">
+               class="text-muted text-nowrap mb-0 tp-text-ui">
           {{ 'common.pagination.pageSize' | translate }}:
         </label>
-        <select class="form-select form-select-sm"
+        <select class="form-select form-select-sm w-auto"
                 id="tp-table-page-size"
-                style="width: auto;"
                 [ngModel]="pageSize"
           [ngModelOptions]="{ standalone: true }"
                 (ngModelChange)="onPageSizeChange($event)"

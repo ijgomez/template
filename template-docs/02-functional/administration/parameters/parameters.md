@@ -34,6 +34,7 @@ Identificadores locales de este documento: `RF-PAR-*` (requisitos funcionales) y
 - AC2.3: El filtro de tipo permite seleccionar un tipo concreto o todos.
 - AC2.4: Al aplicar un filtro, el listado vuelve a la primera página.
 - AC2.5: La acción de limpiar restablece todos los filtros y recarga el listado completo.
+- AC2.6: La URL del listado refleja los filtros, la página, el tamaño de página y el orden activos: recargar o compartir la URL muestra el mismo listado. Los cambios no añaden entradas al historial del navegador y, al volver del detalle, se conservan.
 
 #### RF-PAR-3: Alta de parámetro
 
@@ -407,6 +408,7 @@ Ruta base: `/api/v1/administration/parameters`.
 
 - La paginación y el orden se envían como parámetros `page`, `size` y `sort` (formato `campo,dirección`).
 - Los filtros vacíos no se envían al backend (`undefined`).
+- Estado del listado en la URL (AC2.6): `?code=&description=&type=&page=&size=&sort=`, gestionado con `ListUrlState` (patrón en [list-filters.md §7](../../../03-technical/frontend/list-filters.md#7-estado-del-listado-en-la-url)). Con `view=detail|edit`, `code` identifica el registro y no se lee como filtro.
 
 ### 3.7. Seguridad y permisos
 

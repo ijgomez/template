@@ -210,12 +210,72 @@ La búsqueda automática introduce peticiones que pueden solaparse (la carga ini
 
 ---
 
-## 7. Filtro inicial desde la URL
+## 7. Estado del listado en la URL
 
-Los listados de usuarios, parámetros y configuración de interfaces leen su filtro inicial de los query params `username`, `code` y `name` respectivamente (en `restoreViewFromParams`). Es lo que usa la acción *Ver todos* del [buscador global](../../02-functional/global-search/global-search.md). En parámetros, `code` solo actúa como filtro si no hay `view`; con `view=detail|edit` identifica el registro.
+Todos los listados paginados sincronizan en ambos sentidos su estado con los query params de la URL: recargar, compartir el enlace o usar *Atrás*/*Adelante* muestra el mismo listado. La lógica común está en `shared/utils/list-url-state.ts` (`ListUrlState`); cada componente solo declara qué señales se guardan.
+
+### 7.1. Reglas
+
+| Aspecto | Regla |
+|---------|-------|
+| Parámetros | Uno por filtro, más `page`, `size` y `sort` (`campo,asc\|desc`) en los listados paginados en servidor |
+| Valores por defecto | No se escriben: el listado sin filtros, en la página 1, con 10 filas y sin orden tiene la URL limpia |
+| `page` | Base 1 en la URL (legible); el componente y la API usan base 0 |
+| Escritura | `listUrl.sync()` tras `applyFilters`, `clearFilters`, `goToPage`, `changePageSize` y `onSort`, con `replaceUrl: true` para no llenar el historial. Solo en la vista `list` (`isListView`) |
+| Lectura | `listUrl.restoreInitial()` en el arranque (si no hay `view`), antes de la primera carga; `listUrl.restore()` en la suscripción a `queryParams` (*Atrás*/*Adelante*, nuevo deep link), recargando solo si devuelve `true` |
+| Validación | Valores inválidos toman el defecto: `sort` sobre columna no ordenable (el backend respondería 400), `size` fuera de las opciones de la tabla, `page`/ids no numéricos, valores fuera del catálogo en los selectores, fechas que no son un día real `YYYY-MM-DD`. Al arrancar, si la URL traía valores inválidos o por defecto, se reescribe limpia |
+| Limpiar | `clearFilters` restablece solo los filtros y vuelve a la página 1; el orden y el tamaño de página se mantienen (y siguen en la URL) |
+| Sub-vistas | `view=detail\|create\|edit\|form` sustituye los parámetros del listado; *Volver* (`goToListUrl`) navega con `listUrl.toParams()` para recuperarlos |
+| Orden visible | `tp-data-table` recibe `[sortColumn]` y `[sortDirection]` para mostrar el orden restaurado |
+| Listados en cliente | Nodos y configuración de interfaces cargan todo y paginan en el navegador: solo guardan filtros y orden. Como el filtrado es inmediato, la URL se escribe 300 ms después del último cambio de filtro |
+| Rango de fechas | Auditoría y monitor de interfaces descartan las dos fechas si la URL trae `dateFrom` posterior a `dateTo` |
+
+### 7.2. Codecs
+
+| Codec | Valor | Defecto (no se escribe) |
+|-------|-------|-------------------------|
+| `urlText()` | Texto libre | `''` |
+| `urlPositiveInt()` | Entero positivo (ids) | `null` |
+| `urlBoolean()` | `true` / `false` | `null` (todos) |
+| `urlOneOf([...])` | Uno de los valores del catálogo | `''` (todos) |
+| `urlDate()` | Día local `YYYY-MM-DD` | `''` |
+
+### 7.3. Uso en un componente
+
+```typescript
+private readonly listUrl = new ListUrlState({
+  filters: {
+    code: urlFilter(this.filterCode, urlText()),
+    type: urlFilter(this.filterType, urlOneOf(this.actionTypes)),
+  },
+  page: this.currentPage,
+  pageSize: { signal: this.pageSize, options: DEFAULT_PAGE_SIZES, default: 10 },
+  sort: { value: this.sortParam, columns: sortableColumns(this.columns) },
+  isListView: () => this.viewMode() === 'list',
+});
+```
+
+- Declarar `listUrl` **después** de las señales que usa (inicializadores de campo).
+- En el método de carga, `this.listUrl.markApplied()`; en la búsqueda automática con debounce, `if (this.listUrl.filtersPending()) this.applyFilters()`. Así ni `clearFilters` ni la restauración desde la URL lanzan una segunda consulta.
+- `restore()` ignora el eco de su propia escritura en la URL; si no, revertiría lo que el usuario siga tecleando mientras se resuelve la navegación.
+
+### 7.4. Parámetros por listado
+
+| Listado | Parámetros |
+|---------|------------|
+| Usuarios | `username`, `firstName`, `profileId`, `locked`, `page`, `size`, `sort` |
+| Perfiles | `name`, `page`, `size`, `sort` (el orden por `actions` es en cliente y no se guarda) |
+| Acciones | `code`, `type`, `page`, `size`, `sort` |
+| Parámetros | `code`, `description`, `type`, `page`, `size`, `sort` (con `view=detail\|edit`, `code` identifica el registro) |
+| Auditoría | `dateFrom`, `dateTo`, `username`, `operationType`, `section`, `page`, `size`, `sort` |
+| Monitor de interfaces | `dateFrom`, `dateTo`, `operationType`, `interfaceName`, `status`, `page`, `size`, `sort` |
+| Bloqueos del cluster | `name`, `page`, `size`, `sort` |
+| Nodos del cluster | `hostname`, `status`, `master`, `sort` |
+| Configuración de interfaces | `name`, `protocol`, `status`, `sort` |
+
+El buscador global usa estos mismos parámetros en *Ver todos* (`?username=`, `?code=`, `?name=`). Los informes quedan fuera: sus filtros son dinámicos por informe.
 
 ---
-
 ## Documentación relacionada
 
 - [Componentes reutilizables](components.md) — `tp-data-table`, `tp-data-list`, paginación y estados.

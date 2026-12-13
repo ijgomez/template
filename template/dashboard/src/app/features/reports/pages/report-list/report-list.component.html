@@ -2,7 +2,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
     <h1 class="h3 mb-1">{{ report()?.name }}</h1>
-    <p class="text-muted mb-0" style="font-size: 0.875rem;">{{ report()?.description }}</p>
+    <p class="text-muted mb-0 tp-text-base">{{ report()?.description }}</p>
   </div>
 </div>
 
@@ -176,7 +176,7 @@
     <!-- Pagination footer -->
     @if (resultTotalElements() > 0) {
       <div class="card-footer d-flex justify-content-between align-items-center">
-        <span class="text-muted" style="font-size: 0.8125rem;">
+        <span class="text-muted tp-text-ui">
           {{ 'common.pagination.showing' | translate: { from: showingFrom(), to: showingTo(), total: resultTotalElements() } }}
         </span>
         <nav [attr.aria-label]="'reports.pagination.label' | translate">
@@ -207,12 +207,11 @@
           </ul>
         </nav>
         <div class="d-flex align-items-center gap-2 ms-3">
-          <label for="report-page-size" class="text-muted text-nowrap mb-0" style="font-size: 0.8125rem;">
+          <label for="report-page-size" class="text-muted text-nowrap mb-0 tp-text-ui">
             {{ 'common.pagination.pageSize' | translate }}
           </label>
           <select id="report-page-size"
-                  class="form-select form-select-sm"
-                  style="width: auto;"
+                  class="form-select form-select-sm w-auto"
                   [ngModel]="resultSize()"
                   (ngModelChange)="changePageSize($event)"
                   [attr.aria-label]="'common.pagination.pageSize' | translate"

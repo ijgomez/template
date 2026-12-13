@@ -10,7 +10,8 @@ import { NotificationService } from '../../../../core/services/notification.serv
 import { DateService } from '../../../../core/services/date.service';
 import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
 import { TpDatePickerComponent } from '../../../../shared/components/date-picker/date-picker.component';
-import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent } from '../../../../shared/components/data-table';
+import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent, SortDirection } from '../../../../shared/components/data-table';
+import { ListUrlState, sortableColumns, urlDate, urlFilter, urlOneOf, urlText } from '../../../../shared/utils/list-url-state';
 import { TpFilterButtonComponent } from '../../../../shared/components/filter-button';
 import { TpClearButtonComponent } from '../../../../shared/components/clear-button';
 import { TpExportButtonComponent } from '../../../../shared/components/export-button';
@@ -101,6 +102,28 @@ export class InterfaceListComponent implements OnInit {
     { key: 'status', header: 'interfaces.interfaceList.fields.status', sortable: true, resizable: true, reorderable: true },
   ];
 
+  /** Sort indicator passed to the table, so a sort restored from the URL is shown. */
+  readonly sortColumn = computed(() => this.sortParam().split(',')[0] ?? '');
+  readonly sortDirection = computed(() => (this.sortParam().split(',')[1] ?? '') as SortDirection);
+
+  /**
+   * List state ↔ URL: ?dateFrom=&dateTo=&operationType=&interfaceName=&status=&page=&size=&sort=
+   * (dates as `YYYY-MM-DD` local days).
+   */
+  private readonly listUrl = new ListUrlState({
+    filters: {
+      dateFrom: urlFilter(this.filterDateFrom, urlDate()),
+      dateTo: urlFilter(this.filterDateTo, urlDate()),
+      operationType: urlFilter(this.filterOperationType, urlOneOf(this.operationTypes)),
+      interfaceName: urlFilter(this.filterInterfaceName, urlText()),
+      status: urlFilter(this.filterStatus, urlOneOf(this.logStatuses)),
+    },
+    page: this.currentPage,
+    pageSize: { signal: this.pageSize, options: this.pageSizeOptions, default: 10 },
+    sort: { value: this.sortParam, columns: sortableColumns(this.columns) },
+    isListView: () => this.viewMode() === 'list',
+  });
+
   /** Snapshot of the active filter values. Drives automatic (debounced) search. */
   private readonly filterState = computed(() => ({
     dateFrom: this.filterDateFrom(),
@@ -128,10 +151,20 @@ export class InterfaceListComponent implements OnInit {
         ),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.applyFilters());
+      // Skip when the filters were already loaded (clearFilters, URL restore).
+      .subscribe(() => {
+        if (this.listUrl.filtersPending()) {
+          this.applyFilters();
+        }
+      });
   }
 
   ngOnInit(): void {
+    // Initial deep link: restore filters, page, size and sort before the first load.
+    if (!this.route.snapshot.queryParams['view']) {
+      this.listUrl.restoreInitial(this.route.snapshot.queryParams);
+      this.dropInvalidDateRange();
+    }
     this.loadLogs();
     this.route.queryParams
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -160,6 +193,20 @@ export class InterfaceListComponent implements OnInit {
     }
 
     this.viewMode.set('list');
+    // Back/forward or a new deep link may carry another list state.
+    if (this.listUrl.restore(params)) {
+      this.dropInvalidDateRange();
+      this.loadLogs();
+    }
+  }
+
+  /** A URL with `dateFrom` after `dateTo` cannot be searched: ignore both dates. */
+  private dropInvalidDateRange(): void {
+    if (this.hasInvalidDateRange()) {
+      this.filterDateFrom.set('');
+      this.filterDateTo.set('');
+      this.listUrl.sync();
+    }
   }
 
   /**
@@ -168,6 +215,7 @@ export class InterfaceListComponent implements OnInit {
   loadLogs(): void {
     this.isLoading.set(true);
     const criteria = this.buildCriteria();
+    this.listUrl.markApplied();
     const progressId = this.notificationService.showProgress('notification.pagination.progress');
 
     this.interfaceService.findLogsByCriteria(criteria, this.currentPage(), this.pageSize(), this.sortParam()).subscribe({
@@ -194,6 +242,7 @@ export class InterfaceListComponent implements OnInit {
 
     this.currentPage.set(0);
     this.loadLogs();
+    this.listUrl.sync();
   }
 
   /**
@@ -207,6 +256,7 @@ export class InterfaceListComponent implements OnInit {
     this.filterStatus.set('');
     this.currentPage.set(0);
     this.loadLogs();
+    this.listUrl.sync();
   }
 
   /**
@@ -216,6 +266,7 @@ export class InterfaceListComponent implements OnInit {
     this.sortParam.set(event.direction ? `${event.column},${event.direction}` : '');
     this.currentPage.set(0);
     this.loadLogs();
+    this.listUrl.sync();
   }
 
   /**
@@ -226,6 +277,7 @@ export class InterfaceListComponent implements OnInit {
       this.currentPage.set(page);
       this.loadLogs();
     }
+    this.listUrl.sync();
   }
 
   /**
@@ -255,6 +307,7 @@ export class InterfaceListComponent implements OnInit {
     this.pageSize.set(Number(size));
     this.currentPage.set(0);
     this.loadLogs();
+    this.listUrl.sync();
   }
 
   /**
@@ -268,7 +321,7 @@ export class InterfaceListComponent implements OnInit {
 
   /** Navigates back to the plain list URL (clears the sub-view query params). */
   private goToListUrl(): void {
-    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
+    this.router.navigate([], { relativeTo: this.route, queryParams: this.listUrl.toParams() });
   }
 
   /**

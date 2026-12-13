@@ -74,6 +74,8 @@
     [totalElements]="totalElements()"
     [currentPage]="currentPage()"
     [pageSize]="pageSize()"
+    [sortColumn]="sortColumn()"
+    [sortDirection]="sortDirection()"
     [selectable]="true"
     [striped]="true"
     [selectedItem]="selectedRow()"
@@ -140,34 +142,22 @@
 
 <!-- Confirmation Dialog -->
 @if (showConfirmDialog()) {
-  <dialog class="modal d-block" tabindex="-1" open data-testid="cluster-nodes-confirm-dialog"
-          [attr.aria-label]="'cluster.nodes.confirmMaster.title' | translate">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">{{ 'cluster.nodes.confirmMaster.title' | translate }}</h5>
-          <button type="button" class="btn-close"
-                  data-testid="cluster-nodes-confirm-close"
-                  (click)="cancelSetMaster()"
-                  [attr.aria-label]="'button.close' | translate"></button>
-        </div>
-        <div class="modal-body">
-          <p>{{ 'cluster.nodes.confirmMaster.message' | translate: { hostname: confirmNodeHostname() } }}</p>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary"
-                  data-testid="cluster-nodes-confirm-cancel"
-                  (click)="cancelSetMaster()">
-            {{ 'button.cancel' | translate }}
-          </button>
-          <button type="button" class="btn btn-primary"
-                  data-testid="cluster-nodes-confirm-ok"
-                  (click)="executeSetMaster()">
-            {{ 'cluster.nodes.setMaster' | translate }}
-          </button>
-        </div>
-      </div>
+  <tp-modal [title]="'cluster.nodes.confirmMaster.title' | translate"
+            testId="cluster-nodes-confirm-dialog"
+            closeTestId="cluster-nodes-confirm-close"
+            (closed)="cancelSetMaster()">
+    <p>{{ 'cluster.nodes.confirmMaster.message' | translate: { hostname: confirmNodeHostname() } }}</p>
+    <div class="modal-footer" tpModalFooter>
+      <button type="button" class="btn btn-outline-secondary"
+              data-testid="cluster-nodes-confirm-cancel"
+              (click)="cancelSetMaster()">
+        {{ 'button.cancel' | translate }}
+      </button>
+      <button type="button" class="btn btn-primary"
+              data-testid="cluster-nodes-confirm-ok"
+              (click)="executeSetMaster()">
+        {{ 'cluster.nodes.setMaster' | translate }}
+      </button>
     </div>
-  </dialog>
-  <div class="modal-backdrop fade show"></div>
+  </tp-modal>
 }

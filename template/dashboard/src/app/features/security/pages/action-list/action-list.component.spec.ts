@@ -122,4 +122,36 @@ describe('ActionListComponent', () => {
       expect(spy).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: {} }));
     });
   });
-});
+
+  describe('list state in the URL', () => {
+    it('should write filters and sort to the URL without adding history', () => {
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.filterCode.set('USER');
+      component.filterType.set('READ');
+      component.applyFilters();
+      component.onSort({ column: 'name', direction: 'desc' });
+      expect(spy).toHaveBeenLastCalledWith([], expect.objectContaining({
+        queryParams: { code: 'USER', type: 'READ', sort: 'name,desc' },
+        replaceUrl: true,
+      }));
+    });
+
+    it('should restore the list state on back/forward, ignoring invalid values, with one reload', async () => {
+      actionService.findByCriteria.mockClear();
+      await TestBed.inject(Router).navigate([], { queryParams: { code: 'X', type: 'DROP', page: '2', sort: 'code,asc' } });
+      expect(component.filterCode()).toBe('X');
+      expect(component.filterType()).toBe('');
+      expect(component.currentPage()).toBe(1);
+      expect(component.sortColumn()).toBe('code');
+      expect(component.sortDirection()).toBe('asc');
+      expect(actionService.findByCriteria).toHaveBeenCalledTimes(1);
+    });
+
+    it('backToList should keep the list state in the URL', () => {
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.filterCode.set('USER');
+      component.applyFilters();
+      component.backToList();
+      expect(spy).toHaveBeenLastCalledWith([], expect.objectContaining({ queryParams: { code: 'USER' } }));
+    });
+  });});

@@ -425,4 +425,32 @@ describe('ParameterListComponent', () => {
       expect(spy).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: {} }));
     });
   });
-});
+
+  describe('list state in the URL', () => {
+    it('should write filters, page and sort to the URL without adding history', () => {
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.filterDescription.set('mail');
+      component.filterType.set('BOOLEAN');
+      component.applyFilters();
+      component.onSort({ column: 'code', direction: 'asc' });
+      component.goToPage(1);
+      expect(spy).toHaveBeenLastCalledWith([], expect.objectContaining({
+        queryParams: { description: 'mail', type: 'BOOLEAN', page: '2', sort: 'code,asc' },
+        replaceUrl: true,
+      }));
+    });
+
+    it('should restore the list state on back/forward with one reload', async () => {
+      parameterService.findByCriteria.mockClear();
+      await TestBed.inject(Router).navigate([], { queryParams: { code: 'APP', type: 'NOPE', size: '50' } });
+      expect(component.filterCode()).toBe('APP');
+      expect(component.filterType()).toBe('');
+      expect(component.pageSize()).toBe(50);
+      expect(parameterService.findByCriteria).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not read `code` as a filter when it identifies a record (`view=detail`)', async () => {
+      await TestBed.inject(Router).navigate([], { queryParams: { view: 'detail', code: 'A' } });
+      expect(component.filterCode()).toBe('');
+    });
+  });});

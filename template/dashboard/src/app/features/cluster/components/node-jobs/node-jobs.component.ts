@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, input, signal, computed, OnInit } from '@angular/core';
+import { TpModalComponent } from '../../../../shared/components/modal';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -27,7 +28,7 @@ interface JobFormData {
 @Component({
   selector: 'app-node-jobs',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, TpDataTableComponent, TpColumnDirective],
+  imports: [FormsModule, TranslatePipe, TpDataTableComponent, TpColumnDirective, TpModalComponent],
   templateUrl: './node-jobs.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

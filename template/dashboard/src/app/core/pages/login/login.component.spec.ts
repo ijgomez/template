@@ -44,6 +44,27 @@ describe('LoginComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="login-locked-alert"]')).toBeNull();
   });
 
+  it('does not reference error messages from aria-describedby while the fields are valid', () => {
+    const username = fixture.nativeElement.querySelector('[data-testid="input-username"]') as HTMLInputElement;
+    const password = fixture.nativeElement.querySelector('[data-testid="input-password"]') as HTMLInputElement;
+
+    expect(username.getAttribute('aria-describedby')).toBeNull();
+    expect(password.getAttribute('aria-describedby')).toBeNull();
+  });
+
+  it('links each required error to its field via aria-describedby once touched', () => {
+    component.usernameControl.markAsTouched();
+    component.passwordControl.markAsTouched();
+    fixture.detectChanges();
+
+    const username = fixture.nativeElement.querySelector('[data-testid="input-username"]') as HTMLInputElement;
+    const password = fixture.nativeElement.querySelector('[data-testid="input-password"]') as HTMLInputElement;
+    expect(username.getAttribute('aria-describedby')).toBe('username-error');
+    expect(password.getAttribute('aria-describedby')).toBe('password-error');
+    expect(fixture.nativeElement.querySelector('#username-error')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('#password-error')).toBeTruthy();
+  });
+
   it('shows the temporary lockout alert when the server responds 429', () => {
     loginMock.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 429 })));
 

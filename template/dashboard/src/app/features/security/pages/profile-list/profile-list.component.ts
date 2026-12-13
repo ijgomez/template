@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
+import { TpModalComponent } from '../../../../shared/components/modal';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, skip, Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -13,6 +14,7 @@ import { DateService } from '../../../../core/services/date.service';
 import { ProfileService } from '../../../../core/services/profile.service';
 import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
 import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent, SortDirection } from '../../../../shared/components/data-table';
+import { ListUrlState, DEFAULT_PAGE_SIZES, sortableColumns, urlFilter, urlText } from '../../../../shared/utils/list-url-state';
 import { Profile, ProfileCriteria } from '../../models/profile.model';
 import { ProfileFormComponent } from '../profile-form/profile-form.component';
 import { TpDetailButtonComponent } from '../../../../shared/components/detail-button';
@@ -33,7 +35,7 @@ type ViewMode = 'list' | 'detail' | 'create' | 'edit';
 @Component({
   selector: 'app-profile-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, LocalDatePipe, TpDataTableComponent, TpColumnDirective, ProfileFormComponent, TpDetailButtonComponent, TpEditButtonComponent, TpCreateButtonComponent, TpDeleteButtonComponent, TpFilterButtonComponent, TpClearButtonComponent, TpExportButtonComponent],
+  imports: [CommonModule, FormsModule, TranslatePipe, LocalDatePipe, TpDataTableComponent, TpColumnDirective, ProfileFormComponent, TpDetailButtonComponent, TpEditButtonComponent, TpCreateButtonComponent, TpDeleteButtonComponent, TpFilterButtonComponent, TpClearButtonComponent, TpExportButtonComponent, TpModalComponent],
   templateUrl: './profile-list.component.html',
   styleUrls: ['./profile-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -90,15 +92,40 @@ export class ProfileListComponent implements OnInit {
   // Action-based permissions
   readonly canWrite = computed(() => this.authService.hasAction('PROFILE_WRITE'));
 
+  /** Sort indicator passed to the table, so a sort restored from the URL is shown. */
+  readonly sortColumn = computed(() => this.sortParam().split(',')[0] ?? '');
+  readonly sortDirection = computed(() => (this.sortParam().split(',')[1] ?? '') as SortDirection);
+
+  /**
+   * List state ↔ URL: ?name=&page=&size=&sort=. The `actions` column is sorted
+   * client-side over the current page (see onSort), so it is not kept in the URL.
+   */
+  private readonly listUrl = new ListUrlState({
+    filters: { name: urlFilter(this.filterName, urlText()) },
+    page: this.currentPage,
+    pageSize: { signal: this.pageSize, options: DEFAULT_PAGE_SIZES, default: 10 },
+    sort: { value: this.sortParam, columns: sortableColumns(this.columns).filter((key) => key !== 'actions') },
+    isListView: () => this.viewMode() === 'list',
+  });
+
   constructor() {
     // Automatically apply the filter as the user types, debounced to avoid
     // flooding the backend on every keystroke (mirrors the auto-search UX).
     toObservable(this.filterName)
       .pipe(skip(1), debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe(() => this.applyFilter());
+      // Skip when the filter was already loaded (clearFilter, URL restore).
+      .subscribe(() => {
+        if (this.listUrl.filtersPending()) {
+          this.applyFilter();
+        }
+      });
   }
 
   ngOnInit(): void {
+    // Initial deep link: restore filter, page, size and sort before the first load.
+    if (!this.route.snapshot.queryParams['view']) {
+      this.listUrl.restoreInitial(this.route.snapshot.queryParams);
+    }
     this.loadProfiles();
     this.route.queryParams
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -145,6 +172,10 @@ export class ProfileListComponent implements OnInit {
     }
 
     this.viewMode.set('list');
+    // Back/forward or a new deep link may carry another list state.
+    if (this.listUrl.restore(params)) {
+      this.loadProfiles();
+    }
   }
 
   // ─── List Actions ──────────────────────────────────────────
@@ -152,6 +183,7 @@ export class ProfileListComponent implements OnInit {
   loadProfiles(): void {
     this.isLoading.set(true);
     const criteria: ProfileCriteria = {};
+    this.listUrl.markApplied();
     if (this.filterName()) {
       criteria.name = this.filterName();
     }
@@ -172,12 +204,14 @@ export class ProfileListComponent implements OnInit {
   applyFilter(): void {
     this.currentPage.set(0);
     this.loadProfiles();
+    this.listUrl.sync();
   }
 
   clearFilter(): void {
     this.filterName.set('');
     this.currentPage.set(0);
     this.loadProfiles();
+    this.listUrl.sync();
   }
 
   onSort(event: SortEvent): void {
@@ -192,6 +226,7 @@ export class ProfileListComponent implements OnInit {
     this.sortParam.set(event.direction ? `${event.column},${event.direction}` : '');
     this.currentPage.set(0);
     this.loadProfiles();
+    this.listUrl.sync();
   }
 
   /**
@@ -222,12 +257,14 @@ export class ProfileListComponent implements OnInit {
       this.currentPage.set(page);
       this.loadProfiles();
     }
+    this.listUrl.sync();
   }
 
   changePageSize(size: number): void {
     this.pageSize.set(size);
     this.currentPage.set(0);
     this.loadProfiles();
+    this.listUrl.sync();
   }
 
   selectRow(profile: Profile): void {
@@ -340,7 +377,7 @@ export class ProfileListComponent implements OnInit {
 
   /** Navigates back to the plain list URL (clears the sub-view query params). */
   private goToListUrl(): void {
-    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
+    this.router.navigate([], { relativeTo: this.route, queryParams: this.listUrl.toParams() });
   }
 
   // ─── CRUD Actions ──────────────────────────────────────────

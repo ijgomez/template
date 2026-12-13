@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { TpModalComponent } from '../modal';
 import { AsyncPipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
@@ -14,9 +15,8 @@ import { Notification } from '../../../core/models/notification.model';
 @Component({
   selector: 'app-error-dialog',
   standalone: true,
-  imports: [AsyncPipe, TranslatePipe],
-  templateUrl: './error-dialog.component.html',
-  styleUrl: './error-dialog.component.scss'
+  imports: [AsyncPipe, TranslatePipe, TpModalComponent],
+  templateUrl: './error-dialog.component.html'
 })
 export class ErrorDialogComponent {
   private readonly notificationService = inject(NotificationService);

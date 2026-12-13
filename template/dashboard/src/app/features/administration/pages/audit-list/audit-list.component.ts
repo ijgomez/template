@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, skip } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +12,8 @@ import { DateService } from '../../../../core/services/date.service';
 import { CsvExportService } from '../../../../core/services/csv-export.service';
 import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
 import { TpDatePickerComponent } from '../../../../shared/components/date-picker/date-picker.component';
-import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent } from '../../../../shared/components/data-table';
+import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent, SortDirection } from '../../../../shared/components/data-table';
+import { ListUrlState, sortableColumns, urlDate, urlFilter, urlOneOf, urlText } from '../../../../shared/utils/list-url-state';
 import { AuditLog, AuditCriteria, OperationType, AuditSection } from '../../../../core/models/audit.model';
 import { TpDetailButtonComponent } from '../../../../shared/components/detail-button';
 import { TpFilterButtonComponent } from '../../../../shared/components/filter-button';
@@ -37,6 +39,8 @@ export class AuditListComponent implements OnInit {
   private readonly translateService = inject(TranslateService);
   private readonly dateService = inject(DateService);
   private readonly csvExportService = inject(CsvExportService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   // View state
   readonly viewMode = signal<'list' | 'detail'>('list');
@@ -89,6 +93,28 @@ export class AuditListComponent implements OnInit {
     { key: 'detail', header: 'audit.fields.detail' },
   ];
 
+  /** Sort indicator passed to the table, so a sort restored from the URL is shown. */
+  readonly sortColumn = computed(() => this.sortParam().split(',')[0] ?? '');
+  readonly sortDirection = computed(() => (this.sortParam().split(',')[1] ?? '') as SortDirection);
+
+  /**
+   * List state ↔ URL: ?dateFrom=&dateTo=&username=&operationType=&section=&page=&size=&sort=
+   * (dates as `YYYY-MM-DD` local days). The detail view is not in the URL.
+   */
+  private readonly listUrl = new ListUrlState({
+    filters: {
+      dateFrom: urlFilter(this.filterDateFrom, urlDate()),
+      dateTo: urlFilter(this.filterDateTo, urlDate()),
+      username: urlFilter(this.filterUsername, urlText()),
+      operationType: urlFilter(this.filterOperationType, urlOneOf(this.operationTypes)),
+      section: urlFilter(this.filterSection, urlOneOf(this.auditSections)),
+    },
+    page: this.currentPage,
+    pageSize: { signal: this.pageSize, options: this.pageSizes, default: 10 },
+    sort: { value: this.sortParam, columns: sortableColumns(this.columns) },
+    isListView: () => this.viewMode() === 'list',
+  });
+
   /** Snapshot of the active filter values. Drives automatic (debounced) search. */
   private readonly filterState = computed(() => ({
     dateFrom: this.filterDateFrom(),
@@ -116,11 +142,37 @@ export class AuditListComponent implements OnInit {
         ),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.applyFilters());
+      // Skip when the filters were already loaded (clearFilters, URL restore).
+      .subscribe(() => {
+        if (this.listUrl.filtersPending()) {
+          this.applyFilters();
+        }
+      });
   }
 
   ngOnInit(): void {
+    // Initial deep link: restore filters, page, size and sort before the first load.
+    this.listUrl.restoreInitial(this.route.snapshot.queryParams);
+    this.dropInvalidDateRange();
     this.loadAuditLogs();
+    // Back/forward or a new deep link to the list.
+    this.route.queryParams
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        if (this.listUrl.restore(params)) {
+          this.dropInvalidDateRange();
+          this.loadAuditLogs();
+        }
+      });
+  }
+
+  /** A URL with `dateFrom` after `dateTo` cannot be searched: ignore both dates. */
+  private dropInvalidDateRange(): void {
+    if (this.hasInvalidDateRange()) {
+      this.filterDateFrom.set('');
+      this.filterDateTo.set('');
+      this.listUrl.sync();
+    }
   }
 
   /**
@@ -129,6 +181,7 @@ export class AuditListComponent implements OnInit {
   loadAuditLogs(): void {
     this.isLoading.set(true);
     const criteria = this.buildCriteria();
+    this.listUrl.markApplied();
     const progressId = this.notificationService.showProgress('notification.pagination.progress');
 
     this.auditService.findByCriteria(criteria, this.currentPage(), this.pageSize(), this.sortParam()).subscribe({
@@ -155,6 +208,7 @@ export class AuditListComponent implements OnInit {
 
     this.currentPage.set(0);
     this.loadAuditLogs();
+    this.listUrl.sync();
   }
 
   /**
@@ -168,6 +222,7 @@ export class AuditListComponent implements OnInit {
     this.filterSection.set('');
     this.currentPage.set(0);
     this.loadAuditLogs();
+    this.listUrl.sync();
   }
 
   /**
@@ -177,6 +232,7 @@ export class AuditListComponent implements OnInit {
     this.sortParam.set(event.direction ? `${event.column},${event.direction}` : '');
     this.currentPage.set(0);
     this.loadAuditLogs();
+    this.listUrl.sync();
   }
 
   /**
@@ -187,6 +243,7 @@ export class AuditListComponent implements OnInit {
       this.currentPage.set(page);
       this.loadAuditLogs();
     }
+    this.listUrl.sync();
   }
 
   /**
@@ -196,6 +253,7 @@ export class AuditListComponent implements OnInit {
     this.pageSize.set(size);
     this.currentPage.set(0);
     this.loadAuditLogs();
+    this.listUrl.sync();
   }
 
   /**

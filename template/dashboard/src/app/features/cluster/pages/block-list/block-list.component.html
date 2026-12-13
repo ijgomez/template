@@ -37,6 +37,8 @@
   [totalElements]="totalElements()"
   [currentPage]="currentPage()"
   [pageSize]="pageSize()"
+  [sortColumn]="sortColumn()"
+  [sortDirection]="sortDirection()"
   (pageChange)="goToPage($event)"
   (pageSizeChange)="changePageSize($event)"
   (sortChange)="onSort($event)"

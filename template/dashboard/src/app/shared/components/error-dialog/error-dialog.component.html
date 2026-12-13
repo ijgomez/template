@@ -1,46 +1,29 @@
 @if (errorNotifications$ | async; as errors) {
   @if (errors.length > 0) {
-    <div class="error-dialog-backdrop"
-         animate.leave="error-dialog-backdrop--leave"
-         data-testid="error-dialog-backdrop">
-      <dialog class="modal d-block"
-              tabindex="-1"
-              open
-              aria-modal="true"
-              [attr.aria-labelledby]="'error-title-' + errors[0].id"
-              data-testid="error-dialog">
-        <div class="modal-dialog modal-dialog-centered"
-             animate.leave="modal-dialog--leave">
-          <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-              <h5 class="modal-title" [id]="'error-title-' + errors[0].id">
-                <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
-                {{ 'error.title' | translate }}
-              </h5>
-            </div>
-            <div class="modal-body">
-              @for (error of errors; track error.id) {
-                <p class="mb-2" [attr.data-testid]="'error-message-' + error.id">
-                  @if (error.message) {
-                    {{ error.message }}
-                  } @else {
-                    {{ error.messageKey | translate: error.messageParams }}
-                  }
-                </p>
-              }
-            </div>
-            <div class="modal-footer justify-content-end">
-              <button type="button"
-                      class="btn btn-primary"
-                      (click)="dismissAll(errors)"
-                      data-testid="error-dialog-accept"
-                      autofocus>
-                {{ 'button.accept' | translate }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </dialog>
-    </div>
+    <tp-modal [title]="'error.title' | translate"
+              titleIcon="bi-exclamation-triangle-fill"
+              headerClass="bg-danger text-white"
+              [showClose]="false"
+              testId="error-dialog"
+              (closed)="dismissAll(errors)">
+      @for (error of errors; track error.id) {
+        <p class="mb-2" [attr.data-testid]="'error-message-' + error.id">
+          @if (error.message) {
+            {{ error.message }}
+          } @else {
+            {{ error.messageKey | translate: error.messageParams }}
+          }
+        </p>
+      }
+      <div class="modal-footer justify-content-end" tpModalFooter>
+        <button type="button"
+                class="btn btn-primary"
+                (click)="dismissAll(errors)"
+                data-testid="error-dialog-accept"
+                autofocus>
+          {{ 'button.accept' | translate }}
+        </button>
+      </div>
+    </tp-modal>
   }
 }

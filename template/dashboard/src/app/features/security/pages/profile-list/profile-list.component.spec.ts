@@ -404,4 +404,38 @@ describe('ProfileListComponent', () => {
       expect(spy).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: {} }));
     });
   });
-});
+
+  describe('list state in the URL', () => {
+    it('should write the filter, page size and sort to the URL without adding history', () => {
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.filterName.set('Admin');
+      component.applyFilter();
+      component.changePageSize(20);
+      component.onSort({ column: 'name', direction: 'asc' });
+      expect(spy).toHaveBeenLastCalledWith([], expect.objectContaining({
+        queryParams: { name: 'Admin', size: '20', sort: 'name,asc' },
+        replaceUrl: true,
+      }));
+    });
+
+    it('should not keep the client-side "actions" sort in the URL', async () => {
+      await TestBed.inject(Router).navigate([], { queryParams: { sort: 'actions,asc' } });
+      expect(component.sortParam()).toBe('');
+    });
+
+    it('should restore the list state on back/forward with one reload', async () => {
+      profileService.findByCriteria.mockClear();
+      await TestBed.inject(Router).navigate([], { queryParams: { name: 'Ops', page: '3' } });
+      expect(component.filterName()).toBe('Ops');
+      expect(component.currentPage()).toBe(2);
+      expect(profileService.findByCriteria).toHaveBeenCalledTimes(1);
+    });
+
+    it('clearFilter should keep the sort in the URL', () => {
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.onSort({ column: 'name', direction: 'desc' });
+      component.filterName.set('x');
+      component.clearFilter();
+      expect(spy).toHaveBeenLastCalledWith([], expect.objectContaining({ queryParams: { sort: 'name,desc' } }));
+    });
+  });});

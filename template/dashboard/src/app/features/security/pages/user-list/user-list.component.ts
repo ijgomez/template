@@ -1,4 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
+import { TpModalComponent } from '../../../../shared/components/modal';
+import { ListUrlState, DEFAULT_PAGE_SIZES, sortableColumns, urlBoolean, urlFilter, urlPositiveInt, urlText } from '../../../../shared/utils/list-url-state';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, skip } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -12,7 +14,7 @@ import { NotificationService } from '../../../../core/services/notification.serv
 import { CsvExportService } from '../../../../core/services/csv-export.service';
 import { DateService } from '../../../../core/services/date.service';
 import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
-import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent } from '../../../../shared/components/data-table';
+import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent, SortDirection } from '../../../../shared/components/data-table';
 import { UserDTO, UserCriteria } from '../../../../core/models/user.model';
 import { UserFormComponent } from '../user-form/user-form.component';
 import { TpProfileSelectComponent } from '../../../../shared/components/profile-select';
@@ -29,7 +31,7 @@ type ViewMode = 'list' | 'detail' | 'create' | 'edit';
 @Component({
   selector: 'app-user-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, LocalDatePipe, TpDataTableComponent, TpColumnDirective, UserFormComponent, TpProfileSelectComponent, TpDetailButtonComponent, TpEditButtonComponent, TpCreateButtonComponent, TpDeleteButtonComponent, TpFilterButtonComponent, TpClearButtonComponent, TpExportButtonComponent],
+  imports: [CommonModule, FormsModule, TranslatePipe, LocalDatePipe, TpDataTableComponent, TpColumnDirective, UserFormComponent, TpProfileSelectComponent, TpDetailButtonComponent, TpEditButtonComponent, TpCreateButtonComponent, TpDeleteButtonComponent, TpFilterButtonComponent, TpClearButtonComponent, TpExportButtonComponent, TpModalComponent],
   templateUrl: './user-list.component.html',
   styleUrl: './user-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,6 +71,9 @@ export class UserListComponent implements OnInit {
 
   // Sort state
   readonly sortParam = signal('');
+  /** Sort indicator passed to the table, so a sort restored from the URL is shown. */
+  readonly sortColumn = computed(() => this.sortParam().split(',')[0] ?? '');
+  readonly sortDirection = computed(() => (this.sortParam().split(',')[1] ?? '') as SortDirection);
 
   // Filter state
   readonly criteria = signal<UserCriteria>({});
@@ -90,6 +95,20 @@ export class UserListComponent implements OnInit {
   readonly showDeleteConfirm = signal(false);
   readonly userToDelete = signal<UserDTO | null>(null);
 
+  /** List state ↔ URL: ?username=&firstName=&profileId=&locked=&page=&size=&sort= */
+  private readonly listUrl = new ListUrlState({
+    filters: {
+      username: urlFilter(this.filterUsername, urlText()),
+      firstName: urlFilter(this.filterFirstName, urlText()),
+      profileId: urlFilter(this.filterProfileId, urlPositiveInt()),
+      locked: urlFilter(this.filterLocked, urlBoolean()),
+    },
+    page: this.currentPage,
+    pageSize: { signal: this.pageSize, options: DEFAULT_PAGE_SIZES, default: 10 },
+    sort: { value: this.sortParam, columns: sortableColumns(this.columns) },
+    isListView: () => this.viewMode() === 'list',
+  });
+
   /** Snapshot of the active filter values. Drives automatic (debounced) search. */
   private readonly filterState = computed(() => ({
     username: this.filterUsername(),
@@ -110,13 +129,22 @@ export class UserListComponent implements OnInit {
           && a.profileId === b.profileId && a.locked === b.locked),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.applyFilters());
+      // Skip when the filters already match the applied criteria: clearFilters() and
+      // URL restores apply the criteria themselves, so searching again would duplicate it.
+      .subscribe(() => {
+        if (this.listUrl.filtersPending()) {
+          this.applyFilters();
+        }
+      });
   }
 
   ngOnInit(): void {
-    // Initial deep link (e.g. global search "Ver todos"): filter before the first load.
-    if (this.applyFilterFromParams(this.route.snapshot.queryParams)) {
-      this.criteria.set({ username: this.filterUsername() });
+    // Initial deep link (list URL with filters, page, size or sort; e.g. global
+    // search "Ver todos"): restore the list state before the first load.
+    const initialParams = this.route.snapshot.queryParams;
+    if (!initialParams['view']) {
+      this.listUrl.restoreInitial(initialParams);
+      this.setCriteriaFromFilters();
     }
     this.loadUsers();
     // React to query-param changes (deep links, browser back/forward, reload).
@@ -134,8 +162,6 @@ export class UserListComponent implements OnInit {
    * - (none)                 → list
    */
   private restoreViewFromParams(params: Params): void {
-    // Text filter from the URL (`?username=<text>`); the debounced search reloads the list.
-    this.applyFilterFromParams(params);
     const view = params['view'] as ViewMode | undefined;
     const id = params['id'] ? Number(params['id']) : null;
 
@@ -168,18 +194,28 @@ export class UserListComponent implements OnInit {
       return;
     }
 
-    // Default: list view.
+    // Default: list view. Back/forward or a new deep link may carry another list state.
     this.viewMode.set('list');
+    if (this.listUrl.restore(params)) {
+      this.setCriteriaFromFilters();
+      this.loadUsersWithProgress();
+    }
   }
 
-  /** Sets the username filter from `?username=`. Returns true if the filter changed. */
-  private applyFilterFromParams(params: Params): boolean {
-    const username = params['username'] ? String(params['username']) : null;
-    if (username === null || username === this.filterUsername()) {
-      return false;
-    }
-    this.filterUsername.set(username);
-    return true;
+  /** Criteria derived from the current filter signals. */
+  private buildCriteria(): UserCriteria {
+    return {
+      username: this.filterUsername() || undefined,
+      firstName: this.filterFirstName() || undefined,
+      profileId: this.filterProfileId() ?? undefined,
+      locked: this.filterLocked() ?? undefined,
+    };
+  }
+
+  /** Applies the filter signals as the search criteria (the next load uses them). */
+  private setCriteriaFromFilters(): void {
+    this.criteria.set(this.buildCriteria());
+    this.listUrl.markApplied();
   }
 
   // ─── List Actions ──────────────────────────────────────────
@@ -222,14 +258,10 @@ export class UserListComponent implements OnInit {
   }
 
   applyFilters(): void {
-    this.criteria.set({
-      username: this.filterUsername() || undefined,
-      firstName: this.filterFirstName() || undefined,
-      profileId: this.filterProfileId() ?? undefined,
-      locked: this.filterLocked() ?? undefined,
-    });
+    this.setCriteriaFromFilters();
     this.currentPage.set(0);
     this.loadUsersWithProgress();
+    this.listUrl.sync();
   }
 
   clearFilters(): void {
@@ -237,15 +269,17 @@ export class UserListComponent implements OnInit {
     this.filterFirstName.set('');
     this.filterProfileId.set(null);
     this.filterLocked.set(null);
-    this.criteria.set({});
+    this.setCriteriaFromFilters();
     this.currentPage.set(0);
     this.loadUsersWithProgress();
+    this.listUrl.sync();
   }
 
   goToPage(page: number): void {
     if (page >= 0 && page < this.totalPages()) {
       this.currentPage.set(page);
       this.loadUsersWithProgress();
+      this.listUrl.sync();
     }
   }
 
@@ -253,12 +287,14 @@ export class UserListComponent implements OnInit {
     this.pageSize.set(size);
     this.currentPage.set(0);
     this.loadUsersWithProgress();
+    this.listUrl.sync();
   }
 
   onSort(event: SortEvent): void {
     this.sortParam.set(event.direction ? `${event.column},${event.direction}` : '');
     this.currentPage.set(0);
     this.loadUsersWithProgress();
+    this.listUrl.sync();
   }
 
   selectRow(user: UserDTO): void {
@@ -367,9 +403,9 @@ export class UserListComponent implements OnInit {
     this.router.navigate([], { relativeTo: this.route, queryParams, queryParamsHandling: '' });
   }
 
-  /** Navigates back to the plain list URL (clears the sub-view query params). */
+  /** Navigates back to the list URL: clears the sub-view params and keeps the list state. */
   private goToListUrl(): void {
-    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
+    this.router.navigate([], { relativeTo: this.route, queryParams: this.listUrl.toParams() });
   }
 
   // ─── CRUD Actions ──────────────────────────────────────────

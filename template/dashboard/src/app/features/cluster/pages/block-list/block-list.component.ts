@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, skip } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +9,8 @@ import { ClusterService } from '../../../../core/services/cluster.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { DateService } from '../../../../core/services/date.service';
 import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
-import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent } from '../../../../shared/components/data-table';
+import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent, SortDirection } from '../../../../shared/components/data-table';
+import { ListUrlState, sortableColumns, urlFilter, urlText } from '../../../../shared/utils/list-url-state';
 import { TpFilterButtonComponent } from '../../../../shared/components/filter-button';
 import { TpClearButtonComponent } from '../../../../shared/components/clear-button';
 import { TpExportButtonComponent } from '../../../../shared/components/export-button';
@@ -30,6 +32,8 @@ export class BlockListComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
   private readonly translateService = inject(TranslateService);
   private readonly dateService = inject(DateService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   // Column definitions for tp-data-table
   readonly columns: ColumnDef[] = [
@@ -60,16 +64,43 @@ export class BlockListComponent implements OnInit {
   readonly showingFrom = computed(() => this.totalElements() === 0 ? 0 : this.currentPage() * this.pageSize() + 1);
   readonly showingTo = computed(() => Math.min((this.currentPage() + 1) * this.pageSize(), this.totalElements()));
 
+  /** Sort indicator passed to the table, so a sort restored from the URL is shown. */
+  readonly sortColumn = computed(() => this.sortParam().split(',')[0] ?? '');
+  readonly sortDirection = computed(() => (this.sortParam().split(',')[1] ?? '') as SortDirection);
+
+  /** List state ↔ URL: ?name=&page=&size=&sort= */
+  private readonly listUrl = new ListUrlState({
+    filters: { name: urlFilter(this.filterName, urlText()) },
+    page: this.currentPage,
+    pageSize: { signal: this.pageSize, options: this.pageSizes, default: 10 },
+    sort: { value: this.sortParam, columns: sortableColumns(this.columns) },
+  });
+
   constructor() {
     // Automatically apply the filter as the user types, debounced to avoid
     // flooding the backend on every keystroke (mirrors the auto-search UX).
     toObservable(this.filterName)
       .pipe(skip(1), debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe(() => this.applyFilters());
+      // Skip when the filter was already loaded (clearFilters, URL restore).
+      .subscribe(() => {
+        if (this.listUrl.filtersPending()) {
+          this.applyFilters();
+        }
+      });
   }
 
   ngOnInit(): void {
+    // Initial deep link: restore filter, page, size and sort before the first load.
+    this.listUrl.restoreInitial(this.route.snapshot.queryParams);
     this.loadBlocks();
+    // Back/forward or a new deep link to the list.
+    this.route.queryParams
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        if (this.listUrl.restore(params)) {
+          this.loadBlocks();
+        }
+      });
   }
 
   /**
@@ -78,6 +109,7 @@ export class BlockListComponent implements OnInit {
   loadBlocks(): void {
     this.isLoading.set(true);
     const criteria = this.buildCriteria();
+    this.listUrl.markApplied();
     const progressId = this.notificationService.showProgress('notification.pagination.progress');
 
     this.clusterService.findBlocksByCriteria(criteria, this.currentPage(), this.pageSize(), this.sortParam()).subscribe({
@@ -100,6 +132,7 @@ export class BlockListComponent implements OnInit {
   applyFilters(): void {
     this.currentPage.set(0);
     this.loadBlocks();
+    this.listUrl.sync();
   }
 
   /**
@@ -109,6 +142,7 @@ export class BlockListComponent implements OnInit {
     this.filterName.set('');
     this.currentPage.set(0);
     this.loadBlocks();
+    this.listUrl.sync();
   }
 
   /**
@@ -118,6 +152,7 @@ export class BlockListComponent implements OnInit {
     this.sortParam.set(event.direction ? `${event.column},${event.direction}` : '');
     this.currentPage.set(0);
     this.loadBlocks();
+    this.listUrl.sync();
   }
 
   /**
@@ -128,6 +163,7 @@ export class BlockListComponent implements OnInit {
       this.currentPage.set(page);
       this.loadBlocks();
     }
+    this.listUrl.sync();
   }
 
   /**
@@ -137,6 +173,7 @@ export class BlockListComponent implements OnInit {
     this.pageSize.set(size);
     this.currentPage.set(0);
     this.loadBlocks();
+    this.listUrl.sync();
   }
 
   /**

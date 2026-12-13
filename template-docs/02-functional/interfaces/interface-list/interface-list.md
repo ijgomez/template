@@ -37,6 +37,7 @@ Identificadores locales de este documento: `RF-IFM-*` (funcionales) y `RNF-IFM-*
 - AC2.4: Selector de estado con valores `SUCCESS`, `ERROR`, `BAD_REQUEST`, `NOT_FOUND` y opción "Todos".
 - AC2.5: Al pulsar *Buscar* (`interface-list-apply-filters`), se aplican los criterios y se reinicia la paginación a la página 0.
 - AC2.6: Al pulsar *Limpiar* (`interface-list-clear-filters`), se restablecen todos los filtros a sus valores por defecto y se recarga el listado completo desde la página 0.
+- AC2.7: La URL del listado refleja los filtros, la página, el tamaño de página y el orden activos: recargar o compartir la URL muestra el mismo listado. Los cambios no añaden entradas al historial del navegador y, al volver del detalle, se conservan. Las fechas se guardan como día local `YYYY-MM-DD`; un rango con fecha desde posterior a fecha hasta se descarta.
 
 #### RF-IFM-3: Visualización de detalle de operación
 
@@ -355,6 +356,11 @@ public void logOperation(InterfaceOperationType operationType,
 ```
 
 No existen endpoints ni métodos que permitan alterar o borrar registros existentes.
+
+### 3.7. Estado del listado en la URL
+
+- `?dateFrom=&dateTo=&operationType=&interfaceName=&status=&page=&size=&sort=` (AC2.7), gestionado con `ListUrlState` (patrón en [list-filters.md §7](../../../03-technical/frontend/list-filters.md#7-estado-del-listado-en-la-url)).
+- Los valores inválidos se ignoran y la URL se reescribe limpia al cargar; los cambios usan `replaceUrl`.
 
 ---
 

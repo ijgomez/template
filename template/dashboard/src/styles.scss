@@ -96,8 +96,6 @@
   --tp-z-sidebar: 1040;       /* off-canvas sidebar */
   --tp-z-overlay: 1050;       /* dropdowns, popovers, banners */
   --tp-z-toast: 1080;         /* notifications */
-  --tp-z-dialog-backdrop: 1090; /* error dialog backdrop */
-  --tp-z-dialog: 1091;        /* error dialog */
 }
 
 // Dark theme tokens
@@ -238,6 +236,42 @@ body {
 .tp-section-label {
   font-size: 0.75rem;
   letter-spacing: 0.05em;
+}
+
+// ─── Small helpers (replace former inline style="" attributes) ───
+// Same size as tables, buttons and inputs: pagination counters and labels.
+.tp-text-ui {
+  font-size: 0.8125rem;
+}
+
+.tp-text-base {
+  font-size: var(--tp-font-size-base);
+}
+
+.tp-text-sm {
+  font-size: var(--tp-font-size-sm);
+}
+
+// Compact type badge inside dense selection lists.
+.tp-badge-xs {
+  font-size: 0.65rem;
+}
+
+// Narrow checkbox column in selection tables.
+.tp-col-check {
+  width: 40px;
+}
+
+// Table row that toggles its selection on click/keyboard.
+.tp-row-clickable {
+  cursor: pointer;
+}
+
+// Read-only monospace dumps (JVM / environment properties).
+.tp-textarea-code {
+  resize: vertical;
+  white-space: pre;
+  overflow: auto;
 }
 
 // ─── Filter Bar ──────────────────────────────────────────────
@@ -413,9 +447,9 @@ body.tp-sidebar-resizing {
 }
 
 // ─── Native dialog-based modals ──────────────────────────────
-// Project modals use <dialog open> inside conditional blocks. Reset the
-// user-agent dialog styles so Bootstrap's .modal layout and the
-// .modal-content card remain the single source of visual styling.
+// Project modals use the shared tp-modal component (<dialog> opened with
+// showModal()). Reset the user-agent dialog styles so Bootstrap's .modal layout
+// and the .modal-content card remain the single source of visual styling.
 dialog.modal {
   overscroll-behavior: contain;
   padding: 0;

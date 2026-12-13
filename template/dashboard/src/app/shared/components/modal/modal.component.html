@@ -1,0 +1,31 @@
+<dialog #dialog
+        class="modal tp-modal"
+        tabindex="-1"
+        aria-modal="true"
+        [attr.aria-labelledby]="titleId()"
+        [attr.data-testid]="testId()"
+        (cancel)="onCancel($event)">
+  <div class="modal-dialog modal-dialog-centered" [class.modal-lg]="size() === 'lg'">
+    <div class="modal-content">
+      <div class="modal-header" [class.py-2]="compact()" [class]="headerClass()">
+        <h5 class="modal-title" [id]="titleId()" [class.tp-modal__title--compact]="compact()">
+          @if (titleIcon()) {
+            <i class="bi me-2" [class]="titleIcon()" aria-hidden="true"></i>
+          }
+          {{ title() }}
+        </h5>
+        @if (showClose()) {
+          <button type="button"
+                  class="btn-close"
+                  [attr.aria-label]="'button.close' | translate"
+                  [attr.data-testid]="closeTestId()"
+                  (click)="closed.emit()"></button>
+        }
+      </div>
+      <div class="modal-body" [class]="bodyClass()">
+        <ng-content />
+      </div>
+      <ng-content select="[tpModalFooter]" />
+    </div>
+  </div>
+</dialog>

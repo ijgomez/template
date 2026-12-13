@@ -13,6 +13,7 @@ import { ControlContainer, FormsModule, NG_VALUE_ACCESSOR, NgForm, ControlValueA
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { TpDataListComponent, TpListItemDirective } from '../../../../shared/components/data-list';
+import { TpModalComponent } from '../../../../shared/components/modal';
 
 import { Report } from '../../../../core/models/report.model';
 import { ReportService } from '../../../../core/services/report.service';
@@ -35,7 +36,7 @@ import { ReportService } from '../../../../core/services/report.service';
 @Component({
   selector: 'tp-report-selected-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, TpDataListComponent, TpListItemDirective],
+  imports: [CommonModule, FormsModule, TranslatePipe, TpDataListComponent, TpListItemDirective, TpModalComponent],
   templateUrl: './report-selected-list.component.html',
   styleUrls: ['./report-selected-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

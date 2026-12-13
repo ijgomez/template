@@ -34,6 +34,7 @@ Identificadores locales de este documento: `RF-ACC-*` (requisitos funcionales) y
 - AC2.2: El filtro de tipo permite seleccionar uno de los tipos del catálogo (`READ`, `WRITE`, `EXECUTE`) o todos.
 - AC2.3: Al aplicar un filtro, el listado vuelve a la primera página.
 - AC2.4: La acción de limpiar restablece todos los filtros y recarga el listado completo.
+- AC2.5: La URL del listado refleja los filtros, la página, el tamaño de página y el orden activos: recargar o compartir la URL muestra el mismo listado. Los cambios no añaden entradas al historial del navegador y, al volver del detalle, se conservan.
 
 #### RF-ACC-3: Detalle de acción
 
@@ -364,6 +365,7 @@ Ruta base: `/api/v1/administration/security/actions`.
 
 - La paginación y el orden se envían como parámetros `page`, `size` y `sort` (formato `campo,dirección`).
 - El filtro `code` se aplica por coincidencia parcial y el filtro `type` por igualdad exacta.
+- Estado del listado en la URL (AC2.5): `?code=&type=&page=&size=&sort=`, gestionado con `ListUrlState` (patrón en [list-filters.md §7](../../../03-technical/frontend/list-filters.md#7-estado-del-listado-en-la-url)). Un `type` fuera del catálogo se ignora.
 
 ### 3.7. Seguridad y permisos
 

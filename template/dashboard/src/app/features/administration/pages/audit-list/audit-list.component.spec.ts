@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { Observable, of, throwError } from 'rxjs';
 import { AuditListComponent } from './audit-list.component';
@@ -46,6 +47,7 @@ describe('AuditListComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AuditListComponent],
       providers: [
+        provideRouter([]),
         provideTranslateService({ lang: 'en', fallbackLang: 'en' }),
         { provide: AuditService, useValue: auditService },
         { provide: NotificationService, useValue: notificationService },
@@ -228,4 +230,43 @@ describe('AuditListComponent', () => {
       expect(exportSpy).not.toHaveBeenCalled();
     });
   });
-});
+
+  describe('list state in the URL', () => {
+    it('should restore filters, including dates, from the URL on init', async () => {
+      await TestBed.inject(Router).navigate([], {
+        queryParams: { dateFrom: '2026-01-01', dateTo: '2026-01-31', operationType: 'DELETE', section: 'BAD', sort: 'username,desc' },
+      });
+      component.ngOnInit();
+      expect(component.filterDateFrom()).toBe('2026-01-01');
+      expect(component.filterDateTo()).toBe('2026-01-31');
+      expect(component.filterOperationType()).toBe('DELETE');
+      expect(component.filterSection()).toBe('');
+      expect(component.sortColumn()).toBe('username');
+    });
+
+    it('should drop an inverted date range coming from the URL', async () => {
+      await TestBed.inject(Router).navigate([], { queryParams: { dateFrom: '2026-02-01', dateTo: '2026-01-01' } });
+      component.ngOnInit();
+      expect(component.filterDateFrom()).toBe('');
+      expect(component.filterDateTo()).toBe('');
+    });
+
+    it('should write the filters to the URL without adding history', () => {
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.filterUsername.set('admin');
+      component.filterDateFrom.set('2026-01-01');
+      component.applyFilters();
+      expect(spy).toHaveBeenLastCalledWith([], expect.objectContaining({
+        queryParams: { username: 'admin', dateFrom: '2026-01-01' },
+        replaceUrl: true,
+      }));
+    });
+
+    it('should not write the URL while the date range is invalid', () => {
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.filterDateFrom.set('2026-02-01');
+      component.filterDateTo.set('2026-01-01');
+      component.applyFilters();
+      expect(spy).not.toHaveBeenCalled();
+    });
+  });});

@@ -31,20 +31,12 @@
      REPORT SELECTION MODAL
      ═══════════════════════════════════════════════════════════════════════════ -->
 @if (modalOpen()) {
-  <dialog class="modal d-block" tabindex="-1" open aria-modal="true"
-          [attr.aria-labelledby]="testId + '-modal-title'"
-          [attr.data-testid]="testId + '-modal'">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header py-2">
-          <h5 class="modal-title" [id]="testId + '-modal-title'" style="font-size: 1rem;">
-            {{ 'selected-reports.modal.title' | translate }}
-          </h5>
-          <button type="button" class="btn-close" (click)="closeModal()"
-                  [attr.aria-label]="'button.close' | translate"
-                  [attr.data-testid]="testId + '-modal-close'"></button>
-        </div>
-        <div class="modal-body p-0">
+  <tp-modal [title]="'selected-reports.modal.title' | translate"
+            [titleId]="testId + '-modal-title'"
+            [testId]="testId + '-modal'"
+            [closeTestId]="testId + '-modal-close'"
+            size="lg" [compact]="true" bodyClass="p-0"
+            (closed)="closeModal()">
           <!-- Search -->
           <div class="p-3 border-bottom">
             <div class="input-group input-group-sm">
@@ -64,7 +56,7 @@
             <table class="table table-hover tp-table mb-0">
               <thead>
                 <tr>
-                  <th scope="col" style="width: 40px;">
+                  <th scope="col" class="tp-col-check">
                     <input type="checkbox" class="form-check-input"
                            [checked]="allPageReportsSelected"
                            (change)="toggleAllModalReports()"
@@ -87,8 +79,7 @@
                         (click)="toggleModalReport(report.id)"
                         (keydown.enter)="toggleModalReport(report.id)"
                         (keydown.space)="toggleModalReport(report.id); $event.preventDefault()"
-                        tabindex="0"
-                        style="cursor: pointer;"
+                        tabindex="0" class="tp-row-clickable"
                         [attr.data-testid]="testId + '-modal-row-' + report.id">
                       <td>
                         <input type="checkbox" class="form-check-input"
@@ -111,7 +102,7 @@
             <div class="d-flex justify-content-between align-items-center px-3 py-2 border-top"
                  [attr.data-testid]="testId + '-modal-pagination'">
               <!-- Record counter -->
-              <span class="text-muted" style="font-size: 0.8125rem;">
+              <span class="text-muted tp-text-ui">
                 {{ 'common.pagination.showing' | translate: { from: modalShowingFrom(), to: modalShowingTo(), total: modalTotalElements() } }}
               </span>
 
@@ -146,11 +137,11 @@
 
               <!-- Page size selector -->
               <div class="d-flex align-items-center gap-2 ms-3">
-                <label [attr.for]="testId + '-modal-page-size'" class="text-muted text-nowrap mb-0" style="font-size: 0.8125rem;">
+                <label [attr.for]="testId + '-modal-page-size'" class="text-muted text-nowrap mb-0 tp-text-ui">
                   {{ 'common.pagination.pageSize' | translate }}:
                 </label>
                 <select [attr.id]="testId + '-modal-page-size'"
-                        class="form-select form-select-sm" style="width: auto;"
+                        class="form-select form-select-sm w-auto"
                         [ngModel]="modalPageSize()"
                   [ngModelOptions]="{ standalone: true }"
                         (ngModelChange)="onModalPageSizeChange($event)"
@@ -164,8 +155,7 @@
               </div>
             </div>
           }
-        </div>
-        <div class="modal-footer py-2">
+        <div class="modal-footer py-2" tpModalFooter>
           <small class="text-muted me-auto">{{ modalSelectedCount() }} {{ 'selected-reports.modal.selected' | translate }}</small>
           <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closeModal()"
                   [attr.data-testid]="testId + '-modal-cancel'">
@@ -176,8 +166,5 @@
             <i class="bi bi-check-lg me-1" aria-hidden="true"></i> {{ 'selected-reports.modal.accept' | translate }}
           </button>
         </div>
-      </div>
-    </div>
-  </dialog>
-  <div class="modal-backdrop show"></div>
+  </tp-modal>
 }

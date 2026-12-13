@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { debounceTime, skip } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, Params } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -9,7 +10,8 @@ import { NotificationService } from '../../../../core/services/notification.serv
 import { DateService } from '../../../../core/services/date.service';
 import { CsvExportService } from '../../../../core/services/csv-export.service';
 import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
-import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent } from '../../../../shared/components/data-table';
+import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent, SortDirection } from '../../../../shared/components/data-table';
+import { ListUrlState, sortableColumns, urlFilter, urlOneOf, urlText } from '../../../../shared/utils/list-url-state';
 import { InterfaceConfig } from '../../../../core/models/interface.model';
 import { ConfigurationFormComponent } from '../configuration-form/configuration-form.component';
 import { ProtocolSelectComponent } from '../../components/protocol-select';
@@ -57,7 +59,7 @@ export class ConfigurationListComponent implements OnInit {
 
   // Sort state
   readonly sortColumn = signal('');
-  readonly sortDirection = signal('');
+  readonly sortDirection = signal<SortDirection>('');
 
   // Filters
   readonly filterName = signal('');
@@ -121,7 +123,34 @@ export class ConfigurationListComponent implements OnInit {
   readonly showingFrom = computed(() => (this.totalElements() === 0 ? 0 : this.currentPage() * this.pageSize() + 1));
   readonly showingTo = computed(() => Math.min((this.currentPage() + 1) * this.pageSize(), this.totalElements()));
 
+  /**
+   * List state ↔ URL: ?name=&protocol=&status=&sort=. Configurations are loaded in full and
+   * paginated in the browser, so only the filters and the sort are kept in the URL.
+   * `?name=` is also the global search "Ver todos" link.
+   */
+  private readonly listUrl = new ListUrlState({
+    filters: {
+      name: urlFilter(this.filterName, urlText()),
+      protocol: urlFilter(this.filterProtocol, urlOneOf(['REST', 'SOAP', 'LDAP', 'SMTP'])),
+      status: urlFilter(this.filterStatus, urlOneOf(['ACTIVE', 'INACTIVE', 'ERROR'])),
+    },
+    sort: { column: this.sortColumn, direction: this.sortDirection, columns: sortableColumns(this.columns) },
+    isListView: () => this.viewMode() === 'list',
+  });
+
+  constructor() {
+    // Filtering is client-side and immediate; write the filters to the URL once the
+    // user pauses typing, so the history is not rewritten on every keystroke.
+    toObservable(computed(() => [this.filterName(), this.filterProtocol(), this.filterStatus()]))
+      .pipe(skip(1), debounceTime(300), takeUntilDestroyed())
+      .subscribe(() => this.listUrl.sync());
+  }
+
   ngOnInit(): void {
+    // Initial deep link: restore filters and sort before the first load.
+    if (!this.route.snapshot.queryParams['view']) {
+      this.listUrl.restoreInitial(this.route.snapshot.queryParams);
+    }
     this.loadConfigurations();
     this.route.queryParams
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -133,12 +162,6 @@ export class ConfigurationListComponent implements OnInit {
    * `?view=detail&id=<id>` or list.
    */
   private restoreViewFromParams(params: Params): void {
-    // Text filter from the URL (`?name=<text>`); client-side, so it applies immediately.
-    const name = params['name'] ? String(params['name']) : null;
-    if (name !== null && name !== this.filterName()) {
-      this.filterName.set(name);
-      this.currentPage.set(0);
-    }
     const view = params['view'];
     const id = params['id'] ? Number(params['id']) : null;
 
@@ -160,6 +183,10 @@ export class ConfigurationListComponent implements OnInit {
     }
 
     this.viewMode.set('list');
+    // Back/forward or a new deep link (e.g. global search `?name=`): filtering is reactive.
+    if (this.listUrl.restore(params)) {
+      this.currentPage.set(0);
+    }
   }
 
   /**
@@ -206,6 +233,7 @@ export class ConfigurationListComponent implements OnInit {
     this.filterStatus.set('');
     this.currentPage.set(0);
     this.selectedRow.set(null);
+    this.listUrl.sync();
   }
 
   /**
@@ -215,6 +243,7 @@ export class ConfigurationListComponent implements OnInit {
     this.sortColumn.set(event.column);
     this.sortDirection.set(event.direction);
     this.currentPage.set(0);
+    this.listUrl.sync();
   }
 
   /**
@@ -269,7 +298,7 @@ export class ConfigurationListComponent implements OnInit {
 
   /** Navigates back to the plain list URL (clears the sub-view query params). */
   private goToListUrl(): void {
-    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
+    this.router.navigate([], { relativeTo: this.route, queryParams: this.listUrl.toParams() });
   }
 
   /**

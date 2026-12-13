@@ -34,6 +34,7 @@ Identificadores locales de este documento: `RF-CLB-*` (requisitos funcionales) y
 
 - AC2.1: El nombre se filtra por coincidencia parcial sin distinguir mayúsculas de minúsculas.
 - AC2.2: Al aplicar o limpiar filtros, se vuelve a la primera página.
+- AC2.3: La URL del listado refleja los filtros, la página, el tamaño de página y el orden activos: recargar o compartir la URL muestra el mismo listado. Los cambios no añaden entradas al historial del navegador.
 
 #### RF-CLB-3: Consulta de métricas en el listado
 
@@ -299,6 +300,7 @@ El controlador delega lectura en `ClusterNodeService` (que a su vez usa `Cluster
 - La paginación usa `page`, `size` y `sort` para enviar la ordenación y el tamaño de lote de la consulta.
 - El filtro de nombre se aplica por coincidencia parcial y se envía solo si tiene valor no vacío.
 - La ordenación se mantiene consistente con la representación de la tabla de métricas y la exportación usa exactamente los mismos criterios activos.
+- Estado del listado en la URL (AC2.3): `?name=&page=&size=&sort=`, gestionado con `ListUrlState` (patrón en [list-filters.md §7](../../../03-technical/frontend/list-filters.md#7-estado-del-listado-en-la-url)).
 
 ### 3.7. Seguridad y permisos
 

@@ -248,6 +248,8 @@ Componente reutilizable que encapsula una tabla con paginacion, seleccion de fil
 | `currentPage`   | `number`                      | `0`               | Pagina actual (0-indexed)                  |
 | `pageSize`      | `number`                      | `10`              | Elementos por pagina                       |
 | `pageSizes`     | `number[]`                    | `[5, 10, 20, 50]` | Opciones de tamano de pagina              |
+| `sortColumn`    | `string`                      | `''`              | Columna ordenada (opcional; restaura el indicador de orden, p. ej. desde la URL) |
+| `sortDirection` | `'asc' \| 'desc' \| ''`       | `''`              | Direccion del orden (opcional, junto a `sortColumn`) |
 | `selectable`    | `boolean`                     | `true`            | Permite seleccion de filas                 |
 | `selectedItem`  | `T \| null`                   | `null`            | Item seleccionado (comparado por `id`)     |
 | `ariaLabel`     | `string`                      | `''`              | Label de accesibilidad para la tabla       |
@@ -542,20 +544,49 @@ Los componentes `tp-report-selected-list` y `tp-action-selected` utilizan `tp-da
 
 ## Modal (`tp-modal`)
 
-| Propiedad   | Tipo                        | Defecto  | Descripcion                              |
-|-------------|-----------------------------|----------|------------------------------------------|
-| `title`     | `string`                    | `''`     | Titulo del modal                         |
-| `size`      | `'sm' \| 'md' \| 'lg'`     | `'md'`   | Tamano del modal                         |
-| `closable`  | `boolean`                   | `true`   | Muestra boton de cierre                  |
+Componente unico para todos los modales del dashboard (confirmaciones de borrado, seleccion de informes/acciones, asignacion de jobs, dialogo de errores). Envuelve un `<dialog>` nativo abierto con `showModal()`. No usar `<dialog open>` ni `div.modal-backdrop` a mano.
+
+| Propiedad     | Tipo              | Defecto     | Descripcion                                                            |
+|---------------|-------------------|-------------|------------------------------------------------------------------------|
+| `title`       | `string`          | obligatorio | Titulo ya traducido; es tambien el nombre accesible del dialogo        |
+| `titleId`     | `string`          | generado    | Id del titulo (`aria-labelledby`)                                      |
+| `size`        | `'md' \| 'lg'`    | `'md'`      | Ancho del modal (`lg` aplica `modal-lg`)                               |
+| `compact`     | `boolean`         | `false`     | Cabecera y titulo reducidos (modales de seleccion)                     |
+| `showClose`   | `boolean`         | `true`      | Muestra el boton de cierre (X)                                         |
+| `titleIcon`   | `string \| null`  | `null`      | Icono Bootstrap antes del titulo (p. ej. `bi-exclamation-triangle-fill`) |
+| `headerClass` | `string`          | `''`        | Clases extra de la cabecera (p. ej. `bg-danger text-white`)            |
+| `bodyClass`   | `string`          | `''`        | Clases extra del cuerpo (p. ej. `p-0`)                                 |
+| `testId`      | `string \| null`  | `null`      | `data-testid` del `<dialog>`                                           |
+| `closeTestId` | `string \| null`  | `null`      | `data-testid` del boton de cierre                                      |
 
 **Eventos:**
-- `(closed)`: Emitido al cerrar el modal.
-- `(confirmed)`: Emitido al confirmar la accion.
+- `(closed)`: emitido al pulsar `Escape` o el boton de cierre. El modal no se cierra solo: el padre decide quitarlo.
 
-**Accesibilidad:**
-- `role="dialog"` y `aria-modal="true"`.
-- Foco atrapado dentro del modal mientras esta abierto.
-- Cierre con tecla `Escape`.
+**Proyeccion de contenido:**
+- Contenido por defecto: cuerpo del modal (`.modal-body`).
+- `[tpModalFooter]`: pie, normalmente `<div class="modal-footer" tpModalFooter>`.
+
+**Ciclo de vida:** se renderiza dentro de un `@if`. Se abre al crearse y se cierra al destruirse.
+
+```html
+@if (showDeleteConfirm()) {
+  <tp-modal [title]="'users.delete.confirmTitle' | translate" (closed)="cancelDelete()">
+    <p>{{ 'users.delete.confirmMessage' | translate: { username: name } }}</p>
+    <div class="modal-footer" tpModalFooter>
+      <button type="button" class="btn btn-outline-secondary" (click)="cancelDelete()">{{ 'button.cancel' | translate }}</button>
+      <button type="button" class="btn btn-danger" (click)="executeDelete()">{{ 'button.confirm' | translate }}</button>
+    </div>
+  </tp-modal>
+}
+```
+
+**Accesibilidad (la aporta el navegador al usar `showModal()`):**
+- `aria-modal="true"` y `aria-labelledby` apuntando al titulo.
+- Foco atrapado dentro del modal; el resto de la pagina queda `inert`.
+- Cierre con tecla `Escape` (emite `closed`).
+- Al cerrarse, el foco vuelve al elemento que abrio el modal.
+- Se pinta en la capa superior (`top layer`), por encima de cualquier `z-index`; el fondo es `::backdrop`.
+- Animacion de entrada respetando `prefers-reduced-motion`.
 
 ---
 

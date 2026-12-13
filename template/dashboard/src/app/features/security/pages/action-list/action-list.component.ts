@@ -9,7 +9,8 @@ import { ActionService } from '../../../../core/services/action.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { CsvExportService } from '../../../../core/services/csv-export.service';
-import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent } from '../../../../shared/components/data-table';
+import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent, SortDirection } from '../../../../shared/components/data-table';
+import { ListUrlState, DEFAULT_PAGE_SIZES, sortableColumns, urlFilter, urlOneOf, urlText } from '../../../../shared/utils/list-url-state';
 import { Action, ActionCriteria } from '../../models/action.model';
 import { ActionFormComponent } from '../action-form/action-form.component';
 import { TpDetailButtonComponent } from '../../../../shared/components/detail-button';
@@ -80,6 +81,22 @@ export class ActionListComponent implements OnInit {
   /** Whether the current user can edit actions */
   readonly canEdit = computed(() => this.authService.hasAction('ACTION_WRITE'));
 
+  /** Sort indicator passed to the table, so a sort restored from the URL is shown. */
+  readonly sortColumn = computed(() => this.sortParam().split(',')[0] ?? '');
+  readonly sortDirection = computed(() => (this.sortParam().split(',')[1] ?? '') as SortDirection);
+
+  /** List state ↔ URL: ?code=&type=&page=&size=&sort= */
+  private readonly listUrl = new ListUrlState({
+    filters: {
+      code: urlFilter(this.filterCode, urlText()),
+      type: urlFilter(this.filterType, urlOneOf(this.actionTypes)),
+    },
+    page: this.currentPage,
+    pageSize: { signal: this.pageSize, options: DEFAULT_PAGE_SIZES, default: 10 },
+    sort: { value: this.sortParam, columns: sortableColumns(this.columns) },
+    isListView: () => this.viewMode() === 'list',
+  });
+
   /** Snapshot of the active filter values. Drives automatic (debounced) search. */
   private readonly filterState = computed(() => ({
     code: this.filterCode(),
@@ -96,10 +113,19 @@ export class ActionListComponent implements OnInit {
         distinctUntilChanged((a, b) => a.code === b.code && a.type === b.type),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.applyFilters());
+      // Skip when the filters were already loaded (clearFilters, URL restore).
+      .subscribe(() => {
+        if (this.listUrl.filtersPending()) {
+          this.applyFilters();
+        }
+      });
   }
 
   ngOnInit(): void {
+    // Initial deep link: restore filters, page, size and sort before the first load.
+    if (!this.route.snapshot.queryParams['view']) {
+      this.listUrl.restoreInitial(this.route.snapshot.queryParams);
+    }
     this.loadActions();
     this.route.queryParams
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -132,6 +158,10 @@ export class ActionListComponent implements OnInit {
     }
 
     this.viewMode.set('list');
+    // Back/forward or a new deep link may carry another list state.
+    if (this.listUrl.restore(params)) {
+      this.loadActions();
+    }
   }
 
   // ─── List Actions ──────────────────────────────────────────
@@ -142,6 +172,7 @@ export class ActionListComponent implements OnInit {
   loadActions(): void {
     this.isLoading.set(true);
     const criteria = this.buildCriteria();
+    this.listUrl.markApplied();
     const progressId = this.notificationService.showProgress('notification.pagination.progress');
 
     this.actionService.findByCriteria(criteria, this.currentPage(), this.pageSize(), this.sortParam()).subscribe({
@@ -164,6 +195,7 @@ export class ActionListComponent implements OnInit {
   applyFilters(): void {
     this.currentPage.set(0);
     this.loadActions();
+    this.listUrl.sync();
   }
 
   /**
@@ -174,6 +206,7 @@ export class ActionListComponent implements OnInit {
     this.filterType.set('');
     this.currentPage.set(0);
     this.loadActions();
+    this.listUrl.sync();
   }
 
   /**
@@ -183,6 +216,7 @@ export class ActionListComponent implements OnInit {
     this.sortParam.set(event.direction ? `${event.column},${event.direction}` : '');
     this.currentPage.set(0);
     this.loadActions();
+    this.listUrl.sync();
   }
 
   /**
@@ -193,6 +227,7 @@ export class ActionListComponent implements OnInit {
       this.currentPage.set(page);
       this.loadActions();
     }
+    this.listUrl.sync();
   }
 
   /**
@@ -203,6 +238,7 @@ export class ActionListComponent implements OnInit {
     this.currentPage.set(0);
     this.selectedRow.set(null);
     this.loadActions();
+    this.listUrl.sync();
   }
 
   /**
@@ -306,7 +342,7 @@ export class ActionListComponent implements OnInit {
 
   /** Navigates back to the plain list URL (clears the sub-view query params). */
   private goToListUrl(): void {
-    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
+    this.router.navigate([], { relativeTo: this.route, queryParams: this.listUrl.toParams() });
   }
 
   // ─── CRUD Actions ──────────────────────────────────────────

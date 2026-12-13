@@ -36,6 +36,7 @@ Identificadores locales de este documento: `RF-CFG-*` (requisitos funcionales) y
 - AC2.3: El filtro de estado permite seleccionar `ACTIVE`, `INACTIVE`, `ERROR` o todos.
 - AC2.4: Al aplicar un filtro, el listado vuelve a la primera página.
 - AC2.5: La acción de limpiar restablece todos los filtros y recarga el listado completo.
+- AC2.6: La URL del listado refleja los filtros y el orden activos (no la página ni el tamaño, porque la paginación es en cliente): recargar o compartir la URL muestra el mismo listado. Los cambios no añaden entradas al historial del navegador y, al volver del detalle, se conservan.
 
 #### RF-CFG-3: Detalle de interfaz
 
@@ -345,6 +346,7 @@ Ruta base: `/api/v1/interfaces/configuration`.
 
 - El listado completo se recupera en una sola llamada (`findAllConfigurations`); la **paginación, el orden y el filtrado se realizan en el cliente**.
 - El filtro de nombre aplica coincidencia parcial no sensible a mayúsculas; los filtros de protocolo y estado aplican igualdad exacta.
+- Estado del listado en la URL (AC2.6): `?name=&protocol=&status=&sort=`, gestionado con `ListUrlState` (patrón en [list-filters.md §7](../../../03-technical/frontend/list-filters.md#7-estado-del-listado-en-la-url)). `?name=` es también el enlace *Ver todos* del buscador global. La URL se actualiza 300 ms después del último cambio de filtro.
 
 ### 3.7. Seguridad y permisos
 

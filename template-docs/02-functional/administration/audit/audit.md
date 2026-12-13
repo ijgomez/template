@@ -36,6 +36,7 @@ Identificadores locales de este documento: `RF-AUD-*` (requisitos funcionales) y
 - AC2.3: Los filtros de sección permiten `SECURITY`, `REPORTS`, `INTERFACES`, `CLUSTER` y `SYSTEM`.
 - AC2.4: Al aplicar o limpiar filtros, el listado vuelve a la primera página.
 - AC2.5: La acción de limpiar restablece todos los filtros y recarga la consulta sin criterios.
+- AC2.6: La URL del listado refleja los filtros, la página, el tamaño de página y el orden activos: recargar o compartir la URL muestra el mismo listado. Los cambios no añaden entradas al historial del navegador y, al volver del detalle, se conservan. Las fechas se guardan como día local `YYYY-MM-DD`; un rango con fecha desde posterior a fecha hasta se descarta.
 
 #### RF-AUD-3: Consulta de detalle
 
@@ -348,6 +349,7 @@ No hay endpoints `POST`, `PUT`, `PATCH` ni `DELETE` para registros de auditoría
 ### 3.6. Paginación, orden, filtros y exportación
 
 - La tabla envía `page`, `size` y, cuando existe, `sort` con formato `campo,dirección`.
+- Estado del listado en la URL (AC2.6): `?dateFrom=&dateTo=&username=&operationType=&section=&page=&size=&sort=`, gestionado con `ListUrlState` (patrón en [list-filters.md §7](../../../03-technical/frontend/list-filters.md#7-estado-del-listado-en-la-url)). La vista de detalle no se refleja en la URL.
 
 ### 3.7. Registro automático e inmutabilidad
 

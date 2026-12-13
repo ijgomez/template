@@ -32,7 +32,9 @@ Identificadores locales de este documento: `RF-USR-*` (requisitos funcionales) y
 - AC2.1: Los filtros de usuario y nombre aplican coincidencia parcial.
 - AC2.2: El filtro de perfil permite seleccionar un perfil concreto o todos.
 - AC2.3: Al aplicar un filtro, el listado vuelve a la primera página.
-- AC2.4: La acción de limpiar restablece todos los filtros y recarga el listado completo.
+- AC2.4: La acción de limpiar restablece todos los filtros y recarga el listado completo desde la primera página. El orden y el tamaño de página se mantienen.
+- AC2.5: La URL del listado refleja los filtros, la página, el tamaño de página y el orden activos, de modo que recargar la página o compartir la URL muestra el mismo listado.
+- AC2.6: Los cambios de filtro, página u orden actualizan la URL sin añadir entradas al historial; el botón *Atrás* del navegador no recorre cada cambio de filtro. Al volver del detalle o del formulario al listado se conservan los filtros.
 
 #### RF-USR-3: Alta de usuario
 
@@ -491,6 +493,10 @@ Datos de referencia consumidos por el formulario y los filtros:
 
 - La paginación y el orden se envían como parámetros `page`, `size` y `sort` (formato `campo,dirección`).
 - Los filtros vacíos no se envían al backend (`undefined`).
+- Estado del listado en la URL del navegador (AC2.5, AC2.6): `?username=&firstName=&profileId=&locked=&page=&size=&sort=`. Solo se escriben los valores distintos del defecto; `page` va en base 1 (la API usa base 0). Se escribe con `replaceUrl` desde `applyFilters`, `clearFilters`, `goToPage`, `changePageSize` y `onSort`, y solo en la vista `list`.
+- Al cargar la pantalla, o al navegar con *Atrás*/*Adelante*, `UserListComponent` restaura ese estado antes de consultar. Los valores inválidos se ignoran y toman el valor por defecto: columna de orden no ordenable, tamaño fuera de `5/10/20/50`, página o `profileId` no numéricos, `locked` distinto de `true`/`false`. Al cargar, la URL se reescribe (`replaceUrl`) sin esos valores, conservando los válidos.
+- `TpDataTableComponent` recibe `sortColumn` y `sortDirection` para mostrar el orden restaurado.
+- El patrón común está en [list-filters.md §7](../../../03-technical/frontend/list-filters.md#7-estado-del-listado-en-la-url).
 
 ### 3.7. Seguridad y permisos
 
@@ -747,6 +753,22 @@ Precondición del ciclo: usuario administrador `{{ADMIN_USER}}` con `USER_READ` 
 |---|------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
 | 1 | En la UI, pulsar `btn-create` e informar el usuario `e2e_user_{{UNIQUE}}` ya existente   | El campo `input-username` se marca inválido, `error-username` muestra que el usuario ya existe y `btn-save` queda deshabilitado |
 | 2 | Por API, `POST /api/v1/administration/security/users` con el mismo `username`            | 409 Conflict; no se crea el usuario                                                                                   |
+
+#### TC-USR-16 · Estado del listado en la URL
+
+- **Versión:** 1.1 · **Prioridad:** Media · **Tipo:** Funcional, E2E · **Traza:** RF-USR-2 (AC2.4–AC2.6) · **Independiente:** Sí · **Dependencias:** ninguna
+- **Setup:** login con `{{ADMIN_USER}}`.
+- **Teardown:** logout.
+
+| # | Acción                                                                                                       | Resultado esperado                                                                                               |
+|---|--------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
+| 1 | Desde `{{BASE_URL_UI}}/dashboard`, abrir usuarios; escribir `admin` en `filter-username` y ordenar por *Usuario* descendente | La URL pasa a contener `username=admin` y `sort=username,desc`                                                   |
+| 2 | Pulsar *Atrás* en el navegador                                                                               | Se vuelve a `/dashboard`, no a un estado intermedio del filtro                                                   |
+| 3 | Pulsar *Adelante* en el navegador                                                                            | Usuarios se muestra con `filter-username` = `admin` y orden descendente por *Usuario*                            |
+| 4 | Recargar la página                                                                                           | Se mantienen el filtro, el orden (indicador en la cabecera *Usuario*) y el mismo listado                          |
+| 5 | Abrir el detalle de `admin` y volver al listado con *Volver*                                                   | Se conservan el filtro `admin` y el orden                                                                         |
+| 6 | Abrir `{{BASE_URL_UI}}/administration/security/users?size=7&sort=password,asc`                                 | El listado carga con 10 filas por página y sin orden (valores inválidos ignorados) y la URL queda en `/administration/security/users` |
+| 7 | Filtrar por `admin`, ordenar por *Usuario* y pulsar limpiar filtros                                          | `filter-username` queda vacío y la URL conserva solo `sort=username,asc`                                          |
 
 ---
 

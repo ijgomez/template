@@ -162,4 +162,28 @@ describe('NodeListComponent', () => {
       expect(spy).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: {} }));
     });
   });
-});
+
+  describe('list state in the URL', () => {
+    it('should restore the filters and sort, but not the page, on back/forward', async () => {
+      setup([buildNode(), buildNode({ id: 2, hostname: 'node-02', status: 'INACTIVE', master: false })]);
+      await TestBed.inject(Router).navigate([], { queryParams: { hostname: 'node', status: 'INACTIVE', master: 'maybe', sort: 'hostname,desc', page: '3' } });
+      expect(component.filterHostname()).toBe('node');
+      expect(component.filterStatus()).toBe('INACTIVE');
+      expect(component.filterMaster()).toBe('');
+      expect(component.sortColumn()).toBe('hostname');
+      expect(component.sortDirection()).toBe('desc');
+      expect(component.currentPage()).toBe(0);
+      expect(component.filteredNodes().map((n) => n.id)).toEqual([2]);
+    });
+
+    it('should write the sort and filters to the URL without adding history', () => {
+      setup();
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.filterMaster.set('true');
+      component.onSort({ column: 'ip', direction: 'asc' });
+      expect(spy).toHaveBeenLastCalledWith([], expect.objectContaining({
+        queryParams: { master: 'true', sort: 'ip,asc' },
+        replaceUrl: true,
+      }));
+    });
+  });});

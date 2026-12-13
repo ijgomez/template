@@ -287,4 +287,25 @@ describe('ConfigurationListComponent', () => {
       expect(spy).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: {} }));
     });
   });
-});
+
+  describe('list state in the URL', () => {
+    it('should restore the filters and sort from the URL on init', async () => {
+      await TestBed.inject(Router).navigate([], { queryParams: { protocol: 'SOAP', status: 'NOPE', sort: 'name,desc' } });
+      component.ngOnInit();
+      expect(component.filterProtocol()).toBe('SOAP');
+      expect(component.filterStatus()).toBe('');
+      expect(component.sortColumn()).toBe('name');
+      expect(component.sortDirection()).toBe('desc');
+    });
+
+    it('clearFilters should keep the sort in the URL', () => {
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.onSort({ column: 'status', direction: 'asc' });
+      component.filterName.set('x');
+      component.clearFilters();
+      expect(spy).toHaveBeenLastCalledWith([], expect.objectContaining({
+        queryParams: { sort: 'status,asc' },
+        replaceUrl: true,
+      }));
+    });
+  });});

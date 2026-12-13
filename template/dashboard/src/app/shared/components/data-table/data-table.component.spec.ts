@@ -148,6 +148,22 @@ describe('TpDataTableComponent', () => {
       expect(events).toEqual(['id:asc', 'id:desc', ':']);
     });
 
+    it('should show a sort set from the parent (e.g. restored from the URL) and continue from it', () => {
+      fixture.componentRef.setInput('sortColumn', 'name');
+      fixture.componentRef.setInput('sortDirection', 'desc');
+      fixture.detectChanges();
+
+      const sorted = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('th'))
+        .filter((th) => th.getAttribute('aria-sort') && th.getAttribute('aria-sort') !== 'none');
+      expect(sorted).toHaveLength(1);
+      expect(sorted[0].getAttribute('aria-sort')).toBe('descending');
+      expect(sorted[0].textContent).toContain('col.name');
+
+      component.onSortColumn(component.columns[1]);
+      expect(component.sortColumn).toBe('');
+      expect(component.sortDirection).toBe('');
+    });
+
     it('should start at asc when switching to a different column', () => {
       component.onSortColumn(component.columns[0]);
       component.onSortColumn(component.columns[0]);

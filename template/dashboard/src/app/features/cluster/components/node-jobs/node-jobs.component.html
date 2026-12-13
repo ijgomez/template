@@ -70,20 +70,10 @@
      ASSIGN / EDIT MODAL
      ═══════════════════════════════════════════════════════════════════════════ -->
 @if (showModal()) {
-  <dialog class="modal d-block" tabindex="-1" open data-testid="node-jobs-modal"
-       [attr.aria-label]="(modalMode() === 'assign' ? 'cluster.nodes.jobs.form.assignTitle' : 'cluster.nodes.jobs.form.editTitle') | translate">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">
-            {{ (modalMode() === 'assign' ? 'cluster.nodes.jobs.form.assignTitle' : 'cluster.nodes.jobs.form.editTitle') | translate }}
-          </h5>
-          <button type="button" class="btn-close"
-                  data-testid="node-jobs-modal-close"
-                  (click)="closeModal()"
-                  [attr.aria-label]="'button.close' | translate"></button>
-        </div>
-        <div class="modal-body">
+  <tp-modal [title]="(modalMode() === 'assign' ? 'cluster.nodes.jobs.form.assignTitle' : 'cluster.nodes.jobs.form.editTitle') | translate"
+            testId="node-jobs-modal"
+            closeTestId="node-jobs-modal-close"
+            (closed)="closeModal()">
           <div class="mb-3">
             <label for="jobTask" class="form-label">{{ 'cluster.nodes.jobs.fields.task' | translate }}</label>
             @if (modalMode() === 'assign') {
@@ -127,8 +117,7 @@
                    data-testid="node-jobs-input-enabled">
             <label for="jobEnabled" class="form-check-label">{{ 'cluster.nodes.jobs.fields.enabled' | translate }}</label>
           </div>
-        </div>
-        <div class="modal-footer">
+        <div class="modal-footer" tpModalFooter>
           <button type="button" class="btn btn-outline-secondary"
                   data-testid="node-jobs-modal-cancel"
                   (click)="closeModal()">
@@ -141,44 +130,29 @@
             {{ 'button.save' | translate }}
           </button>
         </div>
-      </div>
-    </div>
-  </dialog>
-  <div class="modal-backdrop fade show"></div>
+  </tp-modal>
 }
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
      DELETE CONFIRMATION
      ═══════════════════════════════════════════════════════════════════════════ -->
 @if (showConfirmDelete()) {
-  <dialog class="modal d-block" tabindex="-1" open data-testid="node-jobs-confirm-dialog"
-       [attr.aria-label]="'cluster.nodes.jobs.confirmDelete.title' | translate">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">{{ 'cluster.nodes.jobs.confirmDelete.title' | translate }}</h5>
-          <button type="button" class="btn-close"
-                  data-testid="node-jobs-confirm-close"
-                  (click)="cancelDelete()"
-                  [attr.aria-label]="'button.close' | translate"></button>
-        </div>
-        <div class="modal-body">
-          <p>{{ 'cluster.nodes.jobs.confirmDelete.message' | translate: { task: confirmTaskName() } }}</p>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary"
-                  data-testid="node-jobs-confirm-cancel"
-                  (click)="cancelDelete()">
-            {{ 'button.cancel' | translate }}
-          </button>
-          <button type="button" class="btn btn-danger"
-                  data-testid="node-jobs-confirm-ok"
-                  (click)="executeDelete()">
-            {{ 'button.delete' | translate }}
-          </button>
-        </div>
-      </div>
+  <tp-modal [title]="'cluster.nodes.jobs.confirmDelete.title' | translate"
+            testId="node-jobs-confirm-dialog"
+            closeTestId="node-jobs-confirm-close"
+            (closed)="cancelDelete()">
+    <p>{{ 'cluster.nodes.jobs.confirmDelete.message' | translate: { task: confirmTaskName() } }}</p>
+    <div class="modal-footer" tpModalFooter>
+      <button type="button" class="btn btn-outline-secondary"
+              data-testid="node-jobs-confirm-cancel"
+              (click)="cancelDelete()">
+        {{ 'button.cancel' | translate }}
+      </button>
+      <button type="button" class="btn btn-danger"
+              data-testid="node-jobs-confirm-ok"
+              (click)="executeDelete()">
+        {{ 'button.delete' | translate }}
+      </button>
     </div>
-  </dialog>
-  <div class="modal-backdrop fade show"></div>
+  </tp-modal>
 }

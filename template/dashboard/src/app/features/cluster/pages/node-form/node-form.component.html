@@ -154,12 +154,11 @@
         {{ 'cluster.nodes.form.sectionJvm' | translate }}
       </label>
       <textarea id="node-form-jvm-text"
-                class="form-control form-control-sm font-monospace"
+                class="form-control form-control-sm font-monospace tp-textarea-code"
                 rows="12"
                 readonly
                 spellcheck="false"
                 wrap="off"
-                style="resize: vertical; white-space: pre; overflow: auto;"
                 [value]="jvmText()"
                 [placeholder]="'cluster.nodes.form.noProperties' | translate"
                 data-testid="node-form-jvm-text"></textarea>
@@ -172,12 +171,11 @@
         {{ 'cluster.nodes.form.sectionEnvironment' | translate }}
       </label>
       <textarea id="node-form-env-text"
-                class="form-control form-control-sm font-monospace"
+                class="form-control form-control-sm font-monospace tp-textarea-code"
                 rows="12"
                 readonly
                 spellcheck="false"
                 wrap="off"
-                style="resize: vertical; white-space: pre; overflow: auto;"
                 [value]="envText()"
                 [placeholder]="'cluster.nodes.form.noProperties' | translate"
                 data-testid="node-form-env-text"></textarea>

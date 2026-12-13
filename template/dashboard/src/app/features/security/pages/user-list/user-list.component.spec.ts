@@ -436,6 +436,182 @@ describe('UserListComponent', () => {
     });
   });
 
+  describe('list state in the URL (filters, page, size, sort)', () => {
+    /** Lets the router finish the navigation started by the component. */
+    const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+    it('should restore every filter, the page, the size and the sort on init', async () => {
+      // given
+      await TestBed.inject(Router).navigate([], {
+        queryParams: { username: 'ad', firstName: 'Ann', profileId: '3', locked: 'true', page: '3', size: '20', sort: 'username,desc' },
+      });
+      const spy = vi.spyOn(userService, 'findByCriteria');
+
+      // when
+      component.ngOnInit();
+
+      // then
+      expect(component.filterFirstName()).toBe('Ann');
+      expect(component.filterProfileId()).toBe(3);
+      expect(component.filterLocked()).toBe(true);
+      expect(component.sortColumn()).toBe('username');
+      expect(component.sortDirection()).toBe('desc');
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy.mock.calls[0]).toEqual([
+        { username: 'ad', firstName: 'Ann', profileId: 3, locked: true }, 2, 20, 'username,desc',
+      ]);
+      spy.mockRestore();
+    });
+
+    it('should ignore invalid values and fall back to the defaults', async () => {
+      // given: unknown sort column, size outside the table options, bad page and id
+      await TestBed.inject(Router).navigate([], {
+        queryParams: { sort: 'password,asc', size: '7', page: '-1', profileId: 'abc', locked: 'maybe' },
+      });
+      const spy = vi.spyOn(userService, 'findByCriteria');
+
+      // when
+      component.ngOnInit();
+
+      // then
+      expect(spy.mock.calls[0].slice(1)).toEqual([0, 10, '']);
+      expect(component.filterProfileId()).toBeNull();
+      expect(component.filterLocked()).toBeNull();
+      spy.mockRestore();
+    });
+
+    it('should clean invalid values from the URL on init, keeping the valid ones', async () => {
+      // given
+      const router = TestBed.inject(Router);
+      await router.navigate([], { queryParams: { username: 'ad', size: '7', sort: 'password,asc' } });
+      const spy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+      // when
+      component.ngOnInit();
+
+      // then
+      expect(spy).toHaveBeenCalledWith([], expect.objectContaining({
+        queryParams: { username: 'ad' },
+        replaceUrl: true,
+      }));
+    });
+
+    it('should not touch a URL that is already clean on init', async () => {
+      // given
+      const router = TestBed.inject(Router);
+      await router.navigate([], { queryParams: { username: 'ad', page: '2' } });
+      const spy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+      // when
+      component.ngOnInit();
+
+      // then
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('applyFilters should replace the URL with the non-default list state only', () => {
+      // given
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.filterUsername.set('ad');
+      component.filterLocked.set(false);
+
+      // when
+      component.applyFilters();
+
+      // then
+      expect(spy).toHaveBeenCalledWith([], expect.objectContaining({
+        queryParams: { username: 'ad', locked: 'false' },
+        replaceUrl: true,
+      }));
+    });
+
+    it('goToPage, changePageSize and onSort should write page (1-based), size and sort', () => {
+      // given
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      // when
+      component.changePageSize(20);
+      component.onSort({ column: 'email', direction: 'asc' });
+      component.totalPages.set(5); // the stubbed reloads report a single page
+      component.goToPage(2);
+
+      // then
+      expect(spy).toHaveBeenLastCalledWith([], expect.objectContaining({
+        queryParams: { page: '3', size: '20', sort: 'email,asc' },
+        replaceUrl: true,
+      }));
+    });
+
+    it('clearFilters should reset the URL to the plain list', () => {
+      // given
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.filterUsername.set('ad');
+
+      // when
+      component.clearFilters();
+
+      // then
+      expect(spy).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: {}, replaceUrl: true }));
+    });
+
+    it('should not write the list state while a sub-view is open', () => {
+      // given
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.showDetail(user);
+      spy.mockClear();
+      component.totalPages.set(5);
+
+      // when
+      component.goToPage(1);
+
+      // then
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('backToList should keep the list state in the URL', () => {
+      // given
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.filterUsername.set('ad');
+      component.applyFilters();
+
+      // when
+      component.backToList();
+
+      // then
+      expect(spy).toHaveBeenLastCalledWith([], expect.objectContaining({ queryParams: { username: 'ad' } }));
+    });
+
+    it('should keep what the user typed after the URL echo of an earlier search', async () => {
+      // given: let the framework run its own ngOnInit first (zoneless auto change
+      // detection), otherwise a late second init would re-read the URL snapshot.
+      await settle();
+      component.filterUsername.set('a');
+      component.applyFilters();
+
+      // when: the user keeps typing before the navigation settles
+      component.filterUsername.set('ab');
+      await settle();
+
+      // then
+      expect(component.filterUsername()).toBe('ab');
+    });
+
+    it('should apply a different list state on browser back/forward', async () => {
+      // given
+      component.ngOnInit();
+      const spy = vi.spyOn(userService, 'findByCriteria');
+
+      // when
+      await TestBed.inject(Router).navigate([], { queryParams: { firstName: 'Zed', page: '2' } });
+
+      // then
+      expect(component.filterFirstName()).toBe('Zed');
+      expect(component.currentPage()).toBe(1);
+      expect(spy).toHaveBeenCalledTimes(1);
+      spy.mockRestore();
+    });
+  });
+
   describe('deep linking (URL sub-view state)', () => {
     it('showDetail should sync the URL with view=detail and the user id', () => {
       const router = TestBed.inject(Router);

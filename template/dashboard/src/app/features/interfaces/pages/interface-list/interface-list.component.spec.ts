@@ -392,4 +392,35 @@ describe('InterfaceListComponent', () => {
       expect(updateToError).toHaveBeenCalledWith('ntf-1', 'notification.export.error');
     });
   });
-});
+
+  describe('list state in the URL', () => {
+    it('should restore filters, page size and sort from the URL on init', async () => {
+      await TestBed.inject(Router).navigate([], {
+        queryParams: { dateFrom: '2026-03-01', operationType: 'POST', status: 'ERROR', interfaceName: 'crm', size: '20', sort: 'status,asc' },
+      });
+      component.ngOnInit();
+      expect(component.filterDateFrom()).toBe('2026-03-01');
+      expect(component.filterOperationType()).toBe('POST');
+      expect(component.filterStatus()).toBe('ERROR');
+      expect(component.filterInterfaceName()).toBe('crm');
+      expect(component.pageSize()).toBe(20);
+      expect(component.sortColumn()).toBe('status');
+    });
+
+    it('should drop an inverted date range coming from the URL', async () => {
+      await TestBed.inject(Router).navigate([], { queryParams: { dateFrom: '2026-03-02', dateTo: '2026-03-01' } });
+      component.ngOnInit();
+      expect(component.filterDateFrom()).toBe('');
+      expect(component.filterDateTo()).toBe('');
+    });
+
+    it('should write the filters to the URL without adding history', () => {
+      const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.filterStatus.set('SUCCESS');
+      component.applyFilters();
+      expect(spy).toHaveBeenLastCalledWith([], expect.objectContaining({
+        queryParams: { status: 'SUCCESS' },
+        replaceUrl: true,
+      }));
+    });
+  });});

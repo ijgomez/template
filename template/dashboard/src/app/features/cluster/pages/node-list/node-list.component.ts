@@ -1,5 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TpModalComponent } from '../../../../shared/components/modal';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { debounceTime, skip } from 'rxjs';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, Params } from '@angular/router';
@@ -11,7 +13,8 @@ import { NotificationService } from '../../../../core/services/notification.serv
 import { DateService } from '../../../../core/services/date.service';
 import { CsvExportService } from '../../../../core/services/csv-export.service';
 import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
-import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent } from '../../../../shared/components/data-table';
+import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent, SortDirection } from '../../../../shared/components/data-table';
+import { ListUrlState, sortableColumns, urlFilter, urlOneOf, urlText } from '../../../../shared/utils/list-url-state';
 import { ClusterNode } from '../../../../core/models/cluster.model';
 import { NodeFormComponent } from '../node-form/node-form.component';
 import { TpDetailButtonComponent } from '../../../../shared/components/detail-button';
@@ -35,7 +38,7 @@ type SortableValue = string | number | boolean | null | undefined;
 @Component({
   selector: 'app-cluster-node-list',
   standalone: true,
-  imports: [FormsModule, DecimalPipe, TranslatePipe, LocalDatePipe, TpDataTableComponent, TpColumnDirective, NodeFormComponent, TpDetailButtonComponent, TpEditButtonComponent, TpFilterButtonComponent, TpClearButtonComponent, TpExportButtonComponent],
+  imports: [FormsModule, DecimalPipe, TranslatePipe, LocalDatePipe, TpDataTableComponent, TpColumnDirective, NodeFormComponent, TpDetailButtonComponent, TpEditButtonComponent, TpFilterButtonComponent, TpClearButtonComponent, TpExportButtonComponent, TpModalComponent],
   templateUrl: './node-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -63,7 +66,7 @@ export class NodeListComponent implements OnInit {
 
   // Sort state
   readonly sortColumn = signal('');
-  readonly sortDirection = signal('');
+  readonly sortDirection = signal<SortDirection>('');
 
   // Filters
   readonly filterHostname = signal('');
@@ -142,7 +145,33 @@ export class NodeListComponent implements OnInit {
   // Permission
   readonly canWrite = this.authService.hasAction('CLUSTER_NODE_WRITE');
 
+  /**
+   * List state ↔ URL: ?hostname=&status=&master=&sort=. Nodes are few and paginated in the
+   * browser, so only the filters and the sort are kept in the URL (not page or size).
+   */
+  private readonly listUrl = new ListUrlState({
+    filters: {
+      hostname: urlFilter(this.filterHostname, urlText()),
+      status: urlFilter(this.filterStatus, urlOneOf(['ACTIVE', 'INACTIVE'])),
+      master: urlFilter(this.filterMaster, urlOneOf(['true', 'false'])),
+    },
+    sort: { column: this.sortColumn, direction: this.sortDirection, columns: sortableColumns(this.columns) },
+    isListView: () => this.viewMode() === 'list',
+  });
+
+  constructor() {
+    // Filtering is client-side and immediate; write the filters to the URL once the
+    // user pauses typing, so the history is not rewritten on every keystroke.
+    toObservable(computed(() => [this.filterHostname(), this.filterStatus(), this.filterMaster()]))
+      .pipe(skip(1), debounceTime(300), takeUntilDestroyed())
+      .subscribe(() => this.listUrl.sync());
+  }
+
   ngOnInit(): void {
+    // Initial deep link: restore filters and sort before the first load.
+    if (!this.route.snapshot.queryParams['view']) {
+      this.listUrl.restoreInitial(this.route.snapshot.queryParams);
+    }
     this.loadNodes();
     this.route.queryParams
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -189,6 +218,10 @@ export class NodeListComponent implements OnInit {
     }
 
     this.viewMode.set('list');
+    // Back/forward or a new deep link: filtering is reactive, no reload needed.
+    if (this.listUrl.restore(params)) {
+      this.currentPage.set(0);
+    }
   }
 
   /**
@@ -229,7 +262,7 @@ export class NodeListComponent implements OnInit {
 
   /** Navigates back to the plain list URL (clears the sub-view query params). */
   private goToListUrl(): void {
-    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
+    this.router.navigate([], { relativeTo: this.route, queryParams: this.listUrl.toParams() });
   }
 
   /**
@@ -278,6 +311,7 @@ export class NodeListComponent implements OnInit {
     this.filterMaster.set('');
     this.currentPage.set(0);
     this.selectedRow.set(null);
+    this.listUrl.sync();
   }
 
   /**
@@ -287,6 +321,7 @@ export class NodeListComponent implements OnInit {
     this.sortColumn.set(event.column);
     this.sortDirection.set(event.direction);
     this.currentPage.set(0);
+    this.listUrl.sync();
   }
 
   /**

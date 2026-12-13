@@ -125,11 +125,14 @@ export class TpDataTableComponent<T extends { id?: number | string | null }> imp
 
   // ─── Sort State ────────────────────────────────────────────
 
-  /** Currently sorted column key. */
-  sortColumn = '';
+  /**
+   * Currently sorted column key. Optional input so a parent can restore the
+   * sort indicator (e.g. from the URL); clicking a header still updates it.
+   */
+  @Input() sortColumn = '';
 
-  /** Current sort direction. */
-  sortDirection: SortDirection = '';
+  /** Current sort direction. Optional input, see `sortColumn`. */
+  @Input() sortDirection: SortDirection = '';
 
   // ─── Resize State ──────────────────────────────────────────
 

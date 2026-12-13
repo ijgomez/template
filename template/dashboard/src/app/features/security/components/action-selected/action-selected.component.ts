@@ -13,6 +13,7 @@ import { FormsModule, NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/f
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { TpDataListComponent, TpListItemDirective } from '../../../../shared/components/data-list';
+import { TpModalComponent } from '../../../../shared/components/modal';
 
 import { Action } from '../../models/profile.model';
 import { ProfileService } from '../../../../core/services/profile.service';
@@ -35,7 +36,7 @@ import { ProfileService } from '../../../../core/services/profile.service';
 @Component({
   selector: 'tp-action-selected',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, TpDataListComponent, TpListItemDirective],
+  imports: [CommonModule, FormsModule, TranslatePipe, TpDataListComponent, TpListItemDirective, TpModalComponent],
   templateUrl: './action-selected.component.html',
   styleUrls: ['./action-selected.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

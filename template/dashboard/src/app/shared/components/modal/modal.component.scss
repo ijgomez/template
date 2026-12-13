@@ -1,0 +1,53 @@
+:host {
+  display: contents;
+}
+
+// Bootstrap's .modal is display:none; show it only once showModal() has opened it.
+dialog.tp-modal[open] {
+  display: block;
+}
+
+// Replaces Bootstrap's .modal-backdrop element: the native backdrop lives in the top layer.
+// Compact header title for dense selection modals.
+.tp-modal__title--compact {
+  font-size: 1rem;
+}
+
+dialog.tp-modal::backdrop {
+  background-color: rgb(0 0 0 / 0.5);
+  transition: opacity var(--tp-duration-medium) var(--tp-ease-out);
+}
+
+.modal-dialog {
+  transition:
+    opacity var(--tp-duration-medium) var(--tp-ease-out),
+    transform var(--tp-duration-medium) var(--tp-ease-out);
+  transform-origin: center;
+}
+
+@starting-style {
+  dialog.tp-modal::backdrop {
+    opacity: 0;
+  }
+
+  .modal-dialog {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.tp-modal::backdrop {
+    transition: none;
+  }
+
+  .modal-dialog {
+    transition: opacity var(--tp-duration-medium) linear;
+  }
+
+  @starting-style {
+    .modal-dialog {
+      transform: none;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
+import { TpModalComponent } from '../../../../shared/components/modal';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, skip } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +10,8 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { ParameterService } from '../../../../core/services/parameter.service';
 import { CsvExportService } from '../../../../core/services/csv-export.service';
-import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent } from '../../../../shared/components/data-table';
+import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent, SortDirection } from '../../../../shared/components/data-table';
+import { ListUrlState, sortableColumns, urlFilter, urlOneOf, urlText } from '../../../../shared/utils/list-url-state';
 import { Parameter, ParameterCriteria, ParameterType } from '../../../../core/models/parameter.model';
 import { ParameterFormComponent } from '../parameter-form/parameter-form.component';
 import { TpDetailButtonComponent } from '../../../../shared/components/detail-button';
@@ -30,7 +32,7 @@ type ViewMode = 'list' | 'detail' | 'create' | 'edit';
 @Component({
   selector: 'app-parameter-list',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, TpDataTableComponent, TpColumnDirective, ParameterFormComponent, TpDetailButtonComponent, TpEditButtonComponent, TpCreateButtonComponent, TpDeleteButtonComponent, TpFilterButtonComponent, TpClearButtonComponent, TpExportButtonComponent],
+  imports: [FormsModule, TranslatePipe, TpDataTableComponent, TpColumnDirective, ParameterFormComponent, TpDetailButtonComponent, TpEditButtonComponent, TpCreateButtonComponent, TpDeleteButtonComponent, TpFilterButtonComponent, TpClearButtonComponent, TpExportButtonComponent, TpModalComponent],
   templateUrl: './parameter-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -95,6 +97,26 @@ export class ParameterListComponent implements OnInit {
   readonly showingFrom = computed(() => this.currentPage() * this.pageSize() + 1);
   readonly showingTo = computed(() => Math.min((this.currentPage() + 1) * this.pageSize(), this.totalElements()));
 
+  /** Sort indicator passed to the table, so a sort restored from the URL is shown. */
+  readonly sortColumn = computed(() => this.sortParam().split(',')[0] ?? '');
+  readonly sortDirection = computed(() => (this.sortParam().split(',')[1] ?? '') as SortDirection);
+
+  /**
+   * List state ↔ URL: ?code=&description=&type=&page=&size=&sort=. With `view=detail|edit`
+   * the `code` param identifies the record instead, so the list state is only read without `view`.
+   */
+  private readonly listUrl = new ListUrlState({
+    filters: {
+      code: urlFilter(this.filterCode, urlText()),
+      description: urlFilter(this.filterDescription, urlText()),
+      type: urlFilter(this.filterType, urlOneOf(this.parameterTypes)),
+    },
+    page: this.currentPage,
+    pageSize: { signal: this.pageSize, options: this.pageSizes, default: 10 },
+    sort: { value: this.sortParam, columns: sortableColumns(this.columns) },
+    isListView: () => this.viewMode() === 'list',
+  });
+
   /** Snapshot of the active filter values. Drives automatic (debounced) search. */
   private readonly filterState = computed(() => ({
     code: this.filterCode(),
@@ -103,8 +125,11 @@ export class ParameterListComponent implements OnInit {
   }));
 
   constructor() {
-    // Initial deep link (e.g. global search "Ver todos"): filter before the first load.
-    this.applyFilterFromParams(this.route.snapshot.queryParams);
+    // Initial deep link (list URL with filters, page, size or sort; e.g. global search
+    // "Ver todos" with `?code=`): restore the list state before the first load.
+    if (!this.route.snapshot.queryParams['view']) {
+      this.listUrl.restoreInitial(this.route.snapshot.queryParams);
+    }
     this.loadParameters();
 
     // Automatically apply filters as the user types, debounced to avoid
@@ -116,7 +141,12 @@ export class ParameterListComponent implements OnInit {
         distinctUntilChanged((a, b) => a.code === b.code && a.description === b.description && a.type === b.type),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.applyFilters());
+      // Skip when the filters were already loaded (clearFilters, URL restore).
+      .subscribe(() => {
+        if (this.listUrl.filtersPending()) {
+          this.applyFilters();
+        }
+      });
   }
 
   ngOnInit(): void {
@@ -131,8 +161,6 @@ export class ParameterListComponent implements OnInit {
    * Parameters are identified by their unique `code`.
    */
   private restoreViewFromParams(params: Params): void {
-    // Text filter from the URL (`?code=<text>`); the debounced search reloads the list.
-    this.applyFilterFromParams(params);
     const view = params['view'] as ViewMode | undefined;
     const code = params['code'] ? String(params['code']) : null;
 
@@ -162,13 +190,9 @@ export class ParameterListComponent implements OnInit {
     }
 
     this.viewMode.set('list');
-  }
-
-  /** Sets the code filter from `?code=` when the URL is a list link (no `view`). */
-  private applyFilterFromParams(params: Params): void {
-    const code = params['code'] && !params['view'] ? String(params['code']) : null;
-    if (code !== null && code !== this.filterCode()) {
-      this.filterCode.set(code);
+    // Back/forward or a new deep link may carry another list state.
+    if (this.listUrl.restore(params)) {
+      this.loadParameters();
     }
   }
 
@@ -177,6 +201,7 @@ export class ParameterListComponent implements OnInit {
   loadParameters(): void {
     this.isLoading.set(true);
     const criteria: ParameterCriteria = {};
+    this.listUrl.markApplied();
     if (this.filterCode()) criteria.code = this.filterCode();
     if (this.filterDescription()) criteria.description = this.filterDescription();
     if (this.filterType()) criteria.type = this.filterType() as ParameterType;
@@ -197,6 +222,7 @@ export class ParameterListComponent implements OnInit {
   applyFilters(): void {
     this.currentPage.set(0);
     this.loadParameters();
+    this.listUrl.sync();
   }
 
   clearFilters(): void {
@@ -205,12 +231,14 @@ export class ParameterListComponent implements OnInit {
     this.filterType.set('');
     this.currentPage.set(0);
     this.loadParameters();
+    this.listUrl.sync();
   }
 
   onSort(event: SortEvent): void {
     this.sortParam.set(event.direction ? `${event.column},${event.direction}` : '');
     this.currentPage.set(0);
     this.loadParameters();
+    this.listUrl.sync();
   }
 
   goToPage(page: number): void {
@@ -218,12 +246,14 @@ export class ParameterListComponent implements OnInit {
       this.currentPage.set(page);
       this.loadParameters();
     }
+    this.listUrl.sync();
   }
 
   changePageSize(size: number): void {
     this.pageSize.set(size);
     this.currentPage.set(0);
     this.loadParameters();
+    this.listUrl.sync();
   }
 
   // ─── Row Selection ───────────────────────────────────────────
@@ -288,7 +318,7 @@ export class ParameterListComponent implements OnInit {
 
   /** Navigates back to the plain list URL (clears the sub-view query params). */
   private goToListUrl(): void {
-    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
+    this.router.navigate([], { relativeTo: this.route, queryParams: this.listUrl.toParams() });
   }
 
   // ─── Save (delegated from form child) ───────────────────────

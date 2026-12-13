@@ -35,6 +35,7 @@ Identificadores locales de este documento: `RF-CLN-*` (requisitos funcionales) y
 - AC2.2: El estado permite seleccionar todos, `ACTIVE` o `INACTIVE`.
 - AC2.3: El filtro de maestro permite seleccionar todos, sí o no.
 - AC2.4: Al aplicar o limpiar filtros, se vuelve a la primera página y se elimina la selección actual.
+- AC2.5: La URL del listado refleja los filtros y el orden activos (no la página ni el tamaño, porque la paginación es en cliente): recargar o compartir la URL muestra el mismo listado. Los cambios no añaden entradas al historial del navegador y, al volver del detalle, se conservan.
 
 #### RF-CLN-3: Consulta de detalle
 
@@ -537,6 +538,7 @@ El controlador delega la designación en `ClusterNodeService.setMaster(id)`: el 
 - La consulta de nodos envía `page`, `size` y `sort` cuando el usuario aplica ordenación o paginación.
 - Los filtros de estado y maestro se resuelven por igualdad exacta, mientras que el filtro de hostname aplica coincidencia parcial.
 - Si el usuario limpia los filtros, la pantalla vuelve a mostrar el conjunto completo de nodos activos e inactivos registrados en ese momento.
+- Estado del listado en la URL (AC2.5): `?hostname=&status=&master=&sort=`, gestionado con `ListUrlState` (patrón en [list-filters.md §7](../../../03-technical/frontend/list-filters.md#7-estado-del-listado-en-la-url)). Como el filtrado es inmediato en cliente, la URL se actualiza 300 ms después del último cambio de filtro.
 
 ### 3.7. Seguridad y permisos
 
