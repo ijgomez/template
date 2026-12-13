@@ -7,6 +7,7 @@ import org.apache.cxf.Bus;
 import org.apache.cxf.endpoint.Server;
 import org.apache.cxf.jaxrs.JAXRSServerFactoryBean;
 import org.apache.cxf.jaxws.EndpointImpl;
+import org.myorganization.template.core.service.InterfaceMonitorService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -22,16 +23,25 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class WebServicesConfig {
 
+    /** Nombre con el que el endpoint SOAP se registra en {@code interface} / {@code interface_log}. */
+    public static final String SOAP_INTERFACE_NAME = "SOAP Greeting";
+    /** Nombre con el que el endpoint REST se registra en {@code interface} / {@code interface_log}. */
+    public static final String REST_INTERFACE_NAME = "REST Greeting";
+
     @Bean
-    EndpointImpl soapGreetingEndpoint(Bus bus, GreetingServiceImpl service) {
+    EndpointImpl soapGreetingEndpoint(Bus bus, GreetingServiceImpl service, InterfaceMonitorService monitorService) {
         EndpointImpl endpoint = new EndpointImpl(bus, service);
+        endpoint.getInInterceptors().add(InterfaceLogInterceptor.forInChain(SOAP_INTERFACE_NAME, monitorService));
+        endpoint.getOutFaultInterceptors().add(InterfaceLogInterceptor.forFaultChain(SOAP_INTERFACE_NAME, monitorService));
         endpoint.publish("/soap/greeting");
         return endpoint;
     }
 
     @Bean
-    Server restGreetingServer(Bus bus, GreetingServiceImpl service) {
+    Server restGreetingServer(Bus bus, GreetingServiceImpl service, InterfaceMonitorService monitorService) {
         JAXRSServerFactoryBean factory = new JAXRSServerFactoryBean();
+        factory.getInInterceptors().add(InterfaceLogInterceptor.forInChain(REST_INTERFACE_NAME, monitorService));
+        factory.getOutFaultInterceptors().add(InterfaceLogInterceptor.forFaultChain(REST_INTERFACE_NAME, monitorService));
         factory.setBus(bus);
         factory.setAddress("/rest");
         factory.setServiceBean(service);
