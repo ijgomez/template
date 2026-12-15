@@ -104,6 +104,7 @@ export class ParameterFormComponent implements OnInit {
     description: '',
     value: '',
     type: 'STRING',
+    editable: true,
     createdAt: null,
     lastModifiedAt: null,
   });

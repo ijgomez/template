@@ -62,6 +62,7 @@ function createFixture(viewMode: 'create' | 'edit'): ComponentFixture<ParameterL
       description: 'Test parameter',
       value: 'test-value',
       type: 'STRING',
+      editable: true,
       createdAt: '2024-01-01',
       lastModifiedAt: '2024-01-02',
     });

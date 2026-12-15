@@ -8,6 +8,9 @@ export interface ColumnDef {
   /** Translation key for the column header. */
   header: string;
 
+  /** Whether the column starts hidden. The user can still show it from the column selector. Defaults to false. */
+  hidden?: boolean;
+
   /** Whether the column is sortable. Defaults to false. */
   sortable?: boolean;
 

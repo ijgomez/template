@@ -129,6 +129,29 @@ class ParameterServiceTest {
         }
 
         @Test
+        @DisplayName("updating a non-editable parameter throws ValidationException")
+        void update_nonEditableParameter_throwsValidationException() {
+            Parameter locked = createParameterEntity("LOCKED", "Locked", "value", ParameterType.STRING);
+            locked.setEditable(false);
+            ParameterDTO dto = new ParameterDTO(1L, "LOCKED", "Changed", "other", ParameterType.STRING, null, null);
+            when(parameterRepository.findByCode("LOCKED")).thenReturn(Optional.of(locked));
+            assertThatThrownBy(() -> parameterService.update("LOCKED", dto))
+                    .isInstanceOf(ValidationException.class);
+            verify(parameterRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("deleting a non-editable parameter throws ValidationException")
+        void delete_nonEditableParameter_throwsValidationException() {
+            Parameter locked = createParameterEntity("LOCKED", "Locked", "value", ParameterType.STRING);
+            locked.setEditable(false);
+            when(parameterRepository.findByCode("LOCKED")).thenReturn(Optional.of(locked));
+            assertThatThrownBy(() -> parameterService.delete("LOCKED"))
+                    .isInstanceOf(ValidationException.class);
+            verify(parameterRepository, never()).delete(any(Parameter.class));
+        }
+
+        @Test
         @DisplayName("invalid INTEGER value throws ValidationException")
         void create_invalidIntegerValue_throwsValidationException() {
             ParameterDTO dto = new ParameterDTO(null, "MAX_RETRIES", "Max retries", "abc", ParameterType.INTEGER, null,

@@ -167,6 +167,7 @@ export class TpDataTableComponent<T extends { id?: number | string | null }> imp
   // ─── Lifecycle ─────────────────────────────────────────────
 
   ngOnInit(): void {
+    this.hiddenColumnKeys = new Set(this.columns.filter(c => c.hidden).map(c => c.key));
     this.initColumnWidths();
     this.destroyRef.onDestroy(() => this.autoRefreshSub?.unsubscribe());
   }

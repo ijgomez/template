@@ -17,7 +17,6 @@ export class ParametersPage {
 
   readonly filterForm: Locator;
   readonly filterCode: Locator;
-  readonly filterType: Locator;
   readonly searchButton: Locator;
   readonly clearButton: Locator;
 
@@ -43,7 +42,6 @@ export class ParametersPage {
 
     this.filterForm = page.getByTestId('parameters-filter-form');
     this.filterCode = page.getByTestId('filter-code');
-    this.filterType = page.getByTestId('filter-type');
     this.searchButton = page.getByTestId('btn-filter-search');
     this.clearButton = page.getByTestId('btn-filter-clear');
 
@@ -85,13 +83,6 @@ export class ParametersPage {
     // `code` coincide para que la tabla refleje el filtro antes de continuar.
     const response = this.waitForParametersQuery({ code });
     await this.filterCode.fill(code);
-    await this.searchButton.click();
-    await response;
-  }
-
-  async applyTypeFilter(type: ParameterType): Promise<void> {
-    const response = this.waitForParametersQuery({ type });
-    await this.filterType.selectOption(type);
     await this.searchButton.click();
     await response;
   }

@@ -17,15 +17,10 @@
                [placeholder]="'parameters.fields.code' | translate" data-testid="filter-code">
       </div>
       <div class="col-md-4">
-        <label for="filterType" class="form-label">{{ 'parameters.fields.type' | translate }}</label>
-        <select id="filterType" class="form-select form-select-sm"
-                [ngModel]="filterType()" (ngModelChange)="filterType.set($event)" name="filterType"
-                [attr.aria-label]="'parameters.fields.type' | translate" data-testid="filter-type">
-          <option value="">{{ 'parameters.filters.allTypes' | translate }}</option>
-          @for (type of parameterTypes; track type) {
-            <option [value]="type">{{ type }}</option>
-          }
-        </select>
+        <label for="filterDescription" class="form-label">{{ 'parameters.fields.description' | translate }}</label>
+        <input autocomplete="off" id="filterDescription" type="text" class="form-control form-control-sm"
+               [ngModel]="filterDescription()" (ngModelChange)="filterDescription.set($event)" name="filterDescription"
+               [placeholder]="'parameters.fields.description' | translate" data-testid="filter-description">
       </div>
       <div class="col-12 d-flex justify-content-end gap-2 mt-2">
         <tp-filter-button testId="btn-filter-search" />
@@ -45,11 +40,11 @@
         testId="btn-create"
         (create)="openCreate()" />
       <tp-edit-button
-        [disabled]="!selectedRow()"
+        [disabled]="!canEditSelected()"
         testId="btn-edit"
         (edit)="editSelectedParameter()" />
       <tp-delete-button
-        [disabled]="!selectedRow()"
+        [disabled]="!canEditSelected()"
         testId="btn-delete"
         (delete)="deleteSelectedParameter()" />
     }
@@ -81,6 +76,9 @@
       {{ param.description || '-' }}
     </ng-template>
 
+    <ng-template tpColumn="editable" let-param>
+      {{ (param.editable ? 'common.yes' : 'common.no') | translate }}
+    </ng-template>
     <ng-template tpColumn="type" let-param>
       <span class="badge"
             [class.bg-primary-subtle]="param.type === 'STRING'"

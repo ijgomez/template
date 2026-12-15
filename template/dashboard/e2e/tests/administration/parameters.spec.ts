@@ -22,7 +22,7 @@ test.describe.serial('Parameters management', () => {
     await expect(parametersPage.createButton).toBeVisible();
   });
 
-  test('TC-PAR-02 should filter parameters by code and type', async ({ page }) => {
+  test('TC-PAR-02 should filter parameters by code', async ({ page }) => {
     const parametersPage = new ParametersPage(page);
     await parametersPage.goto();
 
@@ -33,8 +33,6 @@ test.describe.serial('Parameters management', () => {
     await parametersPage.searchByCode(newParameter.code);
     await expect(parametersPage.rows.first()).toContainText(newParameter.code);
 
-    await parametersPage.applyTypeFilter(newParameter.type);
-    await expect(parametersPage.rows.first()).toContainText(newParameter.code);
 
     await parametersPage.clearFilters();
     await expect(parametersPage.rows.first()).toBeVisible();

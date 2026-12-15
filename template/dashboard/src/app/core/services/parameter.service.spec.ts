@@ -19,6 +19,7 @@ describe('ParameterService', () => {
     description: 'Maximum login attempts',
     value: '5',
     type: 'INTEGER',
+    editable: true,
     createdAt: '2026-01-01T10:00:00Z',
     lastModifiedAt: '2026-01-02T10:00:00Z',
   };

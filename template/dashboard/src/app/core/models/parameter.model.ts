@@ -13,6 +13,8 @@ export interface Parameter {
   description: string;
   value: string;
   type: ParameterType;
+  /** When false the parameter is read-only and can never be modified. */
+  editable: boolean;
   createdAt: string | null;
   lastModifiedAt: string | null;
 }

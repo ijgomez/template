@@ -10,13 +10,15 @@
   @if (isReadonly()) {
     <div class="d-flex gap-2">
       @if (canWrite()) {
-        <tp-edit-button
-          variant="primary"
-          testId="parameter-form-btn-edit"
-          (edit)="onEdit()" />
-        <tp-delete-button
-          testId="parameter-form-btn-delete"
-          (delete)="onDelete()" />
+        @if (formData().editable) {
+          <tp-edit-button
+            variant="primary"
+            testId="parameter-form-btn-edit"
+            (edit)="onEdit()" />
+          <tp-delete-button
+            testId="parameter-form-btn-delete"
+            (delete)="onDelete()" />
+        }
       }
       <button class="btn btn-outline-secondary btn-sm"
               (click)="onCancel()"
@@ -157,6 +159,17 @@
             }
           </div>
         }
+      </div>
+      <div class="col-12">
+        <div class="form-check">
+          <input id="paramEditable" type="checkbox" class="form-check-input"
+                 [ngModel]="formData().editable"
+                 (ngModelChange)="updateField('editable', $event)"
+                 name="paramEditable"
+                 [disabled]="isReadonly()"
+                 data-testid="input-editable">
+          <label for="paramEditable" class="form-check-label">{{ 'parameters.fields.editable' | translate }}</label>
+        </div>
       </div>
       <div class="col-12">
         <label for="paramDescription" class="form-label form-label-sm mb-1">

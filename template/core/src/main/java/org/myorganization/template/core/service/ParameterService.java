@@ -67,6 +67,7 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
         entity.setDescription(dto.description());
         entity.setValue(dto.value());
         entity.setType(dto.type());
+        entity.setEditable(dto.editable() == null || dto.editable());
 
         Parameter saved = parameterRepository.save(entity);
         return toDTO(saved);
@@ -96,13 +97,16 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
      * @param dto  the updated parameter data
      * @return the updated parameter
      * @throws EntityNotFoundException if no parameter with the given code exists
-     * @throws ValidationException     if the value is incompatible with the type
+     * @throws ValidationException     if the parameter is not editable or the value is incompatible with the type
      */
     @Auditable(operationType = OperationType.UPDATE, section = AuditSection.SYSTEM, entityName = "Parameter")
     public ParameterDTO update(String code, ParameterDTO dto) {
         Parameter entity = parameterRepository.findByCode(code)
                 .orElseThrow(() -> new EntityNotFoundException(ENTITY_NAME, code));
 
+        if (!entity.isEditable()) {
+            throw new ValidationException("Parameter '" + code + "' is not editable");
+        }
         String normalizedCode = normalizeCode(dto.code());
         if (!entity.getCode().equals(normalizedCode) && parameterRepository.existsByCode(normalizedCode)) {
             throw new DuplicateEntityException(ENTITY_NAME, Parameter_.CODE, normalizedCode);
@@ -114,6 +118,7 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
         entity.setDescription(dto.description());
         entity.setValue(dto.value());
         entity.setType(dto.type());
+        entity.setEditable(dto.editable() == null || dto.editable());
 
         Parameter saved = parameterRepository.save(entity);
         return toDTO(saved);
@@ -124,11 +129,15 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
      *
      * @param code the parameter code
      * @throws EntityNotFoundException if no parameter with the given code exists
+     * @throws ValidationException     if the parameter is not editable
      */
     @Auditable(operationType = OperationType.DELETE, section = AuditSection.SYSTEM, entityName = "Parameter")
     public void delete(String code) {
         Parameter entity = parameterRepository.findByCode(code)
                 .orElseThrow(() -> new EntityNotFoundException(ENTITY_NAME, code));
+        if (!entity.isEditable()) {
+            throw new ValidationException("Parameter '" + code + "' is not editable and cannot be deleted");
+        }
         parameterRepository.delete(entity);
     }
 
@@ -243,6 +252,7 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
                 entity.getDescription(),
                 entity.getValue(),
                 entity.getType(),
+                entity.isEditable(),
                 entity.getCreatedAt(),
                 entity.getLastModifiedAt()
         );

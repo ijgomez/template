@@ -11,8 +11,8 @@ import { NotificationService } from '../../../../core/services/notification.serv
 import { ParameterService } from '../../../../core/services/parameter.service';
 import { CsvExportService } from '../../../../core/services/csv-export.service';
 import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent, SortDirection } from '../../../../shared/components/data-table';
-import { ListUrlState, sortableColumns, urlFilter, urlOneOf, urlText } from '../../../../shared/utils/list-url-state';
-import { Parameter, ParameterCriteria, ParameterType } from '../../../../core/models/parameter.model';
+import { ListUrlState, sortableColumns, urlFilter, urlText } from '../../../../shared/utils/list-url-state';
+import { Parameter, ParameterCriteria } from '../../../../core/models/parameter.model';
 import { ParameterFormComponent } from '../parameter-form/parameter-form.component';
 import { TpDetailButtonComponent } from '../../../../shared/components/detail-button';
 import { TpEditButtonComponent } from '../../../../shared/components/edit-button';
@@ -64,7 +64,6 @@ export class ParameterListComponent implements OnInit {
 
   readonly filterCode = signal('');
   readonly filterDescription = signal('');
-  readonly filterType = signal<ParameterType | ''>('');
 
   // ─── Row Selection ───────────────────────────────────────────
 
@@ -82,18 +81,20 @@ export class ParameterListComponent implements OnInit {
   // ─── Constants ───────────────────────────────────────────────
 
   readonly pageSizes = [5, 10, 20, 50];
-  readonly parameterTypes: ParameterType[] = ['STRING', 'INTEGER', 'BOOLEAN', 'DATE'];
 
   readonly columns: ColumnDef[] = [
     { key: 'code', header: 'parameters.fields.code', sortable: true, resizable: true, reorderable: true },
-    { key: 'description', header: 'parameters.fields.description', sortable: true, resizable: true, reorderable: true },
-    { key: 'type', header: 'parameters.fields.type', sortable: true, resizable: true, reorderable: true },
+    { key: 'description', header: 'parameters.fields.description', sortable: true, resizable: true, reorderable: true, width: '45%' },
+    { key: 'type', header: 'parameters.fields.type', sortable: true, resizable: true, reorderable: true, hidden: true },
     { key: 'value', header: 'parameters.fields.value' },
+    { key: 'editable', header: 'parameters.fields.editable', hidden: true },
   ];
 
   // ─── Computed ────────────────────────────────────────────────
 
   readonly canWrite = computed(() => this.authService.hasAction('SYSTEM_PARAMETER_WRITE'));
+  /** Whether the selected row can be edited or deleted (editable parameter). */
+  readonly canEditSelected = computed(() => this.selectedRow()?.editable === true);
   readonly showingFrom = computed(() => this.currentPage() * this.pageSize() + 1);
   readonly showingTo = computed(() => Math.min((this.currentPage() + 1) * this.pageSize(), this.totalElements()));
 
@@ -102,14 +103,13 @@ export class ParameterListComponent implements OnInit {
   readonly sortDirection = computed(() => (this.sortParam().split(',')[1] ?? '') as SortDirection);
 
   /**
-   * List state ↔ URL: ?code=&description=&type=&page=&size=&sort=. With `view=detail|edit`
+   * List state ↔ URL: ?code=&description=&page=&size=&sort=. With `view=detail|edit`
    * the `code` param identifies the record instead, so the list state is only read without `view`.
    */
   private readonly listUrl = new ListUrlState({
     filters: {
       code: urlFilter(this.filterCode, urlText()),
       description: urlFilter(this.filterDescription, urlText()),
-      type: urlFilter(this.filterType, urlOneOf(this.parameterTypes)),
     },
     page: this.currentPage,
     pageSize: { signal: this.pageSize, options: this.pageSizes, default: 10 },
@@ -121,7 +121,6 @@ export class ParameterListComponent implements OnInit {
   private readonly filterState = computed(() => ({
     code: this.filterCode(),
     description: this.filterDescription(),
-    type: this.filterType(),
   }));
 
   constructor() {
@@ -138,7 +137,7 @@ export class ParameterListComponent implements OnInit {
       .pipe(
         skip(1),
         debounceTime(300),
-        distinctUntilChanged((a, b) => a.code === b.code && a.description === b.description && a.type === b.type),
+        distinctUntilChanged((a, b) => a.code === b.code && a.description === b.description),
         takeUntilDestroyed(),
       )
       // Skip when the filters were already loaded (clearFilters, URL restore).
@@ -176,7 +175,7 @@ export class ParameterListComponent implements OnInit {
       const known = this.parameters().find((p) => p.code === code) ?? (this.formData().code === code ? this.formData() : null);
       const apply = (parameter: Parameter) => {
         this.formData.set({ ...parameter });
-        this.viewMode.set(view === 'edit' ? 'edit' : 'detail');
+        this.viewMode.set(view === 'edit' && parameter.editable ? 'edit' : 'detail');
       };
       if (known) {
         apply(known);
@@ -204,7 +203,6 @@ export class ParameterListComponent implements OnInit {
     this.listUrl.markApplied();
     if (this.filterCode()) criteria.code = this.filterCode();
     if (this.filterDescription()) criteria.description = this.filterDescription();
-    if (this.filterType()) criteria.type = this.filterType() as ParameterType;
 
     this.parameterService.findByCriteria(criteria, this.currentPage(), this.pageSize(), this.sortParam()).subscribe({
       next: (page) => {
@@ -228,7 +226,6 @@ export class ParameterListComponent implements OnInit {
   clearFilters(): void {
     this.filterCode.set('');
     this.filterDescription.set('');
-    this.filterType.set('');
     this.currentPage.set(0);
     this.loadParameters();
     this.listUrl.sync();
@@ -271,14 +268,14 @@ export class ParameterListComponent implements OnInit {
 
   editSelectedParameter(): void {
     const row = this.selectedRow();
-    if (row) {
+    if (row?.editable) {
       this.openEdit(row);
     }
   }
 
   deleteSelectedParameter(): void {
     const row = this.selectedRow();
-    if (row) {
+    if (row?.editable) {
       this.confirmDelete(row);
     }
   }
@@ -298,6 +295,11 @@ export class ParameterListComponent implements OnInit {
   }
 
   openEdit(parameter: Parameter): void {
+    if (!parameter.editable) {
+      // Non-editable parameters can only be consulted.
+      this.viewDetail(parameter);
+      return;
+    }
     this.formData.set({ ...parameter });
     this.viewMode.set('edit');
     this.navigateToView('edit', parameter.code);
@@ -354,6 +356,7 @@ export class ParameterListComponent implements OnInit {
   // ─── Delete ──────────────────────────────────────────────────
 
   confirmDelete(parameter: Parameter): void {
+    if (!parameter.editable) return;
     this.deleteTarget.set(parameter);
     this.showDeleteConfirm.set(true);
   }
@@ -396,7 +399,6 @@ export class ParameterListComponent implements OnInit {
     const criteria: ParameterCriteria = {};
     if (this.filterCode()) criteria.code = this.filterCode();
     if (this.filterDescription()) criteria.description = this.filterDescription();
-    if (this.filterType()) criteria.type = this.filterType() as ParameterType;
 
     this.parameterService.findAllByCriteria(criteria, this.sortParam()).subscribe({
       next: (data) => {
@@ -431,6 +433,7 @@ export class ParameterListComponent implements OnInit {
       description: '',
       value: '',
       type: 'STRING',
+      editable: true,
       createdAt: null,
       lastModifiedAt: null,
     };

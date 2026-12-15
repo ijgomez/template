@@ -16,6 +16,7 @@ import jakarta.validation.constraints.Size;
  * @param description     parameter description
  * @param value           parameter value
  * @param type            parameter type
+ * @param editable        whether the parameter can be modified ({@code null} is treated as {@code true})
  * @param createdAt       creation timestamp
  * @param lastModifiedAt  last modification timestamp
  */
@@ -31,7 +32,16 @@ public record ParameterDTO(
         String value,
         @NotNull(message = "type is required")
         ParameterType type,
+        Boolean editable,
         OffsetDateTime createdAt,
         OffsetDateTime lastModifiedAt
 ) {
+
+    /**
+     * Convenience constructor for an editable parameter (editable defaults to {@code true}).
+     */
+    public ParameterDTO(Long id, String code, String description, String value, ParameterType type,
+            OffsetDateTime createdAt, OffsetDateTime lastModifiedAt) {
+        this(id, code, description, value, type, Boolean.TRUE, createdAt, lastModifiedAt);
+    }
 }

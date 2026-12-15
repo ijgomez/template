@@ -324,6 +324,7 @@
       "description": "Description",
       "value": "Value",
       "type": "Type",
+      "editable": "Editable",
       "createdAt": "Created At",
       "lastModifiedAt": "Last Modified At"
     },

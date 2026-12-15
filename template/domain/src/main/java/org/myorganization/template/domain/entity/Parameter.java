@@ -32,4 +32,8 @@ public class Parameter extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
     private ParameterType type;
+
+    /** Whether the parameter can be modified through the application. Defaults to {@code true}. */
+    @Column(name = "editable", nullable = false)
+    private boolean editable = true;
 }

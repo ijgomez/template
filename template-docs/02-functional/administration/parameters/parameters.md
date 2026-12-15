@@ -26,12 +26,12 @@ Identificadores locales de este documento: `RF-PAR-*` (requisitos funcionales) y
 
 #### RF-PAR-2: Búsqueda y filtrado
 
-**Descripción:** el sistema debe permitir filtrar el listado por código, descripción y tipo.
+**Descripción:** el sistema debe permitir filtrar el listado por código y descripción.
 
 **Criterios de aceptación:**
 - AC2.1: El filtro de código aplica coincidencia parcial.
 - AC2.2: El filtro de descripción aplica coincidencia parcial.
-- AC2.3: El filtro de tipo permite seleccionar un tipo concreto o todos.
+- AC2.3: Las columnas Tipo y Editable del listado están ocultas por defecto y pueden mostrarse desde el selector de columnas.
 - AC2.4: Al aplicar un filtro, el listado vuelve a la primera página.
 - AC2.5: La acción de limpiar restablece todos los filtros y recarga el listado completo.
 - AC2.6: La URL del listado refleja los filtros, la página, el tamaño de página y el orden activos: recargar o compartir la URL muestra el mismo listado. Los cambios no añaden entradas al historial del navegador y, al volver del detalle, se conservan.
@@ -203,7 +203,6 @@ La pantalla de parámetros usa `List screen` para la consulta, `Form screen` par
 |-------------|-------------------------------|----------------------|
 | Código      | Texto (coincidencia parcial)  | `filter-code`        |
 | Descripción | Texto (coincidencia parcial)  | `filter-description` |
-| Tipo        | Selección (todos por defecto) | `filter-type`        |
 
 **Barra de acciones:**
 
@@ -226,7 +225,6 @@ La pantalla de parámetros usa `List screen` para la consulta, `Form screen` par
 | Formulario de filtros | `parameters-filter-form` |
 | Filtro de código      | `filter-code`            |
 | Filtro de descripción | `filter-description`     |
-| Filtro de tipo        | `filter-type`            |
 | Tabla de parámetros   | `parameters-table`       |
 | Botón Detalle         | `btn-detail`             |
 | Botón Crear           | `btn-create`             |
@@ -244,6 +242,7 @@ La pantalla de parámetros usa `List screen` para la consulta, `Form screen` par
 | Tipo        | Sí          | Debe escogerse entre `STRING`, `INTEGER`, `BOOLEAN`, `DATE` |
 | Valor       | Sí          | Se valida según el tipo elegido                             |
 | Descripción | No          | Texto explicativo opcional                                  |
+| Editable    | No          | Casilla; por defecto activada. Si se desactiva, el parámetro pasa a ser solo de consulta (ni edición ni borrado) |
 
 **Validaciones funcionales:**
 
@@ -253,6 +252,7 @@ La pantalla de parámetros usa `List screen` para la consulta, `Form screen` par
 | Tipo        | Obligatorio; permitido únicamente por el enum `ParameterType`                                                                       |
 | Valor       | Requerido y validado con el tipo; por ejemplo, `true`/`false` para booleanos                                                        |
 | Descripción | Opcional, permite explicar la finalidad del parámetro                                                                               |
+| Editable    | Si es `false`, el parámetro solo puede consultarse: el listado deshabilita Editar y Eliminar, el detalle los oculta y el backend rechaza cualquier actualización o borrado con `400` |
 | Unicidad    | Doble validación: el frontend avisa en el formulario si el código ya existe (error `parameters.validation.codeExists` y guardado deshabilitado) y el backend rechaza duplicados con `409 Conflict` |
 
 ### 2.6. Validaciones de negocio en backend
@@ -323,6 +323,7 @@ interface ParameterDTO {
   description: string | null;
   value: string;
   type: 'STRING' | 'INTEGER' | 'BOOLEAN' | 'DATE';
+  editable: boolean; // por defecto true
   createdAt: string | null;
   lastModifiedAt: string | null;
 }
@@ -491,7 +492,7 @@ Precondición del ciclo: usuario con `SYSTEM_PARAMETER_READ` / `SYSTEM_PARAMETER
 | 1 | Navegar a `{{BASE_URL_UI}}/administration/parameters` | `parameters-table` visible con código, descripción, tipo y valor |
 | 2 | Ordenar por una columna y paginar                     | Ordenación y paginación funcionan                                |
 
-#### TC-PAR-02 · Filtrado por código, descripción y tipo
+#### TC-PAR-02 · Filtrado por código
 
 - **Versión:** 1.0 · **Prioridad:** Media · **Tipo:** Funcional · **Traza:** RF-PAR-2 (AC2.1–AC2.5) · **Independiente:** Sí · **Dependencias:** ninguna
 - **Setup:** login con `{{ADMIN_USER}}`.
@@ -499,7 +500,7 @@ Precondición del ciclo: usuario con `SYSTEM_PARAMETER_READ` / `SYSTEM_PARAMETER
 
 | # | Acción                                                                     | Resultado esperado                       |
 |---|----------------------------------------------------------------------------|------------------------------------------|
-| 1 | Filtrar por un fragmento de código y por un tipo (p. ej. `STRING`), buscar | El listado se reduce y vuelve a página 1 |
+| 1 | Filtrar por un fragmento de código, buscar                                  | El listado se reduce y vuelve a página 1 |
 | 2 | Limpiar                                                                    | Recarga el listado completo              |
 
 #### TC-PAR-03 · Alta de parámetro válida

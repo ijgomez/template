@@ -15,6 +15,7 @@ function buildParameter(overrides: Partial<Parameter> = {}): Parameter {
     description: 'A parameter',
     value: 'hello',
     type: 'STRING',
+    editable: true,
     createdAt: null,
     lastModifiedAt: null,
     ...overrides,
@@ -69,6 +70,25 @@ describe('ParameterFormComponent', () => {
   it('should create', () => {
     setup('create');
     expect(component).toBeTruthy();
+  });
+
+  it('should let the user change the editable flag in edit mode', async () => {
+    setup('edit');
+    await fixture.whenStable();
+    const checkbox = fixture.nativeElement.querySelector('[data-testid="input-editable"]') as HTMLInputElement;
+    expect(checkbox.checked).toBe(true);
+    expect(checkbox.disabled).toBe(false);
+    component.updateField('editable', false);
+    expect(component.formData().editable).toBe(false);
+  });
+
+  it('should show the editable flag disabled and hide the edit button in view mode when not editable', async () => {
+    setup('view', buildParameter({ editable: false }), true);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect((root.querySelector('[data-testid="input-editable"]') as HTMLInputElement).disabled).toBe(true);
+    expect(root.querySelector('[data-testid="parameter-form-btn-edit"]')).toBeNull();
+    expect(root.querySelector('[data-testid="parameter-form-btn-delete"]')).toBeNull();
   });
 
   it('ngOnInit should copy the input parameter into the internal form state', () => {

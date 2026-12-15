@@ -33,7 +33,7 @@ describe('ParameterListComponent - Property 2: Preservation - List and Detail Vi
       findByCriteria: () =>
         of({
           content: [
-            { id: 1, code: 'PARAM_1', description: 'First', value: 'val1', type: 'STRING', createdAt: '2024-01-01', lastModifiedAt: '2024-01-02' },
+            { id: 1, code: 'PARAM_1', description: 'First', value: 'val1', type: 'STRING', editable: true, createdAt: '2024-01-01', lastModifiedAt: '2024-01-02' },
           ],
           page: { totalElements: 1, totalPages: 1, size: 10, number: 0 },
         } as any),
@@ -160,10 +160,13 @@ describe('ParameterListComponent - Property 2: Preservation - List and Detail Vi
       const inputs = filterBar?.querySelectorAll('input.form-control-sm') ?? [];
       expect(inputs.length).toBeGreaterThan(0);
 
-      const selects = filterBar?.querySelectorAll('select.form-select-sm') ?? [];
-      expect(selects.length).toBeGreaterThan(0);
     });
 
+    it('should render the description filter bound to filterDescription', () => {
+      const fixture = createFixture();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-testid="filter-description"]')).toBeTruthy();
+    });
     it('should have btn-sm on all toolbar buttons in list view', () => {
       const fixture = createFixture();
       const el = fixture.nativeElement as HTMLElement;
@@ -227,6 +230,7 @@ describe('ParameterListComponent - Property 2: Preservation - List and Detail Vi
         description: 'Test desc',
         value: 'test-val',
         type: 'STRING',
+        editable: true,
         createdAt: '2024-01-01',
         lastModifiedAt: '2024-01-02',
       });
@@ -251,6 +255,7 @@ describe('ParameterListComponent - Property 2: Preservation - List and Detail Vi
         description: 'Full width field',
         value: 'val',
         type: 'STRING',
+        editable: true,
         createdAt: '2024-01-01',
         lastModifiedAt: '2024-01-02',
       });
@@ -271,6 +276,7 @@ describe('ParameterListComponent - Property 2: Preservation - List and Detail Vi
         description: 'Test',
         value: 'val',
         type: 'STRING',
+        editable: true,
         createdAt: '2024-01-01',
         lastModifiedAt: '2024-01-02',
       });

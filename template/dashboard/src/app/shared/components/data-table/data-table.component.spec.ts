@@ -361,6 +361,14 @@ describe('TpDataTableComponent', () => {
       component.toggleColumn('name');
       expect(component.visibleColumns.length).toBe(3);
     });
+    it('should start with columns flagged hidden and let the user show them', () => {
+      const f = TestBed.createComponent<TpDataTableComponent<Row>>(TpDataTableComponent);
+      f.componentInstance.columns = columns.map((c) => ({ ...c, hidden: c.key === 'name' }));
+      f.detectChanges();
+      expect(f.componentInstance.visibleColumns.map((c) => c.key)).toEqual(['id', 'actions']);
+      f.componentInstance.toggleColumn('name');
+      expect(f.componentInstance.visibleColumns.length).toBe(3);
+    });
     it('should not hide the last visible column', () => {
       component.toggleColumn('id');
       component.toggleColumn('name');

@@ -17,6 +17,7 @@ function parameter(code: string, overrides: Partial<Parameter> = {}): Parameter 
     description: `Desc ${code}`,
     value: 'v',
     type: 'STRING',
+    editable: true,
     createdAt: null,
     lastModifiedAt: null,
     ...overrides,
@@ -129,24 +130,21 @@ describe('ParameterListComponent', () => {
       component.currentPage.set(3);
       component.filterCode.set('COD');
       component.filterDescription.set('desc');
-      component.filterType.set('INTEGER');
       parameterService.findByCriteria.mockClear();
       component.applyFilters();
       expect(component.currentPage()).toBe(0);
       expect(parameterService.findByCriteria).toHaveBeenCalledWith(
-        { code: 'COD', description: 'desc', type: 'INTEGER' }, 0, 10, ''
+        { code: 'COD', description: 'desc' }, 0, 10, ''
       );
     });
 
     it('clearFilters should reset all filters and reload', () => {
       component.filterCode.set('COD');
       component.filterDescription.set('desc');
-      component.filterType.set('BOOLEAN');
       parameterService.findByCriteria.mockClear();
       component.clearFilters();
       expect(component.filterCode()).toBe('');
       expect(component.filterDescription()).toBe('');
-      expect(component.filterType()).toBe('');
       expect(parameterService.findByCriteria).toHaveBeenCalledWith({}, 0, 10, '');
     });
   });
@@ -210,6 +208,23 @@ describe('ParameterListComponent', () => {
       component.deleteSelectedParameter();
       expect(component.showDeleteConfirm()).toBe(true);
       expect(component.deleteTarget()?.code).toBe('A');
+    });
+
+    it('editSelectedParameter should not open the edit view for a non-editable parameter', () => {
+      component.selectRow(parameter('A', { editable: false }));
+      component.editSelectedParameter();
+      expect(component.viewMode()).not.toBe('edit');
+      expect(component.canEditSelected()).toBe(false);
+    });
+
+    it('confirmDelete should ignore a non-editable parameter', () => {
+      component.confirmDelete(parameter('A', { editable: false }));
+      expect(component.showDeleteConfirm()).toBe(false);
+    });
+
+    it('openEdit should fall back to the detail view for a non-editable parameter', () => {
+      component.openEdit(parameter('A', { editable: false }));
+      expect(component.viewMode()).toBe('detail');
     });
 
     it('editSelectedParameter should do nothing without a selection', () => {
@@ -368,10 +383,9 @@ describe('ParameterListComponent', () => {
 
     it('should forward active filters as export criteria', () => {
       component.filterCode.set('COD');
-      component.filterType.set('DATE');
       component.exportCsv();
       expect(parameterService.findAllByCriteria).toHaveBeenCalledWith(
-        { code: 'COD', type: 'DATE' }, ''
+        { code: 'COD' }, ''
       );
     });
   });
@@ -430,12 +444,11 @@ describe('ParameterListComponent', () => {
     it('should write filters, page and sort to the URL without adding history', () => {
       const spy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
       component.filterDescription.set('mail');
-      component.filterType.set('BOOLEAN');
       component.applyFilters();
       component.onSort({ column: 'code', direction: 'asc' });
       component.goToPage(1);
       expect(spy).toHaveBeenLastCalledWith([], expect.objectContaining({
-        queryParams: { description: 'mail', type: 'BOOLEAN', page: '2', sort: 'code,asc' },
+        queryParams: { description: 'mail', page: '2', sort: 'code,asc' },
         replaceUrl: true,
       }));
     });
@@ -444,7 +457,6 @@ describe('ParameterListComponent', () => {
       parameterService.findByCriteria.mockClear();
       await TestBed.inject(Router).navigate([], { queryParams: { code: 'APP', type: 'NOPE', size: '50' } });
       expect(component.filterCode()).toBe('APP');
-      expect(component.filterType()).toBe('');
       expect(component.pageSize()).toBe(50);
       expect(parameterService.findByCriteria).toHaveBeenCalledTimes(1);
     });
