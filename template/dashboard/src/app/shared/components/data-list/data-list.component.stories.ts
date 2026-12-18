@@ -147,3 +147,82 @@ export const ReadOnly: Story = {
     showRemove: false,
   },
 };
+/**
+ * Vacío con filtro activo: muestra el texto de "sin resultados para el filtro".
+ */
+export const EmptyFiltered: Story = {
+  args: {
+    ...Default.args,
+    data: [],
+    totalElements: 0,
+    filterText: 'zzz',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId('assigned-actions-empty')).toBeInTheDocument();
+  },
+};
+/**
+ * Sin título, sin filtro, sin botón de añadir y sin paginación.
+ */
+export const Minimal: Story = {
+  args: {
+    ...Default.args,
+    title: '',
+    filterable: false,
+    showAdd: false,
+    showRemove: false,
+    showPagination: false,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByTestId('assigned-actions-filter')).toBeNull();
+    await expect(canvas.queryByTestId('assigned-actions-btn-add')).toBeNull();
+    await expect(canvas.queryByTestId('assigned-actions-pagination')).toBeNull();
+  },
+};
+/**
+ * Varias páginas: navega a la siguiente y a la anterior y cambia el tamaño de página.
+ */
+export const MultiplePages: Story = {
+  args: {
+    ...Default.args,
+    totalElements: 25,
+    currentPage: 1,
+    pageSize: 5,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByTestId('assigned-actions-pagination-next'));
+    await userEvent.click(canvas.getByTestId('assigned-actions-pagination-prev'));
+    await userEvent.selectOptions(canvas.getByTestId('assigned-actions-page-size'), '10');
+  },
+};
+/**
+ * Primera página: el botón anterior queda deshabilitado.
+ */
+export const FirstPage: Story = {
+  args: {
+    ...Default.args,
+    totalElements: 25,
+    currentPage: 0,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId('assigned-actions-pagination-prev')).toBeDisabled();
+  },
+};
+/**
+ * Última página: el botón siguiente queda deshabilitado.
+ */
+export const LastPage: Story = {
+  args: {
+    ...Default.args,
+    totalElements: 25,
+    currentPage: 4,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId('assigned-actions-pagination-next')).toBeDisabled();
+  },
+};

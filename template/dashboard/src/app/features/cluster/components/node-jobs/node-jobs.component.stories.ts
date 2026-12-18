@@ -4,7 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { expect, userEvent, within } from 'storybook/test';
 
 import { NodeJobsComponent } from './node-jobs.component';
@@ -175,5 +175,104 @@ export const AllTasksAssigned: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByTestId('node-jobs-btn-assign')).toBeDisabled();
+  },
+};
+
+/**
+ * Abre el modal en modo edición: la tarea se muestra fija y se puede guardar.
+ */
+export const EditModal: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click((await canvas.findAllByTestId('node-jobs-btn-edit'))[0]);
+    await expect(canvas.getByTestId('node-jobs-task-fixed')).toHaveTextContent('TASK_A');
+    await userEvent.click(canvas.getByTestId('node-jobs-modal-save'));
+    await expect(canvas.queryByTestId('node-jobs-modal')).toBeNull();
+  },
+};
+/**
+ * Asigna una tarea nueva: el guardado se habilita al elegir tarea y prioridad.
+ */
+export const AssignAndSave: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('node-jobs-btn-assign'));
+    await expect(canvas.getByTestId('node-jobs-modal-save')).toBeDisabled();
+    await userEvent.selectOptions(canvas.getByTestId('node-jobs-select-task'), 'TASK_C');
+    await userEvent.type(canvas.getByTestId('node-jobs-input-priority'), '3');
+    await userEvent.click(canvas.getByTestId('node-jobs-input-enabled'));
+    await expect(canvas.getByTestId('node-jobs-modal-save')).toBeEnabled();
+    await userEvent.click(canvas.getByTestId('node-jobs-modal-save'));
+    await expect(canvas.queryByTestId('node-jobs-modal')).toBeNull();
+  },
+};
+/**
+ * Validación de la prioridad: obligatoria y no negativa.
+ */
+export const PriorityValidation: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('node-jobs-btn-assign'));
+    await expect(canvas.getByTestId('node-jobs-priority-error')).toBeInTheDocument();
+    await userEvent.type(canvas.getByTestId('node-jobs-input-priority'), '-2');
+    await expect(canvas.getByTestId('node-jobs-priority-error')).toBeInTheDocument();
+    await expect(canvas.getByTestId('node-jobs-modal-save')).toBeDisabled();
+  },
+};
+/**
+ * Confirmación de borrado cancelada.
+ */
+export const DeleteCancel: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click((await canvas.findAllByTestId('node-jobs-btn-delete'))[0]);
+    await expect(canvas.getByTestId('node-jobs-confirm-cancel')).toBeInTheDocument();
+    await userEvent.click(canvas.getByTestId('node-jobs-confirm-cancel'));
+    await expect(canvas.queryByTestId('node-jobs-confirm-ok')).toBeNull();
+  },
+};
+/**
+ * Confirmación de borrado aceptada.
+ */
+export const DeleteConfirm: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click((await canvas.findAllByTestId('node-jobs-btn-delete'))[0]);
+    await userEvent.click(canvas.getByTestId('node-jobs-confirm-ok'));
+    await expect(canvas.queryByTestId('node-jobs-confirm-ok')).toBeNull();
+  },
+};
+/**
+ * Los servicios fallan al cargar y al guardar: el componente notifica el error
+ * y mantiene el modal abierto al fallar el guardado.
+ */
+export const ServiceErrors: Story = {
+  decorators: [
+    applicationConfig({
+      providers: [
+        provideHttpClient(),
+        provideTranslateService({ lang: 'en', fallbackLang: 'en' }),
+        provideTranslateHttpLoader({
+          prefix: './assets/i18n/',
+          suffix: '.json',
+        }),
+        {
+          provide: ClusterService,
+          useValue: {
+            findJobsByNode: () => throwError(() => new Error('jobs')),
+            findAllTasks: () => throwError(() => new Error('tasks')),
+            assignJob: () => throwError(() => new Error('assign')),
+            updateJob: () => throwError(() => new Error('update')),
+            deleteJob: () => throwError(() => new Error('delete')),
+          } as Partial<ClusterService>,
+        },
+        { provide: NotificationService, useValue: stubNotificationService() },
+        { provide: AuthService, useValue: { hasAction: () => true } },
+      ],
+    }),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('node-jobs-btn-assign')).toBeDisabled();
   },
 };
