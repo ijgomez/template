@@ -58,7 +58,11 @@ class ReportServiceVisibleReportsPropertyTest {
         Mockito.when(userRepository.findById(USER_A)).thenReturn(Optional.of(user(USER_A, profile)));
         Mockito.when(userRepository.findById(USER_B)).thenReturn(Optional.of(user(USER_B, profile)));
 
-        ReportService service = new ReportService(reportRepository, p2rRepository, userRepository);
+        ReportService service = new ReportService(reportRepository, p2rRepository, userRepository,
+                org.mockito.Mockito.mock(org.myorganization.template.core.repository.ReportDefinitionRepository.class),
+                org.mockito.Mockito.mock(ReportDefinitionValidator.class),
+                org.mockito.Mockito.mock(ReportParameterConverter.class),
+                org.mockito.Mockito.mock(ReportQueryExecutor.class));
 
         // when
         List<Long> idsA = service.findByUser(USER_A).stream().map(ReportDTO::id).toList();
@@ -89,7 +93,11 @@ class ReportServiceVisibleReportsPropertyTest {
         Mockito.when(p2rRepository.findByIdProfileId(PROFILE_ID)).thenReturn(associations);
         Mockito.when(userRepository.findById(USER_A)).thenReturn(Optional.of(user(USER_A, null)));
 
-        ReportService service = new ReportService(reportRepository, p2rRepository, userRepository);
+        ReportService service = new ReportService(reportRepository, p2rRepository, userRepository,
+                org.mockito.Mockito.mock(org.myorganization.template.core.repository.ReportDefinitionRepository.class),
+                org.mockito.Mockito.mock(ReportDefinitionValidator.class),
+                org.mockito.Mockito.mock(ReportParameterConverter.class),
+                org.mockito.Mockito.mock(ReportQueryExecutor.class));
 
         // when / then (4.2)
         assertThat(service.findByUser(USER_A)).isEmpty();

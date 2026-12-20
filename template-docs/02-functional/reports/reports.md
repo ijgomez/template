@@ -2,6 +2,8 @@
 
 Documentación funcional y técnica del módulo de Informes. Permite a los usuarios autorizados ejecutar los informes asignados, con filtros dinámicos por informe, paginación servidor y exportación en múltiples formatos. Los informes se asocian a los perfiles (tabla `profile2report`) y cada usuario ve y ejecuta los de su perfil. Además, proporciona un componente reutilizable de selección multiple para asignar informes a un perfil desde su mantenimiento.
 
+> Los filtros, la consulta y las columnas de cada informe proceden de su definición JSON. El motor y la administración de definiciones se documentan en [report-definitions.md](report-definitions.md); las partes de este documento que describen el comportamiento placeholder aplican solo a informes sin definición.
+
 - **Ruta principal (ejecución):** `/reports/:id` (carga `ReportListComponent`).
 - **Componente reutilizable:** `TpReportSelectedListComponent` (`<tp-report-selected-list>`), usado en el formulario de mantenimiento de perfiles.
 - **Endpoint backend base:** `/api/v1/reports` (`ReportController`).
@@ -63,7 +65,7 @@ Identificadores locales: `RF-RPT-*` (funcionales) y `RNF-RPT-*` (no funcionales)
 - AC4.2: Cada botón dispara `POST /api/v1/reports/{id}/export/{format}` con los filtros actuales.
 - AC4.3: Backend devuelve bytes con `Content-Type` apropiado y `Content-Disposition: attachment; filename="report_{id}.{ext}"`.
 - AC4.4: Frontend renombra la descarga a `${report.name}_YYYY-MM-DD.${format.toLowerCase()}`.
-- AC4.5: CSV y TXT están implementados. PDF y XLSX lanzan `ReportExportException: "Export format PDF/XLSX not yet implemented"`; frontend muestra `notification.export.error`.
+- AC4.5: Con definición, solo CSV está implementado (datos reales, sin paginar, con límite `max-export-rows`); TXT, PDF y XLSX lanzan `ReportExportException` y el frontend muestra `notification.export.error`. Sin definición, CSV y TXT devuelven el contenido placeholder y PDF/XLSX lanzan `ReportExportException`.
 - AC4.6: Progresos y resultados se notifican (`notification.export.progress`, `notification.export.success`, `notification.export.error`).
 
 #### RF-RPT-5: Selección multiple de informes (componente CVA)
@@ -103,7 +105,8 @@ Identificadores locales: `RF-RPT-*` (funcionales) y `RNF-RPT-*` (no funcionales)
 - **RNF-RPT-6 (Feedback):** `NotificationService` informa de progreso, éxito y error en ejecuciones y exportaciones.
 - **RNF-RPT-7 (Codificación exportación):**
   - CSV UTF-8 sin BOM; campos con `,`, `"` o `\n` se entrecomillan y doblan comillas internas.
-  - TXT UTF-8 con cabecera y separador `---`.
+  - Los valores de texto del CSV se protegen contra inyección de fórmulas.
+  - TXT UTF-8 con cabecera y separador `---` (solo informes sin definición).
   - PDF y XLSX reservados para integraciones reales (placeholder con `ReportExportException`).
 - **RNF-RPT-8 (Mínimo privilegio):** la lectura del catálogo se separa de la ejecución mediante la acción `REPORT_READ`, de modo que un usuario con permiso de ejecución no pueda enumerar informes ni definiciones de filtros que no pertenecen a su perfil (SEC-08).
 
@@ -254,20 +257,33 @@ export interface Report {
 export interface ReportFilter {
   name: string;
   label: string;
-  type: 'TEXT' | 'NUMBER' | 'DATE' | 'SELECT';
+  type: 'TEXT' | 'NUMBER' | 'DATE' | 'BOOLEAN' | 'SELECT';
   required: boolean;
   options?: string[];
+  defaultValue?: string;
+}
+
+export interface ReportColumn {
+  field: string;
+  label: string;
+  type: 'STRING' | 'NUMBER' | 'DATE' | 'DATETIME' | 'BOOLEAN';
+  sortable: boolean;
+  hidden?: boolean;
+  width?: string;
 }
 
 export interface ReportResult {
-  columns: string[];
-  rows: Record<string, string>[];
+  columns: ReportColumn[];
+  rows: Record<string, unknown>[];
   totalElements: number;
   totalPages: number;
   size: number;
   number: number;
+  withoutDefinition?: boolean;
 }
 ```
+
+La tabla de resultados se renderiza con `tp-data-table`; el orden se envía como `sort=<campo>,<asc|desc>` en `execute`. Detalle en [report-definitions.md](report-definitions.md).
 
 #### Backend DTOs (Java)
 
@@ -325,9 +341,10 @@ Autorización (SEC-08): todas las rutas `GET /api/v1/reports/**` exigen `REPORT_
 
 ### 3.5. Exportación
 
-- **CSV**: `id,name,description` como cabecera; escapes de valores. Nombre backend `report_42.csv`.
-- **TXT**: bloque `Report: ... / Description: ... / --- / No data available (placeholder implementation)`.
-- **PDF / XLSX**: plantilla actual lanza `ReportExportException("Export format PDF not yet implemented")`.
+- **CSV con definición**: cabecera y filas según las columnas de la definición, sin paginar y con límite `template.reports.max-export-rows` (`400` si se supera); escapes de valores y protección contra inyección de fórmulas. Nombre backend `report_42.csv`.
+- **CSV sin definición**: `id,name,description` como cabecera (placeholder).
+- **TXT**: sin definición, bloque `Report: ... / Description: ... / --- / No data available (placeholder implementation)`; con definición lanza `ReportExportException`.
+- **PDF / XLSX**: lanzan `ReportExportException("Export format PDF not yet implemented")`.
 - Frontend renombra a `${report.name}_YYYY-MM-DD.csv` (fecha local del navegador).
 
 ---
@@ -475,7 +492,7 @@ Precondición del ciclo: usuario con `REPORT_READ` (y `REPORT_EXECUTE` para ejec
 
 #### TC-RPT-07 · Exportación CSV / TXT
 
-- **Versión:** 1.0 · **Prioridad:** Alta · **Tipo:** Funcional, E2E · **Traza:** RF-RPT-4 (AC4.1–AC4.6), RNF-RPT-7 · **Independiente:** Sí (incluye la ejecución previa) · **Dependencias:** ninguna
+- **Versión:** 1.1 · **Prioridad:** Alta · **Tipo:** Funcional, E2E · **Traza:** RF-RPT-4 (AC4.1–AC4.6), RNF-RPT-7 · **Independiente:** Sí (incluye la ejecución previa) · **Dependencias:** ninguna
 - **Setup:** login con `{{ADMIN_USER}}`.
 - **Teardown:** logout; eliminar los ficheros descargados del directorio de descargas.
 
@@ -483,11 +500,11 @@ Precondición del ciclo: usuario con `REPORT_READ` (y `REPORT_EXECUTE` para ejec
 |---|---------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
 | 1 | Navegar a `{{BASE_URL_UI}}/reports/1`, rellenar filtros y pulsar `report-execute-btn` | La barra de exportación (`report-export-pdf/xlsx/csv/txt`) aparece                                                |
 | 2 | Pulsar `report-export-csv`                                                            | Se invoca `POST /api/v1/reports/1/export/CSV`; el navegador descarga `Informe de actividad mensual_{{TODAY}}.csv` |
-| 3 | Pulsar `report-export-txt`                                                            | Se descarga el fichero `.txt` con cabecera y separador `---`                                                      |
+| 3 | Pulsar `report-export-txt`                                                            | Con informe sin definición se descarga el `.txt` con cabecera y separador `---`; con definición el TXT no está soportado y se notifica `notification.export.error` |
 
 #### TC-RPT-08 · Exportación PDF / XLSX no implementada
 
-- **Versión:** 1.0 · **Prioridad:** Baja · **Tipo:** Negativo · **Traza:** RF-RPT-4 (AC4.5) · **Independiente:** Sí (incluye la ejecución previa) · **Dependencias:** ninguna
+- **Versión:** 1.1 · **Prioridad:** Baja · **Tipo:** Negativo · **Traza:** RF-RPT-4 (AC4.5) · **Independiente:** Sí (incluye la ejecución previa) · **Dependencias:** ninguna
 - **Setup:** login con `{{ADMIN_USER}}`.
 - **Teardown:** logout.
 
@@ -551,6 +568,7 @@ Precondición del ciclo: usuario con `REPORT_READ` (y `REPORT_EXECUTE` para ejec
 
 ## Documentación relacionada
 
+- [Definición de informes](report-definitions.md) (TC-RPT-13..16)
 - [Plan Maestro de Pruebas](../../specification/test-case.md)
 - [Requisitos](../../specification/requirements.md)
 - [Glosario](../../specification/glossary.md)

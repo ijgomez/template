@@ -62,6 +62,7 @@
     <include file="migrations/v2.0.0/20261129-create-report-category-table.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v2.0.0/20261130-add-report-category-fk.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v2.0.0/20261201-add-parameter-editable.xml" relativeToChangelogFile="true"/>
+    <include file="migrations/v2.0.0/20261202-create-report-definition-table.xml" relativeToChangelogFile="true"/>
 
     <!-- Semilla común (sin contexto: se aplica en todos los entornos) -->
     <include file="data/v1.0.0/20250115-seed-actions.xml" relativeToChangelogFile="true"/>
@@ -70,6 +71,7 @@
     <include file="data/v2.0.0/20261027-seed-action-write.xml" relativeToChangelogFile="true"/>
     <include file="data/v2.0.0/20261102-seed-grant-actions.xml" relativeToChangelogFile="true"/>
     <include file="data/v2.0.0/20261106-seed-report-read-action.xml" relativeToChangelogFile="true"/>
+    <include file="data/v2.0.0/20261203-seed-report-definition-write-action.xml" relativeToChangelogFile="true"/>
 
     <!--
         Las semillas de desarrollo local (data/v1.0.0/202501*-seed-local-*.xml) NO

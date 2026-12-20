@@ -53,7 +53,11 @@ class ReportServiceTest {
 
     @BeforeEach
     void setUp() {
-        reportService = new ReportService(reportRepository, profile2ReportRepository, userRepository);
+        reportService = new ReportService(reportRepository, profile2ReportRepository, userRepository,
+                org.mockito.Mockito.mock(org.myorganization.template.core.repository.ReportDefinitionRepository.class),
+                org.mockito.Mockito.mock(ReportDefinitionValidator.class),
+                org.mockito.Mockito.mock(ReportParameterConverter.class),
+                org.mockito.Mockito.mock(ReportQueryExecutor.class));
     }
 
     @Test
@@ -148,10 +152,11 @@ class ReportServiceTest {
         Pageable pageable = PageRequest.of(0, 10);
         Map<String, Object> filters = new HashMap<>();
 
-        Page<Map<String, Object>> result = reportService.execute(reportId, userId, filters, pageable);
+        var result = reportService.execute(reportId, userId, filters, pageable);
 
         assertThat(result).isNotNull();
-        assertThat(result.getContent()).isNotEmpty();
+        assertThat(result.rows()).isNotEmpty();
+        assertThat(result.withoutDefinition()).isTrue();
     }
 
     @Test

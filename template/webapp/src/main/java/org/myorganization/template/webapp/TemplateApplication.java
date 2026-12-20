@@ -1,5 +1,6 @@
 package org.myorganization.template.webapp;
 
+import org.myorganization.template.webapp.config.NativeQueryEnhancerSelector;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
@@ -19,7 +20,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
     exclude = org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration.class
 )
 @EntityScan(basePackages = "org.myorganization.template.domain.entity")
-@EnableJpaRepositories(basePackages = "org.myorganization.template.core.repository")
+@EnableJpaRepositories(basePackages = "org.myorganization.template.core.repository",
+    queryEnhancerSelector = NativeQueryEnhancerSelector.class)
 @EnableSpringDataWebSupport(pageSerializationMode = PageSerializationMode.VIA_DTO)
 @EnableScheduling
 public class TemplateApplication extends SpringBootServletInitializer {

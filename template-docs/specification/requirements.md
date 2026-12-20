@@ -36,3 +36,13 @@ Especificación de origen: [requirements](../../.kiro/specs/dashboard-stats/requ
 Los requisitos de la estructura visual de la aplicación (menú lateral según permisos, acordeón, menú contraíble y redimensionable, menú móvil, barra superior, cierre de sesión, breadcrumb y pie de página) se especifican en el documento funcional dedicado:
 
 - [Layout](../02-functional/layout/layout.md) (`RF-LAY-*` / `RNF-LAY-*`)
+
+---
+
+# Requisitos Funcionales — Definición de informes
+
+Los requisitos del motor de informes declarativo (definición JSON con filtros, consulta SQL de solo lectura y columnas, ejecución paginada y ordenada en servidor, exportación CSV, seguridad de la consulta, auditoría y administración de definiciones) se especifican en el documento funcional dedicado:
+
+- [Definición de informes](../02-functional/reports/report-definitions.md) (`RF-RDE-*` / `RNF-RDE-*`)
+
+Especificación de origen: [requirements](../../.kiro/specs/report-definition-engine/requirements.md) y [design](../../.kiro/specs/report-definition-engine/design.md).

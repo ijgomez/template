@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!-- PostgreSQL usa jsonb; H2 (perfil local) no lo soporta y usa json -->
+    <property name="jsonType" value="jsonb" dbms="postgresql"/>
+    <property name="jsonType" value="json" dbms="h2"/>
+    <changeSet id="20261202-create-report-definition-table" author="template" labels="v2.0.0">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="${schemaName}" tableName="report_definition"/>
+            </not>
+        </preConditions>
+        <comment>Creación de la tabla de definiciones declarativas de informes (1:1 con report)</comment>
+        <createTable schemaName="${schemaName}" tablespace="${tablespaceData}" tableName="report_definition">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" primaryKeyTablespace="${tablespaceIndex}" nullable="false"/>
+            </column>
+            <column name="report_fk" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="schema_version" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="definition" type="${jsonType}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint schemaName="${schemaName}" tablespace="${tablespaceIndex}" tableName="report_definition"
+                             columnNames="report_fk"
+                             constraintName="report_definition_report_UK"/>
+        <addForeignKeyConstraint baseTableSchemaName="${schemaName}" referencedTableSchemaName="${schemaName}"
+                                 baseTableName="report_definition" baseColumnNames="report_fk"
+                                 referencedTableName="report" referencedColumnNames="id"
+                                 constraintName="report_definition_report_FK"/>
+        <createSequence schemaName="${schemaName}" sequenceName="report_definition_seq" startValue="1" incrementBy="1"/>
+        <rollback>
+            <dropSequence schemaName="${schemaName}" sequenceName="report_definition_seq"/>
+            <dropTable schemaName="${schemaName}" tableName="report_definition"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

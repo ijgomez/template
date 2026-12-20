@@ -1,5 +1,6 @@
 package org.myorganization.template.webapp.exceptions;
 
+import java.sql.SQLException;
 import java.time.Instant;
 import java.util.stream.Collectors;
 
@@ -14,6 +15,7 @@ import org.myorganization.template.domain.exception.MethodNotAllowedException;
 import org.myorganization.template.domain.exception.ReportExportException;
 import org.myorganization.template.domain.exception.ValidationException;
 import org.jspecify.annotations.Nullable;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -212,6 +214,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ErrorResponse> handleReportExport(ReportExportException ex, HttpServletRequest request) {
         log.error("Report export failed for path {}: {}", request.getRequestURI(), ex.getMessage(), ex);
         return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage(), request);
+    }
+
+    /**
+     * Handles database access failures (JDBC errors, statement timeouts, driver errors).
+     * <p>
+     * The driver message may contain SQL text, so it is only written to the server log
+     * and never returned to the client (RNF-1.4).
+     *
+     * @param ex      the exception
+     * @param request the HTTP request
+     * @return 500 Internal Server Error with a generic message
+     */
+    @ExceptionHandler({ DataAccessException.class, SQLException.class })
+    public ResponseEntity<ErrorResponse> handleDatabaseError(Exception ex, HttpServletRequest request) {
+        log.error("Database error for path {}: {}", request.getRequestURI(), ex.getMessage(), ex);
+        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, GENERIC_ERROR_MESSAGE, request);
     }
 
     /**

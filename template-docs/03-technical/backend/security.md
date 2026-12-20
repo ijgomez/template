@@ -135,6 +135,7 @@ El código de cada acción sigue el formato `<IDENTIFICADOR>_<SUFIJO>`, donde el
 | `DASHBOARD_READ`           | Visualizar el panel principal (Dashboard)          |
 | `REPORT_READ`              | Acceder al módulo de Informes (catálogo y filtros) |
 | `REPORT_EXECUTE`           | Ejecutar y exportar informes                       |
+| `REPORT_DEFINITION_WRITE`  | Leer, guardar y probar la definición de un informe |
 | `INTERFACES_READ`          | Acceder al módulo de Interfaces (Monitor y Config) |
 | `USER_READ`                | Consultar usuarios                                 |
 | `USER_WRITE`               | Crear, editar o eliminar usuarios                  |
@@ -152,6 +153,7 @@ El código de cada acción sigue el formato `<IDENTIFICADOR>_<SUFIJO>`, donde el
 
 Las acciones gobiernan qué opciones de menú ve cada usuario en el frontend (ver el mapeo menú → acción en [navigation.md](../frontend/navigation.md)):
 
+1. **Definición de informes** (acción adicional): `/api/v1/reports/{id}/definition/**` exige `REPORT_DEFINITION_WRITE`; su regla en `SecurityConfig` va antes de las genéricas de `/api/v1/reports/**`. Las consultas de informes se ejecutan con un usuario de BD solo `SELECT`, en transacción `readOnly`, tras validar que son un único `SELECT` (ver [report-definitions.md](../../02-functional/reports/report-definitions.md#12-requisitos-no-funcionales)).
 1. **Informes**: el acceso a la sección y al catálogo requiere `REPORT_READ` (menú, `GET /api/v1/reports/**`), mientras que ejecutar o exportar requiere además `REPORT_EXECUTE`. La visibilidad de cada informe individual depende de los informes asociados al **perfil** del usuario (`profile2report`): solo se muestran y pueden consultarse (`/{id}/filters`, `/{id}/execute`, `/{id}/export/{format}`) los informes de su perfil. Un usuario sin perfil, o con un perfil sin informes, no ve ninguno y recibe `403` al acceder a un informe concreto. Los informes visibles se resuelven en base de datos en cada petición, no desde claims del JWT.
 
    Los endpoints de catálogo `GET /api/v1/reports/all` y `GET /api/v1/reports/search` (que alimentan el selector de informes del formulario de perfil) se autorizan con `REPORT_READ`, `PROFILE_READ` o `PROFILE_WRITE`. Asociar o retirar informes de un perfil exige la autoridad `PROFILE_GRANT` (segregación de funciones, SEC-07) cuando el conjunto de informes cambia; editar solo el nombre o la descripción no la requiere.

@@ -52,6 +52,7 @@ public class SecurityConfig {
 
     private static final String AUTH_PATH = API_BASE_PATH + "/auth" + ALL_SUFFIX;
     private static final String REPORTS_ALL_PATH = API_BASE_PATH + "/reports" + ALL_SUFFIX;
+    private static final String REPORTS_DEFINITION_ALL_PATH = API_BASE_PATH + "/reports/*/definition" + ALL_SUFFIX;
     private static final String REPORTS_CATALOG_ALL_PATH = API_BASE_PATH + "/reports/all";
     private static final String REPORTS_CATALOG_SEARCH_PATH = API_BASE_PATH + "/reports/search";
     private static final String API_ALL_PATH = API_BASE_PATH + ALL_SUFFIX;
@@ -94,6 +95,7 @@ public class SecurityConfig {
     private static final String AUTHORITY_INTERFACES_READ = "INTERFACES_READ";
     private static final String AUTHORITY_REPORT_READ = "REPORT_READ";
     private static final String AUTHORITY_REPORT_EXECUTE = "REPORT_EXECUTE";
+    private static final String AUTHORITY_REPORT_DEFINITION_WRITE = "REPORT_DEFINITION_WRITE";
 
     /**
      * Content-Security-Policy for every response (SPA shell, static files and API).
@@ -240,6 +242,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, REPORTS_CATALOG_ALL_PATH, REPORTS_CATALOG_SEARCH_PATH)
                         .hasAnyAuthority(AUTHORITY_REPORT_READ, AUTHORITY_PROFILE_READ, AUTHORITY_PROFILE_WRITE)
 
+                        // Report definition (GET/PUT/POST test): admin only. Must precede the generic
+                        // reports rules below, which are more permissive.
+                        .requestMatchers(HttpMethod.GET, REPORTS_DEFINITION_ALL_PATH).hasAuthority(AUTHORITY_REPORT_DEFINITION_WRITE)
+                        .requestMatchers(HttpMethod.PUT, REPORTS_DEFINITION_ALL_PATH).hasAuthority(AUTHORITY_REPORT_DEFINITION_WRITE)
+                        .requestMatchers(HttpMethod.POST, REPORTS_DEFINITION_ALL_PATH).hasAuthority(AUTHORITY_REPORT_DEFINITION_WRITE)
                         // Reports: reading the user's reports and filters requires REPORT_READ,
                         // executing/exporting requires REPORT_EXECUTE (SEC-08).
                         .requestMatchers(HttpMethod.GET, REPORTS_ALL_PATH).hasAuthority(AUTHORITY_REPORT_READ)

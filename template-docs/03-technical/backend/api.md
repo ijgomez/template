@@ -251,6 +251,18 @@ Los informes se asocian al **perfil** (`profile2report`) y no al usuario. Un usu
 | `GET /api/v1/reports/{id}/filters`                | 200; 403 si el informe no es de su perfil; 404 si no existe | `REPORT_READ`                            |
 | `POST /api/v1/reports/{id}/execute`, `/{id}/export/{format}` | 200; 403 si no es de su perfil; 404 si no existe | `REPORT_EXECUTE`                       |
 
+Contrato ampliado por el motor de definiciones de informe (detalle en [report-definitions.md](../../02-functional/reports/report-definitions.md#33-endpoints)):
+
+| Método y ruta                                        | Respuesta                                                                      | Permiso                    |
+|------------------------------------------------------|--------------------------------------------------------------------------------|----------------------------|
+| `POST /api/v1/reports/{id}/execute?page=&size=&sort=` | `ReportResultDTO` (filas, columnas, paginación); `sort=campo,asc\|desc` en lista blanca; `400` si no es válido | `REPORT_EXECUTE`           |
+| `POST /api/v1/reports/{id}/export/CSV`               | CSV real con límite `max-export-rows`; `400` si se supera                      | `REPORT_EXECUTE`           |
+| `GET /api/v1/reports/{id}/definition`                | 200, 204 sin definición, 404 informe inexistente                               | `REPORT_DEFINITION_WRITE`  |
+| `PUT /api/v1/reports/{id}/definition`                | 200 guardada; 400 con lista de errores                                         | `REPORT_DEFINITION_WRITE`  |
+| `POST /api/v1/reports/{id}/definition/test`          | Resultado de prueba con límite bajo de filas, sin guardar                      | `REPORT_DEFINITION_WRITE`  |
+
+Los errores SQL (`DataAccessException`/`SQLException`) responden `500` genérico sin texto SQL ni mensaje del driver.
+
 Cambios de contrato en `/api/v1/administration/**` (incompatibles para clientes externos):
 
 - `ProfileDTO` incorpora `reportIds` (lista de ids de informe, mismo tratamiento que `actionIds`). Errores: `400` si hay duplicados ("The report list contains duplicates"), `404` si un informe no existe, `403` si cambia el conjunto sin `PROFILE_GRANT`.

@@ -42,6 +42,11 @@ template:
     heartbeat-interval: 5000
     dead-node-timeout: 15000
 
+  # Report engine: read-only datasources. 'default' is mandatory; in local/test it
+  # falls back to the main datasource when not declared. No secrets in the repository.
+  reports:
+    statement-timeout: 30s
+    max-export-rows: 1000
 # El logging en los tests lo controla exclusivamente logback-test.xml
 # (src/test/resources/logback-test.xml). No se definen aquí niveles de
 # logging para mantener una única fuente de verdad.

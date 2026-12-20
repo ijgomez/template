@@ -92,6 +92,19 @@ El fichero `template/webapp/src/main/resources/application-local.yml` contiene:
 | `template.cluster.heartbeat-interval`  | `30000` (30s)                               | Intervalo del heartbeat del cluster |
 | `template.cluster.dead-node-timeout`   | `300000` (5min)                             | Timeout para nodos inactivos        |
 
+### Informes (`template.reports.*`)
+
+| Propiedad                                        | Valor por defecto | Descripción                                                              |
+|--------------------------------------------------|-------------------|--------------------------------------------------------------------------|
+| `template.reports.statement-timeout`             | `30s`             | `statement_timeout` de las conexiones de informes (`REPORTS_STATEMENT_TIMEOUT`) |
+| `template.reports.max-export-rows`               | `100000`          | Máximo de filas exportadas (`REPORTS_MAX_EXPORT_ROWS`)                   |
+| `template.reports.datasources.<nombre>.url`      | —                 | URL JDBC; `default` obligatorio fuera de `local` y `test`                |
+| `template.reports.datasources.<nombre>.username` | —                 | Usuario de BD con permisos solo `SELECT`                                 |
+| `template.reports.datasources.<nombre>.password` | —                 | Contraseña (no versionar)                                                |
+| `template.reports.datasources.<nombre>.dialect`  | `POSTGRESQL`      | Dialecto SQL                                                             |
+
+En `local` y `test`, el datasource `default` reutiliza el principal. En `dist` se alimenta con `REPORTS_DS_DEFAULT_URL`, `REPORTS_DS_DEFAULT_USERNAME` y `REPORTS_DS_DEFAULT_PASSWORD`. Detalle en [report-definitions.md](../02-functional/reports/report-definitions.md#34-configuración-templatereports).
+
 ### Personalizar la configuración local
 
 Si se necesitan valores distintos (por ejemplo, otro puerto de base de datos), editar directamente `application-local.yml`. Este fichero no contiene credenciales de producción y está diseñado para ser modificado por cada desarrollador.

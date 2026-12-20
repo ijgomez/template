@@ -5,27 +5,35 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
+import org.myorganization.template.core.repository.ReportDefinitionRepository;
 import org.myorganization.template.core.repository.ReportRepository;
 import org.myorganization.template.core.repository.Profile2ReportRepository;
 import org.myorganization.template.core.repository.UserRepository;
+import org.myorganization.template.domain.dto.FilterDef;
+import org.myorganization.template.domain.dto.ReportColumnDTO;
 import org.myorganization.template.domain.dto.ReportDTO;
+import org.myorganization.template.domain.dto.ReportDefinitionDocument;
 import org.myorganization.template.domain.dto.ReportFilterDTO;
+import org.myorganization.template.domain.dto.ReportResultDTO;
 import org.myorganization.template.domain.entity.Report;
 import org.myorganization.template.domain.entity.Profile;
 import org.myorganization.template.domain.entity.User;
 import org.myorganization.template.domain.enums.ExportFormat;
+import org.myorganization.template.domain.enums.ReportColumnType;
 import org.myorganization.template.domain.exception.AccessDeniedException;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.ReportExportException;
 import org.myorganization.template.domain.exception.ValidationException;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Service for managing report execution and export.
@@ -33,9 +41,14 @@ import lombok.RequiredArgsConstructor;
  * Provides methods to list user-assigned reports, retrieve filter definitions,
  * execute reports with server-side pagination, and export reports in multiple formats.
  * <p>
- * This is a framework/template implementation. Real report execution logic is data-driven
- * and should be extended per project needs.
+ * A report with a definition (filters, query and columns) is executed by the report engine.
+ * A report without definition keeps the placeholder behavior (one row with id, name and
+ * description) and is flagged as such in the result.
+ * <p>
+ * Every execution and export is logged by {@link ReportExecutionLog} (user, report, masked
+ * parameters, duration, outcome), also when it fails.
  */
+@Slf4j
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -44,6 +57,10 @@ public class ReportService {
     private final ReportRepository reportRepository;
     private final Profile2ReportRepository profile2ReportRepository;
     private final UserRepository userRepository;
+    private final ReportDefinitionRepository reportDefinitionRepository;
+    private final ReportDefinitionValidator definitionValidator;
+    private final ReportParameterConverter parameterConverter;
+    private final ReportQueryExecutor queryExecutor;
 
     /**
      * Lists all reports visible to a given user, i.e. those assigned to the user's profile
@@ -119,32 +136,43 @@ public class ReportService {
     }
 
     /**
-     * Executes a report with server-side pagination.
+     * Executes a report with server-side pagination and ordering.
      * <p>
-     * Validates that the user has the report assigned and that all mandatory filters are present.
-     * Returns paginated results as a list of key-value maps.
-     * <p>
-     * This is a placeholder implementation that returns dummy data.
+     * Validates access, mandatory filters and filter value types, and runs the query of the
+     * report definition. The sort of {@code pageable} may only use {@code sortable} columns of
+     * the definition. A report without definition returns the placeholder row, flagged with
+     * {@link ReportResultDTO#withoutDefinition()}.
      *
      * @param reportId the report identifier
      * @param userId   the user requesting execution
      * @param filters  the filter values provided by the user
-     * @param pageable pagination information
-     * @return paginated report results
+     * @param pageable pagination and sort information
+     * @return the page of rows with column metadata
      * @throws EntityNotFoundException if the report does not exist
      * @throws AccessDeniedException   if the user does not have the report assigned
-     * @throws ValidationException     if mandatory filters are missing
+     * @throws ValidationException     if a filter is missing or invalid, or the sort is not allowed
      */
-    public Page<Map<String, Object>> execute(Long reportId, Long userId, Map<String, Object> filters, Pageable pageable) {
-        Report report = reportRepository.findById(reportId)
-                .orElseThrow(() -> new EntityNotFoundException("Report", reportId));
-
-        validateUserAccess(userId, reportId);
-        validateMandatoryFilters(reportId, filters);
-
-        // Placeholder: return dummy paginated data
-        List<Map<String, Object>> content = generatePlaceholderData(report);
-        return new PageImpl<>(content, pageable, content.size());
+    public ReportResultDTO execute(Long reportId, Long userId, Map<String, Object> filters, Pageable pageable) {
+        long start = System.nanoTime();
+        List<FilterDef> defs = List.of();
+        Throwable error = null;
+        try {
+            Report report = reportRepository.findById(reportId)
+                    .orElseThrow(() -> new EntityNotFoundException("Report", reportId));
+            validateUserAccess(userId, reportId);
+            Optional<ReportDefinitionDocument> definition = loadDefinition(reportId);
+            if (definition.isEmpty()) {
+                return placeholderResult(report, pageable);
+            }
+            defs = definition.get().filters();
+            Map<String, Object> params = parameterConverter.convert(defs, filters);
+            return queryExecutor.execute(definition.get(), params, pageable);
+        } catch (RuntimeException e) {
+            error = e;
+            throw e;
+        } finally {
+            ReportExecutionLog.log("EXECUTE", userId, reportId, filters, defs, start, error);
+        }
     }
 
     /**
@@ -164,18 +192,35 @@ public class ReportService {
      * @throws ReportExportException   if the export format is not supported or export fails
      */
     public byte[] export(Long reportId, Long userId, Map<String, Object> filters, ExportFormat format) {
-        Report report = reportRepository.findById(reportId)
-                .orElseThrow(() -> new EntityNotFoundException("Report", reportId));
-
-        validateUserAccess(userId, reportId);
-        validateMandatoryFilters(reportId, filters);
-
-        return switch (format) {
-            case CSV -> exportCsv(report);
-            case TXT -> exportTxt(report);
-            case PDF -> throw new ReportExportException("Export format PDF not yet implemented");
-            case XLSX -> throw new ReportExportException("Export format XLSX not yet implemented");
-        };
+        long start = System.nanoTime();
+        List<FilterDef> defs = List.of();
+        Throwable error = null;
+        try {
+            Report report = reportRepository.findById(reportId)
+                    .orElseThrow(() -> new EntityNotFoundException("Report", reportId));
+            validateUserAccess(userId, reportId);
+            Optional<ReportDefinitionDocument> definition = loadDefinition(reportId);
+            if (definition.isPresent()) {
+                defs = definition.get().filters();
+                return switch (format) {
+                    case CSV -> exportDefinedCsv(definition.get(), filters);
+                    case TXT -> throw new ReportExportException("Export format TXT not supported for reports with a definition");
+                    case PDF -> throw new ReportExportException("Export format PDF not yet implemented");
+                    case XLSX -> throw new ReportExportException("Export format XLSX not yet implemented");
+                };
+            }
+            return switch (format) {
+                case CSV -> exportCsv(report);
+                case TXT -> exportTxt(report);
+                case PDF -> throw new ReportExportException("Export format PDF not yet implemented");
+                case XLSX -> throw new ReportExportException("Export format XLSX not yet implemented");
+            };
+        } catch (RuntimeException e) {
+            error = e;
+            throw e;
+        } finally {
+            ReportExecutionLog.log("EXPORT", userId, reportId, filters, defs, start, error);
+        }
     }
 
     /**
@@ -199,41 +244,69 @@ public class ReportService {
     }
 
     /**
-     * Validates that all mandatory filters for a report are present in the provided filter map.
-     *
-     * @param reportId the report identifier
-     * @param filters  the filter values provided by the user
-     * @throws ValidationException if one or more mandatory filters are missing
-     */
-    void validateMandatoryFilters(Long reportId, Map<String, Object> filters) {
-        List<ReportFilterDTO> filterDefs = loadFilterDefinitions(reportId);
-        List<String> missingFilters = filterDefs.stream()
-                .<String>mapMulti((def, consumer) -> {
-                    if (def.required() && (filters == null || !filters.containsKey(def.name()) || filters.get(def.name()) == null)) {
-                        consumer.accept(def.name());
-                    }
-                })
-                .toList();
-
-        if (!missingFilters.isEmpty()) {
-            throw new ValidationException("Missing mandatory filters: " + String.join(", ", missingFilters));
-        }
-    }
-
-    /**
-     * Loads the filter definitions declared by a report.
-     * <p>
-     * Placeholder implementation returning an empty list; a real implementation
-     * would query a report_filter table or external configuration. Used both by
-     * {@link #getFilters(Long, Long)} (after access validation) and by
-     * {@link #validateMandatoryFilters(Long, Map)} (internal execution check).
+     * Loads the filter definitions declared by a report: those of its definition, or an empty
+     * list if it has none.
      *
      * @param reportId the report identifier
      * @return list of filter definitions for the report
      */
     private List<ReportFilterDTO> loadFilterDefinitions(Long reportId) {
-        // Placeholder: real implementations would query report filter definitions
-        return List.of();
+        return loadDefinition(reportId)
+                .map(ReportDefinitionDocument::filters)
+                .map(filters -> filters.stream().map(this::toFilterDTO).toList())
+                .orElseGet(List::of);
+    }
+
+    private ReportFilterDTO toFilterDTO(FilterDef def) {
+        return new ReportFilterDTO(def.name(), def.type().name(), def.required(), def.label(),
+                def.options(), def.defaultValue());
+    }
+
+    /** Reads and parses the stored definition of a report; empty if the report has none. */
+    private Optional<ReportDefinitionDocument> loadDefinition(Long reportId) {
+        return reportDefinitionRepository.findByReportId(reportId).map(entity -> {
+            ReportDefinitionValidation validation = definitionValidator.validate(entity.getDefinition());
+            if (!validation.isValid()) {
+                log.error("Stored definition of report {} is not valid: {}", reportId, validation.errors());
+                throw new IllegalStateException("The report definition is not valid");
+            }
+            return validation.document();
+        });
+    }
+
+    private ReportResultDTO placeholderResult(Report report, Pageable pageable) {
+        List<ReportColumnDTO> columns = List.of(
+                new ReportColumnDTO("id", "id", ReportColumnType.NUMBER, false, false, null),
+                new ReportColumnDTO("name", "name", ReportColumnType.STRING, false, false, null),
+                new ReportColumnDTO("description", "description", ReportColumnType.STRING, false, false, null));
+        List<Map<String, Object>> rows = generatePlaceholderData(report);
+        int size = pageable != null && pageable.isPaged() ? pageable.getPageSize() : rows.size();
+        int number = pageable != null && pageable.isPaged() ? pageable.getPageNumber() : 0;
+        return new ReportResultDTO(columns, rows, rows.size(), 1, size, number, true);
+    }
+
+    private byte[] exportDefinedCsv(ReportDefinitionDocument definition, Map<String, Object> filters) {
+        Map<String, Object> params = parameterConverter.convert(definition.filters(), filters);
+        ReportResultDTO result = queryExecutor.executeForExport(definition, params, Sort.unsorted());
+        StringBuilder sb = new StringBuilder();
+        List<ReportColumnDTO> columns = result.columns();
+        sb.append(String.join(",", columns.stream().map(c -> escapeCsv(c.label())).toList())).append("\r\n");
+        for (Map<String, Object> row : result.rows()) {
+            sb.append(String.join(",", columns.stream().map(c -> csvCell(row.get(c.field()))).toList()))
+                    .append("\r\n");
+        }
+        return sb.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
+    /** Formats a cell; only text is protected against formulas so negative numbers stay numeric. */
+    private String csvCell(Object value) {
+        if (value == null) {
+            return "";
+        }
+        if (value instanceof Number || value instanceof Boolean) {
+            return value.toString();
+        }
+        return escapeCsv(value.toString());
     }
 
     private byte[] exportCsv(Report report) {
@@ -261,6 +334,9 @@ public class ReportService {
      * Excel/Sheets treat them as text instead of executing them (CSV injection).
      */
     private String escapeCsv(String value) {
+        if (value == null) {
+            return "";
+        }
         if (!value.isEmpty() && "=+-@\t\r".indexOf(value.charAt(0)) >= 0) {
             value = "'" + value;
         }

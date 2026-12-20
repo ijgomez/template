@@ -9,6 +9,7 @@ import org.myorganization.template.core.service.ReportService;
 import org.myorganization.template.core.service.UserService;
 import org.myorganization.template.domain.dto.ReportDTO;
 import org.myorganization.template.domain.dto.ReportFilterDTO;
+import org.myorganization.template.domain.dto.ReportResultDTO;
 import org.myorganization.template.domain.dto.UserDTO;
 import org.myorganization.template.domain.entity.BaseEntity_;
 import org.myorganization.template.domain.entity.Report_;
@@ -69,15 +70,15 @@ public class ReportControllerImpl implements ReportController {
     }
 
     @Override
-    public ResponseEntity<Page<Map<String, Object>>> execute(
+    public ResponseEntity<ReportResultDTO> execute(
             Long id,
             Map<String, Object> filters,
             Pageable pageable) {
 
         Long userId = getAuthenticatedUserId();
         Map<String, Object> safeFilters = filters != null ? filters : Map.of();
-        Page<Map<String, Object>> results = reportService.execute(id, userId, safeFilters, pageable);
-        return ResponseEntity.ok(results);
+        ReportResultDTO result = reportService.execute(id, userId, safeFilters, pageable);
+        return ResponseEntity.ok(result);
     }
 
     @Override

@@ -71,6 +71,7 @@ Estas son las entidades persistentes del núcleo de Template, agrupadas por domi
 | Administración | `Parameter`    | `parameter`      | Parámetro de configuración del sistema, tipado                 |
 | Administración | `AuditLog`     | `audit_log`      | Entrada inmutable de auditoría (append-only)                   |
 | Informes       | `Report`       | `report`         | Informe asociable a perfiles para ejecución/exportación       |
+| Informes       | `ReportDefinition` | `report_definition` | Definición JSON (`jsonb`) 1:1 con `Report`: filtros, consulta y columnas |
 | Interfaces     | `Interface`    | `interface`      | Interfaz externa monitorizada por el sistema                   |
 | Interfaces     | `InterfaceLog` | `interface_log`  | Entrada inmutable de operación de interfaz (append-only)       |
 | Cluster        | `ClusterNode`  | `cluster_node`   | Nodo del cluster con estado y métricas de memoria              |
@@ -88,6 +89,8 @@ Las relaciones N:M se materializan mediante entidades intermedias:
 | `Profile2Action` | `profile2action` | Perfil ↔ Acción         |
 
 > **Nota**: la mayoría de entidades de negocio extienden `BaseEntity` (id + `created_at` + `last_modified_at`). Las entidades de tipo log (`AuditLog`, `InterfaceLog`) y las del cluster (`ClusterNode`, `ClusterTask`, `ClusterJob`, `ClusterBlock`) no extienden `BaseEntity` y gestionan sus propios campos de tiempo. Ver detalle en la sección [Auditoría](#auditoría).
+
+`report_definition` guarda el documento en una columna `jsonb` (PostgreSQL) o `json` (H2) mediante `@JdbcTypeCode(SqlTypes.JSON)`, con FK única `report_definition_report_FK`/`report_definition_report_UK` y secuencia `report_definition_seq`. Detalle en [report-definitions.md](../../02-functional/reports/report-definitions.md#32-modelo-de-datos).
 
 La representación funcional de estas entidades (atributos de dominio y relaciones) se encuentra en [data-model.md](../../specification/data-model.md).
 

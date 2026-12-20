@@ -25,7 +25,8 @@ Para la documentación técnica transversal (layout, navegación, seguridad back
 ├── global-search/              Buscador global del header
 │   └── global-search.md
 ├── reports/                    Módulo de Informes
-│   └── reports.md
+│   ├── reports.md              Ejecución y exportación de informes
+│   └── report-definitions.md   Motor de definiciones de informe
 ├── interfaces/                 Módulo de Interfaces
 │   ├── interfaces.md           Índice del módulo
 │   ├── monitor/monitor.md      Monitor de actividad de integraciones
@@ -75,6 +76,7 @@ Punto de entrada de todos los usuarios y modelo de autenticación de la platafor
 | Documento                      | Descripción                                                                                                                                                                                              |
 |--------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [Informes](reports/reports.md) | Ejecución de los informes asociados al perfil del usuario (`profile2report`), con filtros dinámicos, paginación en servidor y exportación en múltiples formatos. Incluye el componente reutilizable de selección múltiple de informes. |
+| [Definición de informes](reports/report-definitions.md) | Motor declarativo: definición JSON (filtros, consulta SQL de solo lectura y columnas), ejecución en datasource de solo lectura, exportación CSV y administración de la definición (`RF-RDE-*` / `RNF-RDE-*`). |
 
 ### Interfaces
 

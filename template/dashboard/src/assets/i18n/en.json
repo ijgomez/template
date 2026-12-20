@@ -115,6 +115,7 @@
     "export.progress": "Exporting data…",
     "export.success": "Export completed successfully",
     "export.error": "Failed to export data",
+    "export.limit": "Invalid export or too many rows; adjust the filters to reduce the result",
     "export.empty": "No data to export",
     "pagination.progress": "Loading data…",
     "filter.progress": "Applying filters…"
@@ -520,6 +521,14 @@
       }
     }
   },
+  "report": {
+    "access": {
+      "from": "From",
+      "username": "Username",
+      "email": "Email",
+      "lastAccess": "Last access"
+    }
+  },
   "reports": {
     "title": "Reports",
     "execute": "Execute",
@@ -528,7 +537,8 @@
       "description": "Description"
     },
     "filters": {
-      "clear": "Clear"
+      "clear": "Clear",
+      "select": "Select…"
     },
     "execution": {
       "title": "Report Execution",
@@ -542,8 +552,21 @@
       "csv": "Export CSV",
       "txt": "Export TXT"
     },
-    "pagination": {
-      "label": "Report results pagination"
+    "definition": {
+      "title": "Report definition",
+      "edit": "Edit definition",
+      "editor": "Definition (JSON)",
+      "testValues": "Test filter values",
+      "test": "Test",
+      "preview": "Preview",
+      "errorsTitle": "The definition has errors",
+      "saved": "Definition saved",
+      "errors": {
+        "invalidId": "Invalid report identifier",
+        "loadFailed": "The definition could not be loaded",
+        "testFailed": "The test could not be run",
+        "saveFailed": "The definition could not be saved"
+      }
     }
   },
   "dashboard": {

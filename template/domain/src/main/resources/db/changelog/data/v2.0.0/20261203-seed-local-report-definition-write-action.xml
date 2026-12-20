@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        Solo perfil 'local' (se incluye desde db.changelog-local.xml).
+        Concede REPORT_DEFINITION_WRITE al perfil Administrador local (RF-6.1).
+        Idempotente: la semilla "todas las acciones" solo se ejecuta la primera vez.
+    -->
+    <changeSet id="20261203-seed-local-report-definition-write-action" author="template" labels="v2.0.0" context="local">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="profile"/>
+            <tableExists tableName="profile2action"/>
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM profile WHERE id = 1</sqlCheck>
+        </preConditions>
+        <comment>Concede REPORT_DEFINITION_WRITE al perfil Administrador local (RF-6.1)</comment>
+        <sql>
+            INSERT INTO profile2action (profile_fk, action_fk)
+            SELECT (SELECT id FROM profile WHERE name = 'Administrador'), a.id FROM action a
+            WHERE a.code IN ('REPORT_DEFINITION_WRITE')
+              AND NOT EXISTS (
+                  SELECT (SELECT id FROM profile WHERE name = 'Administrador') FROM profile2action p
+                  WHERE p.profile_fk = (SELECT id FROM profile WHERE name = 'Administrador') AND p.action_fk = a.id
+              );
+        </sql>
+        <rollback>
+            <delete tableName="profile2action">
+                <where>profile_fk = (SELECT id FROM profile WHERE name = 'Administrador') AND action_fk IN (SELECT id FROM action WHERE code IN ('REPORT_DEFINITION_WRITE'))</where>
+            </delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

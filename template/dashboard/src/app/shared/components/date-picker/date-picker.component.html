@@ -8,6 +8,9 @@
   [required]="required"
   [disabled]="disabled()"
   [attr.aria-label]="ariaLabel || null"
+  [attr.aria-required]="required ? 'true' : null"
+  [attr.aria-invalid]="invalid ? 'true' : null"
+  [attr.aria-describedby]="invalid && describedBy ? describedBy : null"
   [attr.data-testid]="testId"
   (input)="onInputChange($any($event.target).value)"
   (blur)="onBlur()">

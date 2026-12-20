@@ -70,7 +70,11 @@ class ReportServiceAccessControlPropertyTest {
         }).toList();
         when(profile2ReportRepository.findByIdProfileId(PROFILE_ID)).thenReturn(associations);
 
-        ReportService service = new ReportService(reportRepository, profile2ReportRepository, userRepository);
+        ReportService service = new ReportService(reportRepository, profile2ReportRepository, userRepository,
+                org.mockito.Mockito.mock(org.myorganization.template.core.repository.ReportDefinitionRepository.class),
+                org.mockito.Mockito.mock(ReportDefinitionValidator.class),
+                org.mockito.Mockito.mock(ReportParameterConverter.class),
+                org.mockito.Mockito.mock(ReportQueryExecutor.class));
 
         // when / then
         if (new HashSet<>(assigned).contains(reportId)) {
@@ -96,7 +100,11 @@ class ReportServiceAccessControlPropertyTest {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         when(profile2ReportRepository.findByIdProfileId(anyLong())).thenReturn(List.of());
 
-        ReportService service = new ReportService(reportRepository, profile2ReportRepository, userRepository);
+        ReportService service = new ReportService(reportRepository, profile2ReportRepository, userRepository,
+                org.mockito.Mockito.mock(org.myorganization.template.core.repository.ReportDefinitionRepository.class),
+                org.mockito.Mockito.mock(ReportDefinitionValidator.class),
+                org.mockito.Mockito.mock(ReportParameterConverter.class),
+                org.mockito.Mockito.mock(ReportQueryExecutor.class));
 
         // when / then
         assertThatThrownBy(() -> service.validateUserAccess(USER_ID, reportId))

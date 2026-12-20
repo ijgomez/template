@@ -47,7 +47,7 @@ export class ReportPage {
     this.table = page.getByTestId('report-results-table');
     this.headers = this.table.locator('thead th');
     this.rows = this.table.locator('tbody tr');
-    this.pageSizeSelect = page.getByTestId('report-page-size');
+    this.pageSizeSelect = page.getByTestId('pagination-page-size');
     this.pagination = page.locator('.card-footer .pagination');
 
     this.reportsNavToggle = page.getByTestId('nav-toggle-menu.reports');
@@ -104,6 +104,21 @@ export class ReportPage {
     await this.executeButton.click();
     await executeResponse;
     await this.table.waitFor({ state: 'visible' });
+  }
+
+  /**
+   * Ordena por la columna indicada (su `key`) y espera la recarga del servidor.
+   */
+  async sortBy(columnKey: string): Promise<import('@playwright/test').Request> {
+    const response = this.page.waitForResponse(
+      (res) =>
+        res.request().method() === 'POST' &&
+        res.url().includes('/execute') &&
+        res.url().includes('sort=') &&
+        res.status() === 200,
+    );
+    await this.page.getByTestId(`report-results-table-th-${columnKey}`).click();
+    return (await response).request();
   }
 
   /**

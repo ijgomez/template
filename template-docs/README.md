@@ -25,6 +25,7 @@ Describe los distintos módulos funcionales de la aplicación.
 - [Layout](02-functional/layout/layout.md)
 - [Buscador global](02-functional/global-search/global-search.md)
 - [Informes](02-functional/reports/reports.md)
+  - [Definición de informes](02-functional/reports/report-definitions.md)
 - [Interfaces](02-functional/interfaces/interfaces.md)
   - [Listado de Interfaces](02-functional/interfaces/interface-list/interface-list.md)
   - [Configuración](02-functional/interfaces/configuration/configuration.md)

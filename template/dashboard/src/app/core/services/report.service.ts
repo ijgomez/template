@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { Report, ReportFilter, ReportResult, ExportFormat } from '../models/report.model';
@@ -51,30 +51,23 @@ export class ReportService {
   }
 
   /**
-   * Executes a report with the given filters and pagination.
+   * Executes a report with the given filters, pagination and optional sort (`field,dir`).
+   * `page` is zero-based.
    */
-  execute(reportId: number, filters: Record<string, string>, page: number, size: number): Observable<ReportResult> {
+  execute(
+    reportId: number,
+    filters: Record<string, string>,
+    page: number,
+    size: number,
+    sort?: string,
+  ): Observable<ReportResult> {
     let params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString());
-
-    return this.http.post<any>(`${this.baseUrl}/${reportId}/execute`, filters, { params }).pipe(
-      map((res) => {
-        if (res?.content && !res.rows) {
-          const rows = res.content as Record<string, any>[];
-          const columns = rows.length > 0 ? Object.keys(rows[0]) : [];
-          return {
-            columns,
-            rows,
-            totalElements: res.totalElements ?? (res.page?.totalElements ?? rows.length),
-            totalPages: res.totalPages ?? (res.page?.totalPages ?? 1),
-            size: res.size ?? (res.page?.size ?? size),
-            number: res.number ?? (res.page?.number ?? page),
-          };
-        }
-        return res as ReportResult;
-      })
-    );
+    if (sort) {
+      params = params.set('sort', sort);
+    }
+    return this.http.post<ReportResult>(`${this.baseUrl}/${reportId}/execute`, filters, { params });
   }
 
   /**

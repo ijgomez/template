@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.myorganization.template.domain.dto.ReportDTO;
 import org.myorganization.template.domain.dto.ReportFilterDTO;
+import org.myorganization.template.domain.dto.ReportResultDTO;
 import org.myorganization.template.domain.enums.ExportFormat;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -69,14 +70,20 @@ public interface ReportController {
 
     /**
      * Executes a report with the given filters and returns paginated results.
+     * <p>
+     * The page is zero-based. {@code size} is silently capped by Spring Data
+     * ({@code max-page-size}) and the effective value is returned in the body.
+     * {@code sort=field,dir} is validated against the report definition whitelist.
+     * Reports without definition return the placeholder rows, flagged with
+     * {@code withoutDefinition=true} in the body.
      *
      * @param id       the report identifier
      * @param filters  the filter values as key-value pairs
      * @param pageable pagination parameters (page, size, sort)
-     * @return 200 OK with paginated report results
+     * @return 200 OK with the column metadata, rows and page information
      */
     @PostMapping("/{id}/execute")
-    ResponseEntity<Page<Map<String, Object>>> execute(
+    ResponseEntity<ReportResultDTO> execute(
             @PathVariable Long id,
             @RequestBody(required = false) Map<String, Object> filters,
             Pageable pageable);

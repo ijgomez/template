@@ -84,3 +84,8 @@ template:
   cluster:
     heartbeat-interval: ${CLUSTER_HEARTBEAT_INTERVAL:30000}
     dead-node-timeout: ${CLUSTER_DEAD_NODE_TIMEOUT:300000}
+  # Report engine: read-only datasources. 'default' is mandatory; in local/test it
+  # falls back to the main datasource when not declared. No secrets in the repository.
+  reports:
+    statement-timeout: ${REPORTS_STATEMENT_TIMEOUT:30s}
+    max-export-rows: ${REPORTS_MAX_EXPORT_ROWS:100000}

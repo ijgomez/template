@@ -4,6 +4,11 @@
     <h1 class="h3 mb-1">{{ report()?.name }}</h1>
     <p class="text-muted mb-0 tp-text-base">{{ report()?.description }}</p>
   </div>
+  @if (canEditDefinition && report()) {
+    <a class="btn btn-outline-secondary btn-sm" [routerLink]="['/reports', report()!.id, 'definition']" data-testid="report-edit-definition">
+      <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>{{ 'reports.definition.edit' | translate }}
+    </a>
+  }
 </div>
 
 <!-- Filter Section -->
@@ -17,12 +22,13 @@
   <div class="tp-filter-bar">
     <form class="row g-3 align-items-end"
           [attr.aria-label]="'reports.execution.filters' | translate"
+          novalidate
           (submit)="$event.preventDefault(); executeReport()"
           data-testid="report-filter-form">
       @for (filter of filters(); track filter.name) {
         <div class="col-md-3">
           <label [for]="'filter-' + filter.name" class="form-label">
-            {{ filter.label }}@if (filter.required) { <span class="text-danger">*</span>}
+            {{ filter.label | translate }}@if (filter.required) { <span class="text-danger" aria-hidden="true">*</span>}
           </label>
 
           @switch (filter.type) {
@@ -30,11 +36,13 @@
               <input autocomplete="off" [id]="'filter-' + filter.name"
                      type="text"
                      class="form-control form-control-sm"
-                     [placeholder]="filter.label"
+                     [class.is-invalid]="invalidFilters().has(filter.name)"
                      [ngModel]="filterValues()[filter.name]"
                      (ngModelChange)="updateFilterValue(filter.name, $event)"
-                     [required]="filter.required"
-                     [attr.aria-label]="filter.label"
+                     [name]="'filter-' + filter.name"
+                     [attr.aria-required]="filter.required"
+                     [attr.aria-invalid]="invalidFilters().has(filter.name)"
+                     [attr.aria-describedby]="invalidFilters().has(filter.name) ? 'filter-' + filter.name + '-error' : null"
                      [attr.data-testid]="'report-filter-' + filter.name">
             }
             @case ('NUMBER') {
@@ -42,11 +50,13 @@
                      type="number"
                      inputmode="decimal"
                      class="form-control form-control-sm"
-                     [placeholder]="filter.label"
+                     [class.is-invalid]="invalidFilters().has(filter.name)"
                      [ngModel]="filterValues()[filter.name]"
                      (ngModelChange)="updateFilterValue(filter.name, $event)"
-                     [required]="filter.required"
-                     [attr.aria-label]="filter.label"
+                     [name]="'filter-' + filter.name"
+                     [attr.aria-required]="filter.required"
+                     [attr.aria-invalid]="invalidFilters().has(filter.name)"
+                     [attr.aria-describedby]="invalidFilters().has(filter.name) ? 'filter-' + filter.name + '-error' : null"
                      [attr.data-testid]="'report-filter-' + filter.name">
             }
             @case ('DATE') {
@@ -56,19 +66,40 @@
                 [ngModel]="filterValues()[filter.name]"
                 (ngModelChange)="updateFilterValue(filter.name, $event)"
                 [required]="filter.required"
-                [ariaLabel]="filter.label"
+                [invalid]="invalidFilters().has(filter.name)"
+                [describedBy]="'filter-' + filter.name + '-error'"
+                [ariaLabel]="filter.label | translate"
                 [testId]="'report-filter-' + filter.name">
               </tp-date-picker>
+            }
+            @case ('BOOLEAN') {
+              <select [id]="'filter-' + filter.name"
+                      class="form-select form-select-sm"
+                      [class.is-invalid]="invalidFilters().has(filter.name)"
+                      [ngModel]="filterValues()[filter.name]"
+                      (ngModelChange)="updateFilterValue(filter.name, $event)"
+                      [name]="'filter-' + filter.name"
+                      [attr.aria-required]="filter.required"
+                      [attr.aria-invalid]="invalidFilters().has(filter.name)"
+                      [attr.aria-describedby]="invalidFilters().has(filter.name) ? 'filter-' + filter.name + '-error' : null"
+                      [attr.data-testid]="'report-filter-' + filter.name">
+                <option value="">{{ filter.required ? ('reports.filters.select' | translate) : ('common.all' | translate) }}</option>
+                <option value="true">{{ 'common.yes' | translate }}</option>
+                <option value="false">{{ 'common.no' | translate }}</option>
+              </select>
             }
             @case ('SELECT') {
               <select [id]="'filter-' + filter.name"
                       class="form-select form-select-sm"
+                      [class.is-invalid]="invalidFilters().has(filter.name)"
                       [ngModel]="filterValues()[filter.name]"
                       (ngModelChange)="updateFilterValue(filter.name, $event)"
-                      [required]="filter.required"
-                      [attr.aria-label]="filter.label"
+                      [name]="'filter-' + filter.name"
+                      [attr.aria-required]="filter.required"
+                      [attr.aria-invalid]="invalidFilters().has(filter.name)"
+                      [attr.aria-describedby]="invalidFilters().has(filter.name) ? 'filter-' + filter.name + '-error' : null"
                       [attr.data-testid]="'report-filter-' + filter.name">
-                <option value="">{{ 'common.all' | translate }}</option>
+                <option value="">{{ filter.required ? ('reports.filters.select' | translate) : ('common.all' | translate) }}</option>
                 @if (filter.options) {
                   @for (opt of filter.options; track opt) {
                     <option [value]="opt">{{ opt }}</option>
@@ -76,6 +107,12 @@
                 }
               </select>
             }
+          }
+          @if (invalidFilters().has(filter.name)) {
+            <div class="invalid-feedback d-block" role="alert"
+                 [id]="'filter-' + filter.name + '-error'">
+              {{ 'validation.required' | translate }}
+            </div>
           }
         </div>
       }
@@ -107,13 +144,11 @@
             data-testid="report-export-xlsx">
       <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i> XLSX
     </button>
-    <button type="button"
-            class="btn btn-outline-secondary btn-sm"
-            (click)="exportReport('CSV')"
-            [attr.aria-label]="'reports.export.csv' | translate"
-            data-testid="report-export-csv">
-      <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i> CSV
-    </button>
+    <tp-export-button
+      labelSuffix=" CSV"
+      [disabled]="isExporting() || isExecuting()"
+      testId="report-export-csv"
+      (export)="exportReport('CSV')" />
     <button type="button"
             class="btn btn-outline-secondary btn-sm"
             (click)="exportReport('TXT')"
@@ -124,8 +159,15 @@
   </div>
 }
 
-<!-- Loading state -->
-@if (isExecuting()) {
+<!-- Error state -->
+@if (hasError() && !isExecuting()) {
+  <div class="alert alert-danger" role="alert" data-testid="report-error">
+    {{ 'notification.error' | translate }}
+  </div>
+}
+
+<!-- First execution in progress -->
+@if (isExecuting() && !result()) {
   <div class="text-center py-4">
     <output class="spinner-border">
       <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
@@ -133,95 +175,22 @@
   </div>
 }
 
-<!-- Results Table (only shown after user clicks Ejecutar) -->
-@if (hasExecuted() && !isExecuting()) {
-  <div class="card tp-card">
-    <div class="card-body p-0">
-      <div class="table-responsive">
-        <table class="table table-hover tp-table mb-0"
-               [attr.aria-label]="report()?.name"
-               data-testid="report-results-table">
-          <thead>
-            <tr>
-              @if (result(); as res) {
-                @for (col of res.columns; track col) {
-                  <th scope="col">{{ col }}</th>
-                }
-              }
-            </tr>
-          </thead>
-          <tbody>
-            @if (result(); as res) {
-              @if (res.rows.length === 0) {
-                <tr>
-                  <td [attr.colspan]="res.columns.length" class="text-center py-4 text-muted">
-                    {{ 'common.noData' | translate }}
-                  </td>
-                </tr>
-              } @else {
-                @for (row of res.rows; track $index) {
-                  <tr>
-                    @for (col of res.columns; track col) {
-                      <td>{{ row[col] }}</td>
-                    }
-                  </tr>
-                }
-              }
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Pagination footer -->
-    @if (resultTotalElements() > 0) {
-      <div class="card-footer d-flex justify-content-between align-items-center">
-        <span class="text-muted tp-text-ui">
-          {{ 'common.pagination.showing' | translate: { from: showingFrom(), to: showingTo(), total: resultTotalElements() } }}
-        </span>
-        <nav [attr.aria-label]="'reports.pagination.label' | translate">
-          <ul class="pagination pagination-sm mb-0">
-            <li class="page-item" [class.disabled]="resultPage() === 0">
-              <button type="button"
-                 class="page-link"
-                 [disabled]="resultPage() === 0"
-                 (click)="goToResultPage(resultPage() - 1)"
-                 [attr.aria-label]="'common.pagination.previous' | translate">
-                <i class="bi bi-chevron-left" aria-hidden="true"></i>
-              </button>
-            </li>
-            @for (p of getPageNumbers(); track p) {
-              <li class="page-item" [class.active]="p === resultPage()" [attr.aria-current]="p === resultPage() ? 'page' : null">
-                <button type="button" class="page-link" (click)="goToResultPage(p)">{{ p + 1 }}</button>
-              </li>
-            }
-            <li class="page-item" [class.disabled]="resultPage() >= resultTotalPages() - 1">
-              <button type="button"
-                 class="page-link"
-                 [disabled]="resultPage() >= resultTotalPages() - 1"
-                 (click)="goToResultPage(resultPage() + 1)"
-                 [attr.aria-label]="'common.pagination.next' | translate">
-                <i class="bi bi-chevron-right" aria-hidden="true"></i>
-              </button>
-            </li>
-          </ul>
-        </nav>
-        <div class="d-flex align-items-center gap-2 ms-3">
-          <label for="report-page-size" class="text-muted text-nowrap mb-0 tp-text-ui">
-            {{ 'common.pagination.pageSize' | translate }}
-          </label>
-          <select id="report-page-size"
-                  class="form-select form-select-sm w-auto"
-                  [ngModel]="resultSize()"
-                  (ngModelChange)="changePageSize($event)"
-                  [attr.aria-label]="'common.pagination.pageSize' | translate"
-                  data-testid="report-page-size">
-            @for (size of pageSizeOptions; track size) {
-              <option [ngValue]="size">{{ size }}</option>
-            }
-          </select>
-        </div>
-      </div>
-    }
-  </div>
+<!-- Results table (only after the user clicks Ejecutar); loading and empty states are handled by the table -->
+@if (result(); as res) {
+  <tp-data-table
+    [columns]="tableColumns()"
+    [data]="tableRows()"
+    [loading]="isExecuting()"
+    [totalElements]="resultTotalElements()"
+    [currentPage]="resultPage()"
+    [pageSize]="resultSize()"
+    [pageSizes]="pageSizeOptions"
+    [sortColumn]="sortColumn()"
+    [sortDirection]="sortDirection()"
+    [selectable]="false"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+    (sortChange)="onSortChange($event)"
+    [ariaLabel]="report()?.name ?? ''"
+    testId="report-results-table" />
 }

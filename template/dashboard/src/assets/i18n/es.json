@@ -115,6 +115,7 @@
     "export.progress": "Exportando datos…",
     "export.success": "Exportación completada correctamente",
     "export.error": "Error al exportar los datos",
+    "export.limit": "Exportación no válida o con demasiadas filas; ajuste los filtros para reducir el resultado",
     "export.empty": "No hay datos que exportar",
     "pagination.progress": "Cargando datos…",
     "filter.progress": "Aplicando filtros…"
@@ -520,6 +521,14 @@
       }
     }
   },
+  "report": {
+    "access": {
+      "from": "Desde",
+      "username": "Usuario",
+      "email": "Correo electrónico",
+      "lastAccess": "Último acceso"
+    }
+  },
   "reports": {
     "title": "Informes",
     "execute": "Ejecutar",
@@ -528,7 +537,8 @@
       "description": "Descripción"
     },
     "filters": {
-      "clear": "Limpiar"
+      "clear": "Limpiar",
+      "select": "Seleccione…"
     },
     "execution": {
       "title": "Ejecución de Informe",
@@ -542,8 +552,21 @@
       "csv": "Exportar CSV",
       "txt": "Exportar TXT"
     },
-    "pagination": {
-      "label": "Paginación de resultados del informe"
+    "definition": {
+      "title": "Definición del informe",
+      "edit": "Editar definición",
+      "editor": "Definición (JSON)",
+      "testValues": "Valores de filtro para la prueba",
+      "test": "Probar",
+      "preview": "Vista previa",
+      "errorsTitle": "La definición tiene errores",
+      "saved": "Definición guardada",
+      "errors": {
+        "invalidId": "Identificador de informe no válido",
+        "loadFailed": "No se pudo cargar la definición",
+        "testFailed": "No se pudo ejecutar la prueba",
+        "saveFailed": "No se pudo guardar la definición"
+      }
     }
   },
   "dashboard": {

@@ -30,6 +30,12 @@
             <artifactId>jakarta.persistence-api</artifactId>
         </dependency>
 
+        <!-- Hibernate: only annotations/types (@JdbcTypeCode for jsonb); provided by the runtime -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <scope>provided</scope>
+        </dependency>
         <!-- Spring Data Commons: only Pageable, used by AbstractCriteria -->
         <dependency>
             <groupId>org.springframework.data</groupId>

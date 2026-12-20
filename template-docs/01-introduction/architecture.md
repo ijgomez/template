@@ -93,13 +93,14 @@ src/app/features/reports/
 ├── components/
 │   └── report-selected-list/
 ├── pages/
-│   └── report-list/
+│   ├── report-list/
+│   └── report-definition-form/
 ├── services/
 ├── reports.routes.ts
 └── ...
 ```
 
-Esta disposición permite que `report-list` represente la pantalla principal de la ruta y que `report-selected-list` sea un componente reutilizable usado desde otras vistas, como formularios de administración.
+Esta disposición permite que `report-list` represente la pantalla principal de la ruta y que `report-selected-list` sea un componente reutilizable usado desde otras vistas, como formularios de administración. `report-definition-form` es la pantalla de administración de la definición de un informe (ver [report-definitions.md](../02-functional/reports/report-definitions.md)).
 
 ---
 

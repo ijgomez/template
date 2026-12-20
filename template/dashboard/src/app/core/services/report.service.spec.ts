@@ -88,7 +88,7 @@ describe('ReportService', () => {
   describe('getFilters', () => {
     it('should GET the filters for a report', () => {
       const filters: ReportFilter[] = [
-        { name: 'date', label: 'Date', type: 'DATE', required: true },
+        { name: 'date', label: 'Date', type: 'DATE', required: true, defaultValue: '2026-01-01' },
       ];
 
       service.getFilters(7).subscribe((res) => {
@@ -102,68 +102,51 @@ describe('ReportService', () => {
   });
 
   describe('execute', () => {
-    it('should POST filters to the execute endpoint with pagination params', () => {
+    const result: ReportResult = {
+      columns: [{ field: 'a', label: 'A', type: 'STRING', sortable: true, hidden: false }],
+      rows: [{ a: '1' }],
+      totalElements: 1,
+      totalPages: 1,
+      size: 10,
+      number: 0,
+      withoutDefinition: false,
+    };
+    it('should POST filters with pagination params and return the result as is', () => {
       const filters = { date: '2026-01-01' };
-      const result: ReportResult = {
-        columns: ['a'],
-        rows: [{ a: '1' }],
-        totalElements: 1,
-        totalPages: 1,
-        size: 10,
-        number: 0,
-      };
-
       service.execute(7, filters, 0, 10).subscribe((res) => {
         expect(res).toEqual(result);
       });
-
       const req = httpMock.expectOne((r) => r.url === `${baseUrl}/7/execute`);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual(filters);
       expect(req.request.params.get('page')).toBe('0');
       expect(req.request.params.get('size')).toBe('10');
+      expect(req.request.params.has('sort')).toBe(false);
       req.flush(result);
     });
-
-    it('should normalize legacy paged payload using content/page metadata', () => {
-      const filters = { region: 'EU' };
-      const legacyResponse = {
-        content: [{ code: 'A1', total: 15 }],
-        page: { totalElements: 44, totalPages: 5, size: 10, number: 2 },
-      };
-
-      service.execute(9, filters, 0, 10).subscribe((res) => {
-        expect(res.columns).toEqual(['code', 'total']);
-        expect(res.rows).toEqual([{ code: 'A1', total: 15 }]);
-        expect(res.totalElements).toBe(44);
-        expect(res.totalPages).toBe(5);
-        expect(res.size).toBe(10);
-        expect(res.number).toBe(2);
-      });
-
-      const req = httpMock.expectOne((r) => r.url === `${baseUrl}/9/execute`);
-      req.flush(legacyResponse);
+    it('should send the sort param when provided', () => {
+      service.execute(7, {}, 2, 20, 'a,desc').subscribe();
+      const req = httpMock.expectOne((r) => r.url === `${baseUrl}/7/execute`);
+      expect(req.request.params.get('page')).toBe('2');
+      expect(req.request.params.get('size')).toBe('20');
+      expect(req.request.params.get('sort')).toBe('a,desc');
+      req.flush(result);
     });
-
-    it('should normalize legacy payload with empty rows and fallback defaults', () => {
-      const legacyResponse = {
-        content: [],
-      };
-
-      service.execute(9, {}, 3, 25).subscribe((res) => {
+    it('should omit the sort param when it is empty', () => {
+      service.execute(7, {}, 0, 10, '').subscribe();
+      const req = httpMock.expectOne((r) => r.url === `${baseUrl}/7/execute`);
+      expect(req.request.params.has('sort')).toBe(false);
+      req.flush(result);
+    });
+    it('should not wrap the payload of a report without definition', () => {
+      const legacy: ReportResult = { ...result, columns: [], rows: [], withoutDefinition: true };
+      service.execute(9, {}, 0, 10).subscribe((res) => {
+        expect(res.withoutDefinition).toBe(true);
         expect(res.columns).toEqual([]);
-        expect(res.rows).toEqual([]);
-        expect(res.totalElements).toBe(0);
-        expect(res.totalPages).toBe(1);
-        expect(res.size).toBe(25);
-        expect(res.number).toBe(3);
       });
-
-      const req = httpMock.expectOne((r) => r.url === `${baseUrl}/9/execute`);
-      req.flush(legacyResponse);
+      httpMock.expectOne((r) => r.url === `${baseUrl}/9/execute`).flush(legacy);
     });
   });
-
   describe('export', () => {
     it('should POST filters to the format-specific export endpoint expecting a blob', () => {
       const filters = { year: '2026' };

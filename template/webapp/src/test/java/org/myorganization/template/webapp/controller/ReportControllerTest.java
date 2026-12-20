@@ -12,13 +12,12 @@ import org.myorganization.template.core.service.ReportService;
 import org.myorganization.template.core.service.UserService;
 import org.myorganization.template.domain.dto.ReportDTO;
 import org.myorganization.template.domain.dto.ReportFilterDTO;
+import org.myorganization.template.domain.dto.ReportResultDTO;
 import org.myorganization.template.domain.dto.UserDTO;
 import org.myorganization.template.domain.enums.ExportFormat;
 import org.myorganization.template.domain.exception.AccessDeniedException;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.ValidationException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
@@ -146,14 +145,19 @@ class ReportControllerTest {
                 Map.of("id", 1, "name", "Item A"),
                 Map.of("id", 2, "name", "Item B")
         );
-        Page<Map<String, Object>> page = new PageImpl<>(content, pageable, 2);
+        ReportResultDTO page = new ReportResultDTO(List.of(), content, 2, 1, 10, 0);
         when(reportService.execute(1L, 1L, filters, pageable)).thenReturn(page);
 
-        ResponseEntity<Page<Map<String, Object>>> response = reportController.execute(1L, filters, pageable);
+        ResponseEntity<ReportResultDTO> response = reportController.execute(1L, filters, pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().getContent()).hasSize(2);
+        assertThat(response.getBody().rows()).hasSize(2);
+        assertThat(response.getBody().totalElements()).isEqualTo(2);
+        assertThat(response.getBody().size()).isEqualTo(10);
+        assertThat(response.getBody().number()).isZero();
+        assertThat(response.getBody().withoutDefinition()).isFalse();
+        assertThat(response.getHeaders().containsHeader("X-Report-Without-Definition")).isFalse();
         verify(reportService).execute(1L, 1L, filters, pageable);
     }
 
@@ -164,10 +168,10 @@ class ReportControllerTest {
         mockUserLookup("testuser", 1L);
 
         Pageable pageable = PageRequest.of(0, 10);
-        Page<Map<String, Object>> page = new PageImpl<>(List.of(), pageable, 0);
+        ReportResultDTO page = new ReportResultDTO(List.of(), List.of(), 0, 0, 10, 0);
         when(reportService.execute(1L, 1L, Map.of(), pageable)).thenReturn(page);
 
-        ResponseEntity<Page<Map<String, Object>>> response = reportController.execute(1L, null, pageable);
+        ResponseEntity<ReportResultDTO> response = reportController.execute(1L, null, pageable);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         verify(reportService).execute(1L, 1L, Map.of(), pageable);

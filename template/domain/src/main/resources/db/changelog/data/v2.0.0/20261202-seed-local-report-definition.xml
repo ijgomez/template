@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!-- Seed data for local development: sample declarative report definition -->
+    <!-- Context: local (only applied in local development environment) -->
+    <changeSet id="20261202-seed-local-report-definition-h2" author="template" labels="v2.0.0" context="local" dbms="h2">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="report_definition"/>
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM report WHERE name = 'Resumen de accesos'</sqlCheck>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM report_definition</sqlCheck>
+        </preConditions>
+        <comment>Definición de ejemplo para el informe "Resumen de accesos" (desarrollo local, H2)</comment>
+        <sql splitStatements="false">
+            INSERT INTO report_definition (id, report_fk, schema_version, definition)
+            SELECT NEXT VALUE FOR report_definition_seq, r.id, 1,
+                   '{"schemaVersion":1,"filters":[{"name":"from","label":"report.access.from","type":"DATE","required":true}],"query":{"language":"SQL","dataSource":"default","text":"SELECT u.username AS username, u.email AS email, u.last_access AS last_access FROM template.users u WHERE u.last_access >= :from"},"columns":[{"field":"username","label":"report.access.username","type":"STRING","sortable":true},{"field":"email","label":"report.access.email","type":"STRING","sortable":true},{"field":"last_access","label":"report.access.lastAccess","type":"DATETIME","sortable":true,"width":"180px"}]}' FORMAT JSON
+            FROM report r WHERE r.name = 'Resumen de accesos';
+        </sql>
+        <rollback>
+            <delete tableName="report_definition">
+                <where>report_fk = (SELECT id FROM report WHERE name = 'Resumen de accesos')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="20261202-seed-local-report-definition-pg" author="template" labels="v2.0.0" context="local" dbms="postgresql">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="report_definition"/>
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM report WHERE name = 'Resumen de accesos'</sqlCheck>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM report_definition</sqlCheck>
+        </preConditions>
+        <comment>Definición de ejemplo para el informe "Resumen de accesos" (desarrollo local, PostgreSQL)</comment>
+        <sql splitStatements="false">
+            INSERT INTO report_definition (id, report_fk, schema_version, definition)
+            SELECT nextval('report_definition_seq'), r.id, 1,
+                   CAST('{"schemaVersion":1,"filters":[{"name":"from","label":"report.access.from","type":"DATE","required":true}],"query":{"language":"SQL","dataSource":"default","text":"SELECT u.username AS username, u.email AS email, u.last_access AS last_access FROM template.users u WHERE u.last_access >= :from"},"columns":[{"field":"username","label":"report.access.username","type":"STRING","sortable":true},{"field":"email","label":"report.access.email","type":"STRING","sortable":true},{"field":"last_access","label":"report.access.lastAccess","type":"DATETIME","sortable":true,"width":"180px"}]}' AS jsonb)
+            FROM report r WHERE r.name = 'Resumen de accesos';
+        </sql>
+        <rollback>
+            <delete tableName="report_definition">
+                <where>report_fk = (SELECT id FROM report WHERE name = 'Resumen de accesos')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

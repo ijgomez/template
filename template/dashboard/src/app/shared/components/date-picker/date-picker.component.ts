@@ -29,6 +29,8 @@ export class TpDatePickerComponent implements ControlValueAccessor {
   @Input() ariaLabel = '';
   @Input() testId = 'date-picker';
   @Input() invalid = false;
+  /** Id of the element describing the error; applied only while `invalid`. */
+  @Input() describedBy = '';
 
   readonly value = signal('');
   readonly disabled = signal(false);

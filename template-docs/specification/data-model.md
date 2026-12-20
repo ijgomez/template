@@ -104,6 +104,9 @@ Informe que puede asociarse a los perfiles; los usuarios ven y ejecutan los info
 | Nombre             | Nombre del informe                                |
 | Descripción        | Texto descriptivo                                 |
 | Perfiles           | Perfiles a los que está asociado (relación N:M)   |
+| Definición         | Documento con filtros, consulta y columnas del informe (relación 1:1, opcional) |
+
+La definición de informe (`ReportDefinition`) se describe en [report-definitions.md](../02-functional/reports/report-definitions.md#2-parte-funcional).
 
 ### Interfaz
 
@@ -154,6 +157,7 @@ PROFILE ||--o{ PROFILE2ACTION : "agrupa"
 ACTION  ||--o{ PROFILE2ACTION : "asignada"
 PROFILE ||--o{ PROFILE2REPORT : "incluye"
 REPORT  ||--o{ PROFILE2REPORT : "asociado"
+REPORT  ||--o| REPORT_DEFINITION : "se define en"
 USER    ||--o{ REFRESH_TOKEN : "posee"
 CLUSTER_NODE ||--o{ CLUSTER_JOB : "ejecuta"
 CLUSTER_TASK ||--o{ CLUSTER_JOB : "asignada"
