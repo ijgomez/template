@@ -1,4 +1,4 @@
-﻿package org.myorganization.template.cluster.service;
+package org.myorganization.template.cluster.service;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;

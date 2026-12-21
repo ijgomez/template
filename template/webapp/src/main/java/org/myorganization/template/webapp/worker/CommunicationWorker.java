@@ -1,4 +1,4 @@
-﻿package org.myorganization.template.webapp.worker;
+package org.myorganization.template.webapp.worker;
 
 import org.myorganization.template.cluster.AbstractClusterWorker;
 import org.myorganization.template.cluster.service.ClusterWorkerPortsService;
