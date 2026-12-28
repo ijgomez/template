@@ -1,0 +1,15 @@
+<div class="sql-result-text mb-3"
+     [attr.role]="isError() ? 'alert' : null"
+     [attr.data-testid]="testId()">
+  <label class="form-label fw-semibold"
+         [for]="'sql-result-text-' + testId()">
+    {{ (isError() ? 'sqlEditor.error.title' : 'sqlEditor.result.updateTitle') | translate }}
+  </label>
+  <textarea class="form-control font-monospace"
+            [class.is-invalid]="isError()"
+            [id]="'sql-result-text-' + testId()"
+            [attr.data-testid]="testId() + '-text'"
+            [rows]="rows()"
+            [value]="text()"
+            readonly></textarea>
+</div>

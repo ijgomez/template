@@ -29,7 +29,7 @@ src/main/resources/db/
 - Formato **XML**.
 - Identificador: `<fecha>-<descripcion-kebab-case>`.
 - Incluir siempre `author`, `id` y `labels` (versión de la aplicación).
-- Estructura obligatoria: `<comment>`, `<preConditions>`, operación, `<rollback>`.
+- Estructura obligatoria, en este orden: `<preConditions>`, `<comment>`, operación, `<rollback>`. El XSD de Liquibase (`dbchangelog-4.20.xsd`) exige `<preConditions>` antes del grupo de cambios, donde se incluye `<comment>`; poner `<comment>` antes de `<preConditions>` invalida el changelog.
 
 Ejemplo completo:
 
@@ -43,13 +43,13 @@ Ejemplo completo:
 
     <changeSet id="20240101-create-user" author="template" labels="v1.0.0">
 
-        <comment>Creación de la tabla de usuarios del sistema</comment>
 
         <preConditions onFail="MARK_RAN">
             <not>
                 <tableExists tableName="user"/>
             </not>
         </preConditions>
+        <comment>Creación de la tabla de usuarios del sistema</comment>
 
         <createTable tableName="user">
             <column name="id" type="BIGINT">

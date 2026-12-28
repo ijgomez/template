@@ -1,0 +1,9 @@
+.sql-result-table__null {
+  font-style: italic;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.sql-result-table__caption code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}

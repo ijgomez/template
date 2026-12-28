@@ -64,7 +64,8 @@
     "administration.audit": "Auditoría",
     "administration.cluster": "Cluster",
     "administration.cluster.nodes": "Nodos",
-    "administration.cluster.blocks": "Bloqueos"
+    "administration.cluster.blocks": "Bloqueos",
+    "administration.sqlEditor": "Editor SQL"
   },
   "button": {
     "save": "Guardar",
@@ -358,6 +359,61 @@
     },
     "pagination": {
       "label": "Paginación de parámetros"
+    }
+  },
+  "sqlEditor": {
+    "title": "Editor SQL",
+    "running": "Ejecutando…",
+    "input": {
+      "label": "Script SQL",
+      "placeholder": "Escribe una o varias sentencias SELECT, INSERT, UPDATE o DELETE separadas por «;»",
+      "hint": "Pulsa Ctrl+Enter (Cmd+Enter en macOS) para ejecutar."
+    },
+    "file": {
+      "load": "Cargar fichero",
+      "replaceTitle": "Reemplazar contenido",
+      "replaceMessage": "El editor ya contiene SQL. ¿Quieres reemplazarlo con el contenido del fichero?",
+      "error": {
+        "extension": "El fichero debe tener extensión .sql.",
+        "size": "El fichero supera el tamaño máximo permitido de 1 MB.",
+        "length": "El contenido del fichero supera el máximo de 100000 caracteres."
+      }
+    },
+    "history": {
+      "title": "Histórico",
+      "empty": "No hay ejecuciones en el histórico.",
+      "load": "Cargar",
+      "run": "Ejecutar",
+      "delete": "Eliminar",
+      "loadAria": "Cargar la consulta {{id}} en el editor",
+      "runAria": "Ejecutar la consulta {{id}}",
+      "deleteAria": "Eliminar la consulta {{id}} del histórico",
+      "duration": "{{ms}} ms",
+      "status": {
+        "SUCCESS": "Correcta",
+        "REJECTED": "Rechazada",
+        "FAILED": "Fallida"
+      },
+      "pagination": "Paginación del histórico"
+    },
+    "result": {
+      "caption": "Resultado de la sentencia {{position}}",
+      "rowCount": "{{count}} filas",
+      "duration": "{{ms}} ms",
+      "truncated": "Resultado truncado a {{maxRows}} filas.",
+      "noResults": "La consulta no devolvió filas.",
+      "updateTitle": "Resultado de la ejecución",
+      "statementType": "Tipo de sentencia: {{type}}",
+      "affectedRows": "Filas afectadas: {{count}}"
+    },
+    "type": {
+      "QUERY": "Consulta",
+      "UPDATE": "Actualización"
+    },
+    "error": {
+      "title": "Error de ejecución",
+      "statement": "Sentencia {{position}}: {{statement}}",
+      "rolledBack": "Se ha revertido la transacción; no se aplicó ningún cambio."
     }
   },
   "audit": {

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="20261228-create-sql-history-table" author="template" labels="v2.0.0">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="${schemaName}" tableName="sql_history"/>
+            </not>
+        </preConditions>
+        <comment>Creación de la tabla de histórico de ejecuciones del Editor SQL</comment>
+        <createTable schemaName="${schemaName}" tablespace="${tablespaceData}" tableName="sql_history">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" primaryKeyTablespace="${tablespaceIndex}" nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sql_text" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="duration_ms" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createSequence schemaName="${schemaName}" sequenceName="sql_history_seq" startValue="1" incrementBy="1"/>
+        <createIndex schemaName="${schemaName}" tablespace="${tablespaceIndex}" tableName="sql_history"
+                     indexName="idx_sql_history_username_created">
+            <column name="username"/>
+            <column name="created_at"/>
+        </createIndex>
+        <rollback>
+            <dropSequence schemaName="${schemaName}" sequenceName="sql_history_seq"/>
+            <dropTable schemaName="${schemaName}" tableName="sql_history"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

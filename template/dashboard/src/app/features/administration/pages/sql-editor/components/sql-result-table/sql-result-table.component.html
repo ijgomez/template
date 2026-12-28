@@ -1,0 +1,58 @@
+<section class="sql-result-table mb-3"
+         [attr.aria-labelledby]="'sql-result-caption-' + result().position"
+         [attr.data-testid]="'sql-editor-result-' + result().position">
+  <p class="sql-result-table__caption fw-semibold mb-1"
+     [id]="'sql-result-caption-' + result().position"
+     [attr.data-testid]="'sql-editor-result-' + result().position + '-caption'">
+    {{ 'sqlEditor.result.caption' | translate: { position: result().position } }}
+    <code class="ms-1">{{ result().statement }}</code>
+  </p>
+
+  <p class="text-muted tp-text-ui mb-2"
+     [attr.data-testid]="'sql-editor-result-' + result().position + '-summary'">
+    {{ 'sqlEditor.result.rowCount' | translate: { count: rowCount() } }}
+    ·
+    {{ 'sqlEditor.result.duration' | translate: { ms: result().durationMs } }}
+  </p>
+
+  @if (result().truncated) {
+    <div class="alert alert-warning py-2 mb-2" role="status"
+         [attr.data-testid]="'sql-editor-result-' + result().position + '-truncated'">
+      {{ 'sqlEditor.result.truncated' | translate: { maxRows: appliedMaxRows() } }}
+    </div>
+  }
+
+  <tp-data-table
+    [columns]="columns()"
+    [data]="pageRows()"
+    [totalElements]="rowCount()"
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [pageSizes]="pageSizes"
+    [selectable]="false"
+    [striped]="true"
+    [ariaLabel]="('sqlEditor.result.caption' | translate: { position: result().position }) + ' ' + result().statement"
+    [testId]="'sql-editor-result-table-' + result().position"
+    (pageChange)="goToPage($event)"
+    (pageSizeChange)="changePageSize($event)">
+    @for (col of columns(); track col.key) {
+      <ng-template [tpColumn]="col.key" let-row>
+        @if (cell(row, col.key) === null) {
+          <em class="sql-result-table__null" data-testid="sql-editor-null">NULL</em>
+        } @else {
+          {{ cell(row, col.key) }}
+        }
+      </ng-template>
+    }
+  </tp-data-table>
+
+  @if (rowCount() === 0) {
+    <p class="text-muted mt-2 mb-0" role="status"
+       [attr.data-testid]="'sql-editor-result-' + result().position + '-empty'">
+      {{ 'sqlEditor.result.noResults' | translate }}
+      @if (columnNames().length > 0) {
+        <span class="ms-1">({{ columnNames().join(', ') }})</span>
+      }
+    </p>
+  }
+</section>

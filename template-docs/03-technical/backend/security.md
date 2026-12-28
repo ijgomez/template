@@ -148,6 +148,7 @@ El código de cada acción sigue el formato `<IDENTIFICADOR>_<SUFIJO>`, donde el
 | `CLUSTER_NODE_READ`        | Consultar nodos del clúster                        |
 | `CLUSTER_NODE_WRITE`       | Modificar la configuración de nodos                |
 | `CLUSTER_LOCK_READ`        | Consultar bloqueos del clúster                     |
+| `SQL_EDITOR_EXECUTE`       | Usar el Editor SQL y su histórico (ver [Editor SQL](../../02-functional/administration/sql-editor/sql-editor.md)) |
 
 ## Reglas de visibilidad
 

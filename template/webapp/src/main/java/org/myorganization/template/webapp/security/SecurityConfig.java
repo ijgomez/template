@@ -80,6 +80,8 @@ public class SecurityConfig {
     private static final String CLUSTER_BLOCKS_ALL_PATH = CLUSTER_BLOCKS_PATH + ALL_SUFFIX;
     private static final String CLUSTER_TASKS_PATH = ADMIN_BASE_PATH + "/cluster/tasks";
 
+    private static final String SQL_EDITOR_ALL_PATH = ADMIN_BASE_PATH + "/sql-editor" + ALL_SUFFIX;
+    private static final String AUTHORITY_SQL_EDITOR_EXECUTE = "SQL_EDITOR_EXECUTE";
     private static final String AUTHORITY_CLUSTER_NODE_READ = "CLUSTER_NODE_READ";
     private static final String AUTHORITY_CLUSTER_NODE_WRITE = "CLUSTER_NODE_WRITE";
     private static final String AUTHORITY_CLUSTER_LOCK_READ = "CLUSTER_LOCK_READ";
@@ -187,6 +189,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, INTERFACES_ALL_PATH).denyAll()
                         .requestMatchers(HttpMethod.DELETE, INTERFACES_ALL_PATH).denyAll()
 
+                        // SQL editor: every method requires SQL_EDITOR_EXECUTE (must precede generic rules)
+                        .requestMatchers(SQL_EDITOR_ALL_PATH).hasAuthority(AUTHORITY_SQL_EDITOR_EXECUTE)
                         // Users: /me endpoints accessible to any authenticated user
                         .requestMatchers(HttpMethod.GET, USERS_ME_PATH).authenticated()
                         .requestMatchers(HttpMethod.PUT, USERS_ME_PATH).authenticated()

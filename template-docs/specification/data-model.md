@@ -15,7 +15,7 @@ Las entidades se agrupan según el módulo funcional al que pertenecen:
 | Dominio         | Entidades                                                        |
 |-----------------|------------------------------------------------------------------|
 | Seguridad       | Usuario, Perfil, Acción, Token de refresco                       |
-| Administración  | Parámetro, Registro de auditoría                                 |
+| Administración  | Parámetro, Registro de auditoría, Histórico del Editor SQL  |
 | Informes        | Informe, Asignación perfil–informe                              |
 | Interfaces      | Interfaz, Registro de interfaz                                   |
 | Cluster         | Nodo, Tarea, Trabajo (asignación), Bloqueo                       |
@@ -95,6 +95,18 @@ Entrada inmutable (solo inserción) que registra las operaciones sensibles reali
 | Entidad afectada   | Identificador y nombre de la entidad              |
 | Detalle            | Información adicional de la operación             |
 
+### Histórico del Editor SQL
+
+Entrada que registra cada ejecución del Editor SQL de un usuario, incluidas las rechazadas y fallidas. Se guarda fuera de la transacción de las sentencias, por lo que persiste aunque se revierta. Tabla `sql_history`; columnas en [Editor SQL](../02-functional/administration/sql-editor/sql-editor.md#32-modelos-de-datos).
+
+| Atributo funcional | Descripción                                           |
+|--------------------|-------------------------------------------------------|
+| Usuario            | Usuario que ejecutó el SQL (texto, sin clave foránea) |
+| Texto SQL          | Script completo recibido                              |
+| Estado             | `SUCCESS`, `REJECTED` o `FAILED`                      |
+| Duración           | Milisegundos de la ejecución                          |
+| Fecha y hora       | Momento de la ejecución (UTC)                         |
+
 ### Informe
 
 Informe que puede asociarse a los perfiles; los usuarios ven y ejecutan los informes de su perfil.
@@ -163,6 +175,8 @@ CLUSTER_NODE ||--o{ CLUSTER_JOB : "ejecuta"
 CLUSTER_TASK ||--o{ CLUSTER_JOB : "asignada"
 CLUSTER_TASK ||--o{ CLUSTER_BLOCK : "bloquea"
 ```
+
+`SQL_HISTORY` no tiene relación declarada con `USER`: guarda el nombre de usuario como texto, igual que el registro de auditoría, para sobrevivir al borrado del usuario.
 
 Las relaciones N:M se materializan mediante entidades intermedias:
 

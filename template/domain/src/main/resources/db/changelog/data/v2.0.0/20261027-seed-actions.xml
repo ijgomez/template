@@ -77,4 +77,22 @@
             </delete>
         </rollback>
     </changeSet>
+    <changeSet id="20261228-seed-sql-editor-execute-action" author="template" labels="v2.0.0">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM action WHERE code = 'SQL_EDITOR_EXECUTE'</sqlCheck>
+        </preConditions>
+        <comment>Acción SQL_EDITOR_EXECUTE para usar el editor SQL de administración</comment>
+        <insert tableName="action">
+            <column name="id" valueSequenceNext="action_seq"/>
+            <column name="code" value="SQL_EDITOR_EXECUTE"/>
+            <column name="type" value="WRITE"/>
+            <column name="name" value="Administración > Editor SQL"/>
+            <column name="description" value="Ejecutar sentencias SQL (SELECT, INSERT, UPDATE, DELETE) y consultar el histórico propio"/>
+        </insert>
+        <rollback>
+            <delete tableName="action">
+                <where>code = 'SQL_EDITOR_EXECUTE'</where>
+            </delete>
+        </rollback>
+    </changeSet>
 </databaseChangeLog>

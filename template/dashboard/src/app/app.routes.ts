@@ -45,6 +45,7 @@ export const routes: Routes = [
             'SYSTEM_LOG_READ',
             'CLUSTER_NODE_READ', 'CLUSTER_NODE_WRITE',
             'CLUSTER_LOCK_READ',
+            'SQL_EDITOR_EXECUTE',
           ],
         },
       },

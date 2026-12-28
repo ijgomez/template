@@ -89,3 +89,8 @@ template:
   reports:
     statement-timeout: ${REPORTS_STATEMENT_TIMEOUT:30s}
     max-export-rows: ${REPORTS_MAX_EXPORT_ROWS:100000}
+  # SQL editor limits
+  sql-editor:
+    max-rows: ${SQL_EDITOR_MAX_ROWS:1000}
+    statement-timeout: ${SQL_EDITOR_STATEMENT_TIMEOUT:30s}
+    max-script-length: ${SQL_EDITOR_MAX_SCRIPT_LENGTH:100000}

@@ -5,6 +5,7 @@ Documentación funcional del módulo de Administración. Agrupa las pantallas y 
 - **Seguridad:** gestión de usuarios, perfiles y catálogo de acciones del sistema. Controla identidad, autorización y asignación de permisos.
 - **Parámetros:** mantenimiento CRUD de los parámetros globales de la aplicación, con tipado fuerte (`STRING`, `INTEGER`, `BOOLEAN`, `DATE`) y validación de compatibilidad entre tipo y valor.
 - **Auditoría:** consulta de solo lectura y exportación del registro de operaciones ejecutadas en el sistema, con trazabilidad de actor, operación, sección y entidad afectada.
+- **Editor SQL:** ejecución controlada de sentencias DML (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) con transacción única, límites de filas y tiempo, auditoría e histórico por usuario.
 - **Cluster:** orquestación de alta disponibilidad: nodos del cluster (estado, maestro, heartbeat, métricas) y consulta de bloqueos distribuidos por tarea con métricas acumuladas de duración.
 
 Todos los módulos comparten la protección por `actionGuard` a nivel de ruta frontend y, en backend, reglas de autorización en Spring Security; las operaciones de escritura sensibles se registran automáticamente en auditoría.
@@ -17,6 +18,7 @@ Todos los módulos comparten la protección por `actionGuard` a nivel de ruta fr
 | Parámetros | Catálogo global de configuración con tipado fuerte y validación de compatibilidad. |
 | Auditoría  | Registro inmutable de operaciones realizadas por usuarios y procesos del sistema.  |
 | Cluster    | Orquestación de alta disponibilidad, salud de nodos y exclusión mutua distribuida. |
+| Editor SQL | Pantalla para ejecutar DML contra la base de datos de la aplicación, con auditoría e histórico. |
 
 ## Modelo de entidades
 
@@ -25,6 +27,7 @@ Las entidades principales del módulo Administración se distribuyen por submód
 - **Seguridad:** `Usuario`, `Perfil`, `Acción`. Controlan identidad, asignación de roles y permisos funcionales.
 - **Parámetros:** `Parameter` (entidad de negocio), con código único, valor textual y tipado declarado.
 - **Auditoría:** `AuditLog` (append-only), con campos de trazabilidad de cada operación auditable.
+- **Editor SQL:** `SqlHistory` (histórico de ejecuciones por usuario, tabla `sql_history`).
 - **Cluster:** `ClusterTask`, `ClusterNode`, `ClusterBlock`, `ClusterJob`. Gestionan instancias, tareas clusterizadas y exclusión mutua distribuida.
 
 ```mermaid
@@ -114,12 +117,14 @@ Permisos principales del módulo:
 - **Parámetros:** `SYSTEM_PARAMETER_READ`, `SYSTEM_PARAMETER_WRITE`.
 - **Auditoría:** `SYSTEM_LOG_READ`.
 - **Cluster:** `CLUSTER_NODE_READ`, `CLUSTER_NODE_WRITE`, `CLUSTER_LOCK_READ`.
+- **Editor SQL:** `SQL_EDITOR_EXECUTE`.
 
 ## Navegación
 
 ```
 Administración > Auditoria
 Administración > Cluster
+Administración > Editor SQL
 Administración > Parametros
 Administración > Seguridad
 ```
@@ -132,6 +137,7 @@ Administración > Seguridad
 | [Parámetros](./parameters/parameters.md) | Pagina  |             |
 | [Auditoría](./audit/audit.md)            | Pagina  |             |
 | [Cluster](./cluster/cluster.md)          | Sección |             |
+| [Editor SQL](./sql-editor/sql-editor.md) | Pagina  | Ejecución controlada de SQL (DML) con histórico y auditoría. |
 
 ## Referencias
 
@@ -139,3 +145,4 @@ Administración > Seguridad
 - [Parámetros](parameters/parameters.md)
 - [Auditoría](audit/audit.md)
 - [Cluster](cluster/cluster.md)
+- [Editor SQL](sql-editor/sql-editor.md)

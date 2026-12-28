@@ -181,6 +181,7 @@ export class LayoutComponent implements OnInit {
           'SYSTEM_LOG_READ',
           'CLUSTER_NODE_READ', 'CLUSTER_NODE_WRITE',
           'CLUSTER_LOCK_READ',
+          'SQL_EDITOR_EXECUTE',
         ],
         children: [
           {
@@ -238,6 +239,12 @@ export class LayoutComponent implements OnInit {
                 actions: ['CLUSTER_LOCK_READ'],
               },
             ],
+          },
+          {
+            labelKey: 'menu.administration.sqlEditor',
+            icon: 'terminal',
+            route: '/administration/sql-editor',
+            actions: ['SQL_EDITOR_EXECUTE'],
           },
         ],
       },

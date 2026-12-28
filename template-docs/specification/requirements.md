@@ -46,3 +46,13 @@ Los requisitos del motor de informes declarativo (definición JSON con filtros, 
 - [Definición de informes](../02-functional/reports/report-definitions.md) (`RF-RDE-*` / `RNF-RDE-*`)
 
 Especificación de origen: [requirements](../../.kiro/specs/report-definition-engine/requirements.md) y [design](../../.kiro/specs/report-definition-engine/design.md).
+
+---
+
+# Requisitos Funcionales — Editor SQL
+
+Los requisitos del editor SQL de Administración (ejecución de DML con transacción única, límites de filas y tiempo, resultados en tabla o texto, auditoría, histórico por usuario y carga de ficheros `.sql`) se especifican en el documento funcional de la pantalla, donde se mantienen junto con su diseño y casos de prueba:
+
+- [Editor SQL](../02-functional/administration/sql-editor/sql-editor.md) (`RF-SQL-*` / `RNF-SQL-*`)
+
+Especificación de origen: [requirements](../../.kiro/specs/sql-editor/requirements.md) y [design](../../.kiro/specs/sql-editor/design.md).

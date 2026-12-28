@@ -469,7 +469,7 @@ describe('LayoutComponent', () => {
 
   it('should have correct navigation hierarchy for Administration', () => {
     const admin = component.computedNavItems().find((i) => i.labelKey === 'menu.administration')!;
-    expect(admin.children?.length).toBe(4); // Security, Parameters, Audit, Cluster
+    expect(admin.children?.length).toBe(5); // Security, Parameters, Audit, Cluster
 
     const security = admin.children?.[0];
     expect(security?.labelKey).toBe('menu.administration.security');

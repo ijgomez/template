@@ -36,6 +36,7 @@ Describe los distintos módulos funcionales de la aplicación.
     - [Acciones](02-functional/administration/security/actions.md)
   - [Parámetros](02-functional/administration/parameters/parameters.md)
   - [Auditoría](02-functional/administration/audit/audit.md)
+  - [Editor SQL](02-functional/administration/sql-editor/sql-editor.md)
   - [Cluster](02-functional/administration/cluster/cluster.md)
     - [Nodos del Cluster](02-functional/administration/cluster/cluster-nodes.md)
     - [Bloqueos del Cluster](02-functional/administration/cluster/cluster-blocks.md)

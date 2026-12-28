@@ -28,6 +28,12 @@ export const ADMINISTRATION_ROUTES: Routes = [
     data: { actions: ['CLUSTER_NODE_READ', 'CLUSTER_NODE_WRITE', 'CLUSTER_LOCK_READ'] },
   },
   {
+    path: 'sql-editor',
+    loadComponent: () => import('./pages/sql-editor/sql-editor.component').then((m) => m.SqlEditorComponent),
+    canActivate: [actionGuard],
+    data: { actions: ['SQL_EDITOR_EXECUTE'] },
+  },
+  {
     path: '',
     redirectTo: 'security',
     pathMatch: 'full',

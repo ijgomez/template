@@ -64,7 +64,8 @@
     "administration.audit": "Audit",
     "administration.cluster": "Cluster",
     "administration.cluster.nodes": "Nodes",
-    "administration.cluster.blocks": "Blocks"
+    "administration.cluster.blocks": "Blocks",
+    "administration.sqlEditor": "SQL editor"
   },
   "button": {
     "save": "Save",
@@ -358,6 +359,61 @@
     },
     "pagination": {
       "label": "Parameters pagination"
+    }
+  },
+  "sqlEditor": {
+    "title": "SQL Editor",
+    "running": "Running…",
+    "input": {
+      "label": "SQL script",
+      "placeholder": "Write one or more SELECT, INSERT, UPDATE or DELETE statements separated by \";\"",
+      "hint": "Press Ctrl+Enter (Cmd+Enter on macOS) to run."
+    },
+    "file": {
+      "load": "Load file",
+      "replaceTitle": "Replace content",
+      "replaceMessage": "The editor already contains SQL. Do you want to replace it with the file content?",
+      "error": {
+        "extension": "The file must have a .sql extension.",
+        "size": "The file exceeds the maximum allowed size of 1 MB.",
+        "length": "The file content exceeds the maximum of 100000 characters."
+      }
+    },
+    "history": {
+      "title": "History",
+      "empty": "There are no executions in the history.",
+      "load": "Load",
+      "run": "Run",
+      "delete": "Delete",
+      "loadAria": "Load query {{id}} into the editor",
+      "runAria": "Run query {{id}}",
+      "deleteAria": "Delete query {{id}} from the history",
+      "duration": "{{ms}} ms",
+      "status": {
+        "SUCCESS": "Successful",
+        "REJECTED": "Rejected",
+        "FAILED": "Failed"
+      },
+      "pagination": "History pagination"
+    },
+    "result": {
+      "caption": "Statement {{position}} result",
+      "rowCount": "{{count}} rows",
+      "duration": "{{ms}} ms",
+      "truncated": "Result truncated to {{maxRows}} rows.",
+      "noResults": "The query returned no rows.",
+      "updateTitle": "Execution result",
+      "statementType": "Statement type: {{type}}",
+      "affectedRows": "Affected rows: {{count}}"
+    },
+    "type": {
+      "QUERY": "Query",
+      "UPDATE": "Update"
+    },
+    "error": {
+      "title": "Execution error",
+      "statement": "Statement {{position}}: {{statement}}",
+      "rolledBack": "The transaction was rolled back; no changes were applied."
     }
   },
   "audit": {

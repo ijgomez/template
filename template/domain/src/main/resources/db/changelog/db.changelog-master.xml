@@ -57,6 +57,7 @@
     <include file="migrations/v2.0.0/20261129-create-report-category-table.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v2.0.0/20261201-add-parameter-editable.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v2.0.0/20261202-create-report-definition-table.xml" relativeToChangelogFile="true"/>
+    <include file="migrations/v2.0.0/20261228-create-sql-history-table.xml" relativeToChangelogFile="true"/>
 
     <!-- Semilla común (sin contexto: se aplica en todos los entornos) -->
     <include file="data/v1.0.0/20250115-seed-actions.xml" relativeToChangelogFile="true"/>

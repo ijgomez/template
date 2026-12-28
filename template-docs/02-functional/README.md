@@ -41,6 +41,7 @@ Para la documentación técnica transversal (layout, navegación, seguridad back
     │   └── actions.md          Catálogo de acciones (permisos)
     ├── parameters/parameters.md  Parámetros globales
     ├── audit/audit.md          Registro de auditoría
+    ├── sql-editor/sql-editor.md  Editor SQL
     └── cluster/                Cluster (alta disponibilidad)
         ├── cluster.md          Índice de cluster
         ├── cluster-nodes.md    Nodos del cluster
@@ -116,6 +117,12 @@ Pantallas y dominios reservados a operadores y administradores.
 | Documento                                  | Descripción                                                                                               |
 |--------------------------------------------|-----------------------------------------------------------------------------------------------------------|
 | [Auditoría](administration/audit/audit.md) | Consulta y exportación del registro de auditoría del sistema; de solo lectura desde la interfaz y la API. |
+
+#### Editor SQL
+
+| Documento | Descripción |
+|-----------|-------------|
+| [Editor SQL](administration/sql-editor/sql-editor.md) | Ejecución controlada de sentencias DML con transacción única, límites de filas y tiempo, auditoría e histórico por usuario. |
 
 #### Cluster
 

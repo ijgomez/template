@@ -54,3 +54,8 @@
 - **Popup de resultados**: Desplegable anclado al buscador global que muestra las coincidencias agrupadas por tipo de entidad (con contador y acción *Ver todos*) y los estados de carga, vacío y error.
 - **Degradación elegante**: Comportamiento por el que, si falla la consulta de una entidad, se siguen mostrando los resultados de las demás y el grupo afectado indica el error, sin romper el conjunto.
 - **Combobox ARIA**: Patrón de accesibilidad para un campo con lista desplegable de opciones (`role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, popup `role="listbox"` y opciones `role="option"`), usado por el buscador global.
+- **Editor SQL**: Pantalla de Administración (`/administration/sql-editor`) para ejecutar sentencias DML contra la base de datos de la aplicación. Ver [Editor SQL](../02-functional/administration/sql-editor/sql-editor.md) y la spec [sql-editor](../../.kiro/specs/sql-editor/requirements.md).
+- **SQL_EDITOR_EXECUTE**: Acción que autoriza usar el Editor SQL y su histórico; solo se asigna a administradores de confianza.
+- **SqlEditorService**: Servicio del backend (`core`) que separa, valida y ejecuta los scripts del Editor SQL y registra auditoría e histórico en cada ejecución (correcta, rechazada o fallida).
+- **Sentencia prohibida**: Sentencia que no es `SELECT`, `INSERT`, `UPDATE` ni `DELETE`, o que contiene `INTO`, `FOR UPDATE`, `RETURNING` o no puede analizarse; provoca el rechazo de todo el script.
+- **SqlHistory**: Entidad (tabla `sql_history`) con el histórico de ejecuciones del Editor SQL por usuario: SQL, estado (`SUCCESS`, `REJECTED`, `FAILED`), duración y fecha. No contiene filas devueltas.

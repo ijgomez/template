@@ -108,6 +108,15 @@
             <artifactId>postgresql</artifactId>
             <scope>test</scope>
         </dependency>
+        <!--
+            Testing: Bean Validation provider. En producción lo aporta webapp; el IT del
+            editor SQL arranca un contexto mínimo que enlaza SqlEditorProperties (@Validated).
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

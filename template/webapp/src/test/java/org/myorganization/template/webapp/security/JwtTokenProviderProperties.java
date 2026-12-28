@@ -32,7 +32,8 @@ class JwtTokenProviderProperties {
             "SYSTEM_LOG_READ",
             "CLUSTER_NODE_READ",
             "CLUSTER_NODE_WRITE",
-            "CLUSTER_LOCK_READ"
+            "CLUSTER_LOCK_READ",
+            "SQL_EDITOR_EXECUTE"
     );
 
     private final JwtTokenProvider jwtTokenProvider =

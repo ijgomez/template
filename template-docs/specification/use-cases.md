@@ -48,3 +48,32 @@
   - Error de ejecución: mensaje genérico, sin detalle SQL.
 - **Postcondición:** el usuario ve o descarga los datos; la ejecución queda registrada en el log `report.execution`.
 - **Documentación:** [Definición de informes](../02-functional/reports/report-definitions.md) y [Informes](../02-functional/reports/reports.md).
+
+## UC-SQL-01: Ejecutar SQL y consultar el resultado
+
+- **Actor:** administrador con `SQL_EDITOR_EXECUTE`.
+- **Precondición:** sesión iniciada.
+- **Flujo principal:**
+  1. El administrador abre *Administración > Editor SQL*, escribe o carga un script y pulsa *Ejecutar*.
+  2. El sistema separa y valida las sentencias y las ejecuta en una única transacción.
+  3. El sistema muestra una tabla por cada `SELECT` y un área de texto con las filas afectadas por cada `INSERT`, `UPDATE` o `DELETE`.
+  4. El sistema registra la ejecución en la auditoría y en el histórico del usuario.
+- **Flujos alternativos:**
+  - Sentencia prohibida (DDL, `SELECT ... INTO`, `RETURNING`, no analizable): se rechaza todo el script sin ejecutar nada (400).
+  - Fallo o tiempo agotado: se revierte la transacción y se muestra el error con la sentencia que falló.
+  - Más filas que el límite: el resultado se muestra truncado con un aviso.
+- **Postcondición:** los cambios quedan confirmados solo si todas las sentencias terminaron bien; la ejecución consta en auditoría e histórico en cualquier caso.
+- **Documentación:** [Editor SQL](../02-functional/administration/sql-editor/sql-editor.md).
+
+## UC-SQL-02: Reutilizar una ejecución anterior o un fichero SQL
+
+- **Actor:** administrador con `SQL_EDITOR_EXECUTE`.
+- **Precondición:** existe una entrada en el histórico propio o un fichero `.sql` de hasta 1 MB.
+- **Flujo principal:**
+  1. El administrador elige *Cargar* o *Ejecutar* en una entrada del histórico, o *Cargar fichero*.
+  2. El sistema vuelca el SQL en el campo (pidiendo confirmación si ya había texto) y, solo en *Ejecutar*, lo ejecuta como una ejecución nueva.
+- **Flujos alternativos:**
+  - Fichero sin extensión `.sql`, demasiado grande o con más de 100000 caracteres: se rechaza con un mensaje.
+  - *Eliminar* borra la entrada propia del histórico sin alterar la auditoría.
+- **Postcondición:** el campo contiene el SQL elegido; el fichero no se envía al backend hasta pulsar *Ejecutar*.
+- **Documentación:** [Editor SQL](../02-functional/administration/sql-editor/sql-editor.md).

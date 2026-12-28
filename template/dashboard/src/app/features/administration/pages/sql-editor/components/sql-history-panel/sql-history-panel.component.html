@@ -1,0 +1,68 @@
+<section class="card" data-testid="sql-history-panel" [attr.aria-label]="'sqlEditor.history.title' | translate">
+  <div class="card-header">
+    <h2 class="h6 mb-0">{{ 'sqlEditor.history.title' | translate }}</h2>
+  </div>
+
+  @if (entries().length === 0 && !isLoading()) {
+    <p class="card-body text-muted mb-0" data-testid="sql-history-empty">
+      {{ 'sqlEditor.history.empty' | translate }}
+    </p>
+  } @else {
+    <ul class="list-group list-group-flush" [attr.aria-busy]="isLoading()">
+      @for (entry of entries(); track entry.id) {
+        <li class="list-group-item" [attr.data-testid]="'sql-history-item-' + entry.id">
+          <div class="d-flex flex-wrap justify-content-between gap-2 small text-muted mb-1">
+            <span>{{ entry.createdAt | localDate }}</span>
+            <span>
+              {{ 'sqlEditor.history.status.' + entry.status | translate }}
+              &middot; {{ 'sqlEditor.history.duration' | translate: { ms: entry.durationMs } }}
+            </span>
+          </div>
+          <pre class="mb-2 small text-break text-wrap overflow-hidden">{{ entry.sqlText }}</pre>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+                    [attr.data-testid]="'sql-history-load-' + entry.id"
+                    [attr.aria-label]="'sqlEditor.history.loadAria' | translate: { id: entry.id }"
+                    (click)="onLoad(entry)">
+              <i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i>{{ 'sqlEditor.history.load' | translate }}
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                    [attr.data-testid]="'sql-history-run-' + entry.id"
+                    [attr.aria-label]="'sqlEditor.history.runAria' | translate: { id: entry.id }"
+                    (click)="onRun(entry)">
+              <i class="bi bi-play-fill me-1" aria-hidden="true"></i>{{ 'sqlEditor.history.run' | translate }}
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm"
+                    [attr.data-testid]="'sql-history-delete-' + entry.id"
+                    [attr.aria-label]="'sqlEditor.history.deleteAria' | translate: { id: entry.id }"
+                    (click)="onDelete(entry)">
+              <i class="bi bi-trash me-1" aria-hidden="true"></i>{{ 'sqlEditor.history.delete' | translate }}
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (totalPages() > 1) {
+    <nav class="card-footer" [attr.aria-label]="'sqlEditor.history.pagination' | translate">
+      <ul class="pagination pagination-sm mb-0 justify-content-center">
+        <li class="page-item" [class.disabled]="!hasPrevious()">
+          <button type="button" class="page-link" data-testid="sql-history-prev"
+                  [disabled]="!hasPrevious()"
+                  [attr.aria-label]="'common.pagination.previous' | translate"
+                  (click)="previous()">&laquo;</button>
+        </li>
+        <li class="page-item disabled">
+          <span class="page-link">{{ currentPage() + 1 }} / {{ totalPages() }}</span>
+        </li>
+        <li class="page-item" [class.disabled]="!hasNext()">
+          <button type="button" class="page-link" data-testid="sql-history-next"
+                  [disabled]="!hasNext()"
+                  [attr.aria-label]="'common.pagination.next' | translate"
+                  (click)="next()">&raquo;</button>
+        </li>
+      </ul>
+    </nav>
+  }
+</section>

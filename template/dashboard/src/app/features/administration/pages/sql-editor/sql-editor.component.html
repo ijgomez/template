@@ -1,0 +1,81 @@
+<h1 class="h3 mb-4">{{ 'sqlEditor.title' | translate }}</h1>
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <label for="sql-editor-input" class="form-label">{{ 'sqlEditor.input.label' | translate }}</label>
+    <textarea id="sql-editor-input" class="form-control font-monospace" rows="12"
+              spellcheck="false" autocomplete="off"
+              data-testid="sql-editor-input"
+              [attr.aria-describedby]="'sql-editor-hint'"
+              [placeholder]="'sqlEditor.input.placeholder' | translate"
+              [value]="sql()"
+              (input)="onInput($event)"
+              (keydown)="onKeydown($event)"></textarea>
+    <div id="sql-editor-hint" class="form-text">{{ 'sqlEditor.input.hint' | translate }}</div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+      <button type="button" class="btn btn-primary btn-sm" data-testid="sql-editor-execute"
+              [disabled]="!canExecute()" (click)="execute()">
+        <i class="bi bi-play-fill me-1" aria-hidden="true"></i>{{ 'button.execute' | translate }}
+      </button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-testid="sql-editor-clear"
+              (click)="clear()">
+        <i class="bi bi-eraser me-1" aria-hidden="true"></i>{{ 'button.clear' | translate }}
+      </button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-testid="sql-editor-load-file"
+              (click)="openFilePicker()">
+        <i class="bi bi-upload me-1" aria-hidden="true"></i>{{ 'sqlEditor.file.load' | translate }}
+      </button>
+      <input #fileInput type="file" accept=".sql" class="d-none" tabindex="-1" aria-hidden="true"
+             data-testid="sql-editor-file-input" (change)="onFileSelected($event)">
+      @if (running()) {
+        <span class="d-inline-flex align-items-center text-muted" data-testid="sql-editor-progress">
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          {{ 'sqlEditor.running' | translate }}
+        </span>
+      }
+    </div>
+
+    @if (fileError(); as fileErr) {
+      <div class="alert alert-danger py-2 mt-3" role="alert" data-testid="sql-editor-file-error">
+        {{ 'sqlEditor.file.error.' + fileErr | translate }}
+      </div>
+    }
+
+    <div class="mt-4" aria-live="polite" data-testid="sql-editor-results"
+         [attr.aria-busy]="running()">
+      @for (result of results(); track result.position) {
+        @if (result.type === 'QUERY') {
+          <div class="table-responsive">
+            <tp-sql-result-table [result]="result" />
+          </div>
+        } @else {
+          <tp-sql-result-text [result]="result" [rolledBack]="result.rolledBack" />
+        }
+      }
+      @if (statementError(); as stmtError) {
+        <tp-sql-result-text [error]="stmtError" [rolledBack]="rolledBack()" />
+      }
+      @if (error(); as message) {
+        <tp-sql-result-text [message]="message" [rolledBack]="true" />
+      }
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <app-sql-history-panel (load)="loadFromHistory($event)" (run)="runFromHistory($event)" />
+  </div>
+</div>
+
+@if (pendingFileContent() !== null) {
+  <tp-modal [title]="'sqlEditor.file.replaceTitle' | translate" titleId="sqlEditorReplaceTitle"
+            testId="sql-editor-replace-modal" (closed)="cancelReplace()">
+    <p>{{ 'sqlEditor.file.replaceMessage' | translate }}</p>
+    <div class="modal-footer" tpModalFooter>
+      <button type="button" class="btn btn-outline-secondary" data-testid="sql-editor-replace-cancel"
+              (click)="cancelReplace()">{{ 'button.cancel' | translate }}</button>
+      <button type="button" class="btn btn-primary" data-testid="sql-editor-replace-confirm"
+              (click)="confirmReplace()">{{ 'button.confirm' | translate }}</button>
+    </div>
+  </tp-modal>
+}
