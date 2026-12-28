@@ -13,7 +13,7 @@
             </not>
         </preConditions>
 
-<comment>Creación de la tabla de nodos del clúster</comment>
+<comment>Creación de la tabla de nodos del clúster (incluye procesadores, espacio en disco y propiedades de JVM/entorno)</comment>
 
         <createTable schemaName="${schemaName}" tablespace="${tablespaceData}" tableName="cluster_node">
             <column name="id" type="BIGINT">
@@ -34,6 +34,12 @@
             <column name="used_memory" type="BIGINT"/>
             <column name="free_memory" type="BIGINT"/>
             <column name="total_memory" type="BIGINT"/>
+            <column name="processors" type="INTEGER"/>
+            <column name="fs_total_space" type="BIGINT"/>
+            <column name="fs_free_space" type="BIGINT"/>
+            <column name="fs_usable_space" type="BIGINT"/>
+            <column name="jvm_properties" type="TEXT"/>
+            <column name="environment_properties" type="TEXT"/>
             <column name="started_at" type="TIMESTAMP WITH TIME ZONE">
                 <constraints nullable="false"/>
             </column>

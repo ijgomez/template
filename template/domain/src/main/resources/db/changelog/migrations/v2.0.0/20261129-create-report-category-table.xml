@@ -53,4 +53,28 @@
             </delete>
         </rollback>
     </changeSet>
+    <changeSet id="20261130-add-report-category-fk" author="template" labels="v2.0.0">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists schemaName="${schemaName}" tableName="report" columnName="category_fk"/>
+            </not>
+        </preConditions>
+        <comment>Añade la categoría (obligatoria) a los informes. La tabla report está vacía en este punto: las semillas de informes se aplican después.</comment>
+        <addColumn schemaName="${schemaName}" tableName="report">
+            <column name="category_fk" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addForeignKeyConstraint baseTableSchemaName="${schemaName}" referencedTableSchemaName="${schemaName}"
+                                 baseTableName="report" baseColumnNames="category_fk"
+                                 referencedTableName="report_category" referencedColumnNames="id"
+                                 constraintName="report_report_category_FK"/>
+        <createIndex schemaName="${schemaName}" tablespace="${tablespaceIndex}" tableName="report"
+                     indexName="report_category_fk_IDX">
+            <column name="category_fk"/>
+        </createIndex>
+        <rollback>
+            <dropColumn schemaName="${schemaName}" tableName="report" columnName="category_fk"/>
+        </rollback>
+    </changeSet>
 </databaseChangeLog>

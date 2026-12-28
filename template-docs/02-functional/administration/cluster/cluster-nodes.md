@@ -562,7 +562,7 @@ El controlador delega la designación en `ClusterNodeService.setMaster(id)`: el 
 
 ### 3.10. Información extendida: columnas y migración Liquibase
 
-Fichero: `template/domain/src/main/resources/db/changelog/migrations/v1.0.0/20250112-add-cluster-node-extended-info.xml`, incluido en `db.changelog-master.xml` justo después de `20250112-create-cluster-node-table.xml`. No se modifica la semilla `20250118-seed-local-cluster-node.xml`: el nodo local se rellena en el siguiente arranque.
+Las columnas se crean en `template/domain/src/main/resources/db/changelog/migrations/v1.0.0/20250112-create-cluster-node-table.xml` (changelog compactado: ya no existe un changeset `add` aparte). No se modifica la semilla `20250118-seed-local-cluster-node.xml`: el nodo local se rellena en el siguiente arranque.
 
 | Columna                  | Tipo      | Nulo | Defecto | Campo de entidad        |
 |--------------------------|-----------|------|---------|-------------------------|

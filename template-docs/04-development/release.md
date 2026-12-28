@@ -352,15 +352,14 @@ Los changesets están en `template/domain/src/main/resources/db/changelog/` y se
 | Changeset                                         | Carpeta                | Contenido                                                                 |
 |---------------------------------------------------|------------------------|---------------------------------------------------------------------------|
 | `20261125-create-profile2report-table`            | `migrations/v2.0.0`    | Crea la tabla `profile2report` (clave única perfil-informe y FKs)         |
-| `20261126-migrate-user2report-to-profile2report`  | `migrations/v2.0.0`    | Copia a `profile2report` los pares perfil-informe distintos de `user2report` |
-| `20261127-drop-user2report-table`                 | `migrations/v2.0.0`    | Elimina la tabla `user2report`                                            |
+| `20261127-drop-user2report-table`                 | `migrations/v2.0.0`    | Elimina la tabla `user2report` (mismo fichero que el anterior; no migra datos, el changelog está compactado) |
 | `20261128-seed-local-profile-admin-reports`       | `data/v2.0.0`          | Semilla del contexto `local`: asocia todos los informes sembrados al perfil Administrador |
 
 Notas:
 
 - La semilla `20261128` sólo se incluye en `db.changelog-local.xml` (contexto `local`). No se aplica en `dist`.
 - Con Liquibase desactivado en `dist`, hay que regenerar el SQL con `template-dist/linux/generate-sql.sh` (o `generate-sql.bat`) y aplicarlo en la base de datos de destino antes de desplegar el WAR.
-- El borrado de `user2report` es destructivo. Hacer copia de seguridad de la base de datos antes de migrar. El `rollback` del changeset recrea la tabla vacía, sin restaurar sus datos.
+- El changelog se compactó sin migración de datos de `user2report`: solo es válido para bases de datos nuevas o recreadas. El borrado de `user2report` es destructivo. Hacer copia de seguridad de la base de datos antes de migrar. El `rollback` del changeset recrea la tabla vacía, sin restaurar sus datos.
 
 ### Impacto en los datos
 

@@ -41,7 +41,6 @@
     <!-- Cluster tables (ordered by FK dependencies) -->
     <include file="migrations/v1.0.0/20250111-create-cluster-task-table.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v1.0.0/20250112-create-cluster-node-table.xml" relativeToChangelogFile="true"/>
-    <include file="migrations/v1.0.0/20250112-add-cluster-node-extended-info.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v1.0.0/20250113-create-cluster-block-table.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v1.0.0/20250114-create-cluster-job-table.xml" relativeToChangelogFile="true"/>
 
@@ -52,15 +51,10 @@
     <include file="data/v1.0.0/20250114-seed-cluster-task.xml" relativeToChangelogFile="true"/>
 
     <!-- v2.0.0 - Schema migrations -->
-    <include file="migrations/v2.0.0/20260817-users-nullable-optional-fields.xml" relativeToChangelogFile="true"/>
-    <include file="migrations/v2.0.0/20261028-add-user-login-lock-fields.xml" relativeToChangelogFile="true"/>
-    <include file="migrations/v2.0.0/20261101-add-user-locked-flag.xml" relativeToChangelogFile="true"/>
+    <include file="migrations/v2.0.0/20260817-alter-users-table.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v2.0.0/20261124-add-cluster-node-filesystem.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v2.0.0/20261125-create-profile2report-table.xml" relativeToChangelogFile="true"/>
-    <include file="migrations/v2.0.0/20261126-migrate-user2report-to-profile2report.xml" relativeToChangelogFile="true"/>
-    <include file="migrations/v2.0.0/20261127-drop-user2report-table.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v2.0.0/20261129-create-report-category-table.xml" relativeToChangelogFile="true"/>
-    <include file="migrations/v2.0.0/20261130-add-report-category-fk.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v2.0.0/20261201-add-parameter-editable.xml" relativeToChangelogFile="true"/>
     <include file="migrations/v2.0.0/20261202-create-report-definition-table.xml" relativeToChangelogFile="true"/>
 
@@ -68,10 +62,7 @@
     <include file="data/v1.0.0/20250115-seed-actions.xml" relativeToChangelogFile="true"/>
 
     <!-- v2.0.0 - Seed data -->
-    <include file="data/v2.0.0/20261027-seed-action-write.xml" relativeToChangelogFile="true"/>
-    <include file="data/v2.0.0/20261102-seed-grant-actions.xml" relativeToChangelogFile="true"/>
-    <include file="data/v2.0.0/20261106-seed-report-read-action.xml" relativeToChangelogFile="true"/>
-    <include file="data/v2.0.0/20261203-seed-report-definition-write-action.xml" relativeToChangelogFile="true"/>
+    <include file="data/v2.0.0/20261027-seed-actions.xml" relativeToChangelogFile="true"/>
 
     <!--
         Las semillas de desarrollo local (data/v1.0.0/202501*-seed-local-*.xml) NO

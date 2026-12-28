@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        Acciones añadidas tras el catálogo base (20250115-seed-actions).
+        Los perfiles semilla locales reciben todas las acciones mediante
+        'INSERT INTO profile2action SELECT ... FROM action' (db.changelog-local.xml
+        incluye este fichero antes), por lo que no necesitan concesiones adicionales.
+    -->
+    <changeSet id="20261027-seed-action-write" author="template" labels="v2.0.0">
+        <comment>Acción ACTION_WRITE para editar el catálogo de acciones (SEC-02)</comment>
+        <insert tableName="action">
+            <column name="id" valueSequenceNext="action_seq"/>
+            <column name="code" value="ACTION_WRITE"/>
+            <column name="type" value="WRITE"/>
+            <column name="name" value="Administración > Seguridad > Acciones"/>
+            <column name="description" value="Editar acciones del sistema"/>
+        </insert>
+        <rollback>
+            <delete tableName="action">
+                <where>code = 'ACTION_WRITE'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="20261102-seed-grant-actions" author="template" labels="v2.0.0">
+        <comment>Acciones de concesión de permisos PROFILE_GRANT y USER_GRANT (SEC-07)</comment>
+        <insert tableName="action">
+            <column name="id" valueSequenceNext="action_seq"/>
+            <column name="code" value="PROFILE_GRANT"/>
+            <column name="type" value="WRITE"/>
+            <column name="name" value="Administración > Seguridad > Perfiles"/>
+            <column name="description" value="Conceder o revocar acciones de un perfil"/>
+        </insert>
+        <insert tableName="action">
+            <column name="id" valueSequenceNext="action_seq"/>
+            <column name="code" value="USER_GRANT"/>
+            <column name="type" value="WRITE"/>
+            <column name="name" value="Administración > Seguridad > Usuarios"/>
+            <column name="description" value="Asignar o cambiar el perfil de un usuario"/>
+        </insert>
+        <rollback>
+            <delete tableName="action">
+                <where>code IN ('PROFILE_GRANT', 'USER_GRANT')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="20261106-seed-report-read-action" author="template" labels="v2.0.0">
+        <comment>Acción REPORT_READ para acceder al catálogo de informes (SEC-08)</comment>
+        <insert tableName="action">
+            <column name="id" valueSequenceNext="action_seq"/>
+            <column name="code" value="REPORT_READ"/>
+            <column name="type" value="READ"/>
+            <column name="name" value="Informes"/>
+            <column name="description" value="Acceder al catálogo de informes (menú y definición de filtros)"/>
+        </insert>
+        <rollback>
+            <delete tableName="action">
+                <where>code = 'REPORT_READ'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="20261203-seed-report-definition-write-action" author="template" labels="v2.0.0">
+        <comment>Acción REPORT_DEFINITION_WRITE para administrar definiciones de informes (RF-6.1)</comment>
+        <insert tableName="action">
+            <column name="id" valueSequenceNext="action_seq"/>
+            <column name="code" value="REPORT_DEFINITION_WRITE"/>
+            <column name="type" value="WRITE"/>
+            <column name="name" value="Informes"/>
+            <column name="description" value="Leer, guardar y probar la definición de informes"/>
+        </insert>
+        <rollback>
+            <delete tableName="action">
+                <where>code = 'REPORT_DEFINITION_WRITE'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>
