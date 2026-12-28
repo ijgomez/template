@@ -110,4 +110,23 @@
         </dependency>
     </dependencies>
 
+    <build>
+        <plugins>
+            <!--
+                JaCoCo: JSqlParser (CCJSqlParserTokenManager, generada por JavaCC) tiene
+                un método que supera los 64 KB de bytecode y JaCoCo no puede instrumentarla
+                (MethodTooLargeException). Es código de terceros: se excluye del agente.
+            -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>net/sf/jsqlparser/**</exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
 </project>

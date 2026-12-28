@@ -348,6 +348,8 @@
                         <exclude>**/criteria/**</exclude>
                         <exclude>**/enums/**</exclude>
                         <exclude>**/exception/**</exclude>
+                        <!-- JSqlParser (terceros): clase generada demasiado grande para instrumentar -->
+                        <exclude>net/sf/jsqlparser/**</exclude>
                         <!-- DTO de request sin lógica propio de webapp -->
                         <exclude>**/webapp/controller/SetMasterRequest.class</exclude>
                         <!-- Entities JPA planas (se conservan BaseEntity y las *PK) -->
