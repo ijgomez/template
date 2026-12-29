@@ -4,7 +4,7 @@ Información de referencia sobre versiones, tecnologías y comandos habituales d
 
 ## Stack Tecnológico
 
-- **Backend:** Java 21 LTS, Spring Boot 4.1.1, Spring Data JPA, Spring Security, Liquibase, MapStruct, Lombok.
+- **Backend:** Java 21 LTS, Spring Boot 4.2.1, Spring Data JPA, Spring Security, Liquibase, MapStruct, Lombok.
 - **Frontend:** Angular 19+, TypeScript, RxJS, Bootstrap / Angular Material.
 - **Base de datos:** PostgreSQL.
 - **Testing:** JUnit 5, Mockito, AssertJ, Testcontainers, Playwright.

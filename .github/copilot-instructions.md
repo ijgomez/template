@@ -30,7 +30,7 @@ Cuando el cambio afecte a Java, Angular o testing, usar la documentación técni
 
 - La estructura del proyecto es modular: `commons`, `cluster`, `domain`, `core`, `webapp`, `ws`, `dashboard`.
 - Las capas deben permanecer aisladas; no introducir lógica de negocio en la UI ni en la capa de presentación.
-- En backend, seguir las convenciones Java 21 + Spring Boot 4.1.1: packages funcionales, servicios con `@Service`, repositorios con sufijo `Repository`, DTOs con nombres esperados y validaciones con Bean Validation.
+- En backend, seguir las convenciones Java 21 + Spring Boot 4.2.1: packages funcionales, servicios con `@Service`, repositorios con sufijo `Repository`, DTOs con nombres esperados y validaciones con Bean Validation.
 - En frontend, seguir Angular 22 con TypeScript strict mode: componentes con una única responsabilidad, servicios para acceso a datos, y reutilizar componentes compartidos antes de crear nuevos.
 - Si hay un flujo crítico o una regla de negocio, cubrirlo con pruebas del módulo afectado antes de cerrar el cambio.
 

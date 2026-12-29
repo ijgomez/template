@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## Propósito
-Este repositorio usa una arquitectura modular con Java 21, Spring Boot 4.1.1 y Angular. Las reglas de este fichero aplican a cualquier agente o asistente que opere sobre el proyecto.
+Este repositorio usa una arquitectura modular con Java 21, Spring Boot 4.2.1 y Angular. Las reglas de este fichero aplican a cualquier agente o asistente que opere sobre el proyecto.
 
 ## Estructura principal
 - `template/`: proyecto padre y agregador Maven.
