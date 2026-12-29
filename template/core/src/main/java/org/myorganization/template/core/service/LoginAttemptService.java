@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -29,16 +28,21 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class LoginAttemptService {
 
     private final UserRepository userRepository;
 
-    @Value("${template.auth.login-attempts.max-attempts:5}")
     private final int maxAttempts;
 
-    @Value("${template.auth.login-attempts.lockout-minutes:15}")
     private final long lockoutMinutes;
+
+    public LoginAttemptService(UserRepository userRepository,
+            @Value("${template.auth.login-attempts.max-attempts:5}") int maxAttempts,
+            @Value("${template.auth.login-attempts.lockout-minutes:15}") long lockoutMinutes) {
+        this.userRepository = userRepository;
+        this.maxAttempts = maxAttempts;
+        this.lockoutMinutes = lockoutMinutes;
+    }
 
     /**
      * Indicates whether the given account is locked at this moment, either by an

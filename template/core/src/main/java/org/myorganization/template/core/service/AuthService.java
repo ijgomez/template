@@ -25,7 +25,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -36,7 +35,6 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class AuthService {
 
     private final UserRepository userRepository;
@@ -46,8 +44,23 @@ public class AuthService {
     private final TokenProvider tokenProvider;
     private final AuditService auditService;
 
-    @Value("${template.jwt.refresh-token-expiration:604800000}")
     private final long refreshTokenExpiration;
+
+    public AuthService(UserRepository userRepository,
+            RefreshTokenRepository refreshTokenRepository,
+            AuthenticationManager authenticationManager,
+            LoginAttemptService loginAttemptService,
+            TokenProvider tokenProvider,
+            AuditService auditService,
+            @Value("${template.jwt.refresh-token-expiration:604800000}") long refreshTokenExpiration) {
+        this.userRepository = userRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
+        this.authenticationManager = authenticationManager;
+        this.loginAttemptService = loginAttemptService;
+        this.tokenProvider = tokenProvider;
+        this.auditService = auditService;
+        this.refreshTokenExpiration = refreshTokenExpiration;
+    }
 
     /**
      * Authenticates a user with the provided credentials.

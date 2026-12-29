@@ -12,26 +12,33 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.RequiredArgsConstructor;
 
 /**
  * REST controller implementation of {@link AuthController}.
  */
 @RestController
-@RequiredArgsConstructor
 public class AuthControllerImpl implements AuthController {
 
     private final AuthService authService;
-    @Value("${template.auth.cookie.name:refresh-token}")
     private final String cookieName;
-    @Value("${template.auth.cookie.path:/template/api/v1/auth}")
     private final String cookiePath;
-    @Value("${template.auth.cookie.max-age-seconds:604800}")
     private final long cookieMaxAge;
-    @Value("${template.auth.cookie.secure:true}")
     private final boolean cookieSecure;
-    @Value("${template.auth.cookie.same-site:Strict}")
     private final String cookieSameSite;
+
+    public AuthControllerImpl(AuthService authService,
+            @Value("${template.auth.cookie.name:refresh-token}") String cookieName,
+            @Value("${template.auth.cookie.path:/template/api/v1/auth}") String cookiePath,
+            @Value("${template.auth.cookie.max-age-seconds:604800}") long cookieMaxAge,
+            @Value("${template.auth.cookie.secure:true}") boolean cookieSecure,
+            @Value("${template.auth.cookie.same-site:Strict}") String cookieSameSite) {
+        this.authService = authService;
+        this.cookieName = cookieName;
+        this.cookiePath = cookiePath;
+        this.cookieMaxAge = cookieMaxAge;
+        this.cookieSecure = cookieSecure;
+        this.cookieSameSite = cookieSameSite;
+    }
 
 
     @Override
