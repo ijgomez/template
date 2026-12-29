@@ -2,6 +2,8 @@ package org.myorganization.template.webapp.controller;
 
 import java.util.Set;
 
+import org.myorganization.template.webapp.security.AuthenticatedUser;
+import org.myorganization.template.core.helper.csv.CsvContext;
 import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.ActionService;
 import org.myorganization.template.domain.criteria.ActionCriteria;
@@ -43,6 +45,7 @@ public class ActionControllerImpl implements ActionController {
             Pageable pageable) {
 
         ActionCriteria criteria = new ActionCriteria(code, name, type);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
 
         criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
         Page<ActionDTO> result = actionService.findByCriteria(criteria);
@@ -56,6 +59,7 @@ public class ActionControllerImpl implements ActionController {
             ActionType type) {
 
         ActionCriteria criteria = new ActionCriteria(code, name, type);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
         long total = actionService.countByCriteria(criteria);
         return ResponseEntity.ok(total);
     }
@@ -86,4 +90,16 @@ public class ActionControllerImpl implements ActionController {
         return ResponseEntity.noContent().build();
     }
 
+    @Override
+    public ResponseEntity<byte[]> export(
+            String code,
+            String name,
+            ActionType type,
+            Pageable pageable,
+            CsvContext ctx) {
+        ActionCriteria criteria = new ActionCriteria(code, name, type);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+        return CsvResponse.of(actionService.exportCsv(criteria, ctx), "actions");
+    }
 }

@@ -57,7 +57,8 @@ class ReportServiceTest {
                 org.mockito.Mockito.mock(org.myorganization.template.core.repository.ReportDefinitionRepository.class),
                 org.mockito.Mockito.mock(ReportDefinitionValidator.class),
                 org.mockito.Mockito.mock(ReportParameterConverter.class),
-                org.mockito.Mockito.mock(ReportQueryExecutor.class));
+                org.mockito.Mockito.mock(ReportQueryExecutor.class),
+                new org.myorganization.template.core.config.ReportProperties());
     }
 
     @Test

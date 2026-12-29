@@ -46,14 +46,16 @@ describe('ConfigurationListComponent (template)', () => {
   const interfaceService = {
     findAllConfigurations: (..._a: unknown[]): Observable<unknown> => of([config, otherConfig, errorConfig]),
     findConfigurationById: (..._a: unknown[]): Observable<unknown> => of(config),
+    exportConfigurationsCsv: (..._a: unknown[]): Observable<unknown> => of(new Blob(['x'])),
   };
   const notificationService = {
     showProgress: (..._a: unknown[]) => 'ntf-1',
     updateToSuccess: (..._a: unknown[]) => undefined,
     updateToError: (..._a: unknown[]) => undefined,
     dismiss: (..._a: unknown[]) => undefined,
+    showError: (..._a: unknown[]) => 'e',
   };
-  const csvExportService = { export: (..._a: unknown[]) => undefined };
+  const csvExportService = { exportOptions: (..._a: unknown[]) => ({ lang: 'en', timeZone: 'UTC' }), download: (..._a: unknown[]) => undefined };
   const dateService = { toLocalString: (v: string) => `local:${v}`, toLocal: (v: string) => `local:${v}` };
 
   const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
@@ -176,7 +178,7 @@ describe('ConfigurationListComponent (template)', () => {
   describe('export', () => {
     it('should export the configurations from the toolbar button', async () => {
       await render();
-      const spy = vi.spyOn(csvExportService, 'export');
+      const spy = vi.spyOn(interfaceService, 'exportConfigurationsCsv');
 
       byTestId('btn-export')!.click();
 

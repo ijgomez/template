@@ -1,5 +1,8 @@
 package org.myorganization.template.core.service;
 
+import org.myorganization.template.core.helper.csv.CsvColumn;
+import java.util.List;
+
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 
@@ -124,6 +127,18 @@ public class AuditService extends AbstractCriteriaService<AuditLog, AuditLogDTO,
         }
 
         return spec;
+    }
+
+    @Override
+    protected List<CsvColumn<AuditLogDTO>> csvColumns() {
+        return List.of(
+                CsvColumn.of("audit.timestamp", AuditLogDTO::timestamp),
+                CsvColumn.of("audit.username", AuditLogDTO::username),
+                CsvColumn.of("audit.operationType", AuditLogDTO::operationType),
+                CsvColumn.of("audit.section", AuditLogDTO::section),
+                CsvColumn.of("audit.entityId", AuditLogDTO::entityId),
+                CsvColumn.of("audit.entityName", AuditLogDTO::entityName),
+                CsvColumn.of("audit.detail", AuditLogDTO::detail));
     }
 
     @Override

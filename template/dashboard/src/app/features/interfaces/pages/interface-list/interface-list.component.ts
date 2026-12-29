@@ -8,6 +8,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { InterfaceService } from '../../../../core/services/interface.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { DateService } from '../../../../core/services/date.service';
+import { CsvExportService } from '../../../../core/services/csv-export.service';
 import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
 import { TpDatePickerComponent } from '../../../../shared/components/date-picker/date-picker.component';
 import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent, SortDirection } from '../../../../shared/components/data-table';
@@ -51,6 +52,7 @@ export class InterfaceListComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
   private readonly translateService = inject(TranslateService);
   private readonly dateService = inject(DateService);
+  private readonly csvExportService = inject(CsvExportService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
@@ -325,47 +327,19 @@ export class InterfaceListComponent implements OnInit {
   }
 
   /**
-   * Exports the full filtered list to CSV, ignoring the current pagination.
-   * Fetches all rows matching the active criteria from the backend.
+   * Exports the full filtered list to CSV, ignoring the current pagination. The file is generated
+   * by the server (user's language and time zone, same filters, sort and permissions as the list).
    */
   exportCsv(): void {
+    if (this.totalElements() === 0) {
+      this.notificationService.showError('notification.export.empty');
+      return;
+    }
     const progressId = this.notificationService.showProgress('notification.export.progress');
-
-    this.interfaceService.findAllLogsByCriteria(this.buildCriteria(), this.sortParam()).subscribe({
-      next: (data) => {
-        if (data.length === 0) {
-          this.notificationService.updateToError(progressId, 'notification.export.empty');
-          return;
-        }
-
-        try {
-          const headers = [
-            this.translateService.instant('interfaces.interfaceList.fields.timestamp'),
-            this.translateService.instant('interfaces.interfaceList.fields.operationType'),
-            this.translateService.instant('interfaces.interfaceList.fields.interfaceName'),
-            this.translateService.instant('interfaces.interfaceList.fields.status'),
-          ];
-
-          const rows = data.map((log) => [
-            this.escapeCsvField(log.timestamp ? this.dateService.toLocalString(log.timestamp) : ''),
-            this.escapeCsvField(log.operationType),
-            this.escapeCsvField(log.interfaceName),
-            this.escapeCsvField(log.status),
-          ]);
-
-          const csvContent = [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
-          const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `interfaces_monitor_${new Date().toISOString().slice(0, 10)}.csv`;
-          link.click();
-          URL.revokeObjectURL(url);
-
-          this.notificationService.updateToSuccess(progressId, 'notification.export.success');
-        } catch {
-          this.notificationService.updateToError(progressId, 'notification.export.error');
-        }
+    this.interfaceService.exportLogsCsv(this.buildCriteria(), this.sortParam(), this.csvExportService.exportOptions()).subscribe({
+      next: (blob) => {
+        this.csvExportService.download(blob, 'interfaces_monitor');
+        this.notificationService.updateToSuccess(progressId, 'notification.export.success');
       },
       error: () => {
         this.notificationService.updateToError(progressId, 'notification.export.error');
@@ -381,12 +355,5 @@ export class InterfaceListComponent implements OnInit {
     if (this.filterInterfaceName()) criteria.interfaceName = this.filterInterfaceName();
     if (this.filterStatus()) criteria.status = this.filterStatus() as InterfaceLogStatus;
     return criteria;
-  }
-
-  private escapeCsvField(field: string): string {
-    if (field.includes(',') || field.includes('"') || field.includes('\n')) {
-      return `"${field.replaceAll('"', '""')}"`;
-    }
-    return field;
   }
 }

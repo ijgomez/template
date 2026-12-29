@@ -2,6 +2,10 @@ package org.myorganization.template.webapp.controller;
 
 import java.util.List;
 
+import org.myorganization.template.core.helper.csv.CsvContext;
+import org.myorganization.template.domain.enums.NodeStatus;
+import org.springframework.data.domain.Pageable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.myorganization.template.domain.dto.ClusterNodeDTO;
 import org.myorganization.template.webapp.dto.SetMasterRequest;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +37,25 @@ public interface ClusterNodeController {
      */
     @GetMapping("/nodes")
     ResponseEntity<List<ClusterNodeDTO>> findAllNodes();
+
+    /**
+     * Exports the cluster nodes matching the filters as a CSV file (UTF-8 with BOM), with the
+     * headers in the language of the user and dates in the user's time zone.
+     *
+     * @param hostname optional filter by hostname (partial match)
+     * @param status   optional filter by node status
+     * @param master   optional filter by master flag
+     * @param pageable sort information (page and size are ignored)
+     * @param ctx      export settings resolved from the {@code lang} and {@code timeZone} request parameters
+     * @return 200 OK with the CSV file
+     */
+    @GetMapping("/nodes/export")
+    ResponseEntity<byte[]> exportNodes(
+            @RequestParam(required = false) String hostname,
+            @RequestParam(required = false) NodeStatus status,
+            @RequestParam(required = false) Boolean master,
+            Pageable pageable,
+            CsvContext ctx);
 
     /**
      * Retrieves a cluster node by its identifier.

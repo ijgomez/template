@@ -34,7 +34,7 @@ describe('ProfileListComponent', () => {
   let fixture: ComponentFixture<ProfileListComponent>;
   let profileService: {
     findByCriteria: ReturnType<typeof vi.fn>;
-    findAllByCriteria: ReturnType<typeof vi.fn>;
+    exportCsv: ReturnType<typeof vi.fn>;
     findAllActions: ReturnType<typeof vi.fn>;
     findById: ReturnType<typeof vi.fn>;
     create: ReturnType<typeof vi.fn>;
@@ -48,7 +48,7 @@ describe('ProfileListComponent', () => {
     updateToSuccess: ReturnType<typeof vi.fn>;
     updateToError: ReturnType<typeof vi.fn>;
   };
-  let csvExport: { export: ReturnType<typeof vi.fn> };
+  let csvExport: { exportOptions: ReturnType<typeof vi.fn>; download: ReturnType<typeof vi.fn> };
   let authHasAction: ReturnType<typeof vi.fn>;
 
   const listPage = pageOf([profile(1), profile(2), profile(3)], 25);
@@ -56,7 +56,7 @@ describe('ProfileListComponent', () => {
   beforeEach(async () => {
     profileService = {
       findByCriteria: vi.fn().mockReturnValue(of(listPage)),
-      findAllByCriteria: vi.fn().mockReturnValue(of(listPage.content)),
+      exportCsv: vi.fn().mockReturnValue(of(new Blob(['x']))),
       findAllActions: vi.fn().mockReturnValue(of(pageOf([]))),
       findById: vi.fn().mockReturnValue(of(profile(1))),
       create: vi.fn().mockReturnValue(of(profile(9))),
@@ -70,7 +70,7 @@ describe('ProfileListComponent', () => {
       updateToSuccess: vi.fn(),
       updateToError: vi.fn(),
     };
-    csvExport = { export: vi.fn() };
+    csvExport = { exportOptions: vi.fn().mockReturnValue({ lang: 'es', timeZone: 'Europe/Madrid' }), download: vi.fn() };
     authHasAction = vi.fn().mockReturnValue(true);
 
     await TestBed.configureTestingModule({
@@ -352,32 +352,30 @@ describe('ProfileListComponent', () => {
   // ─── CSV export ─────────────────────────────────────────────
 
   describe('exportCsv', () => {
-    it('should export the filtered rows and notify success', () => {
-      profileService.findAllByCriteria.mockReturnValue(of([
-        profile(1, { actions: [{ id: 1, code: 'READ_A', type: 'READ', name: 'A' }], createdAt: '2026-01-01T00:00:00Z' }),
-      ]));
+    it('should download the server-generated CSV and notify success', () => {
       component.exportCsv();
-      expect(csvExport.export).toHaveBeenCalled();
-      expect(notification.showSuccess).toHaveBeenCalledWith('notification.export.success');
+      expect(csvExport.download).toHaveBeenCalledWith(expect.any(Blob), 'profiles');
+      expect(notification.updateToSuccess).toHaveBeenCalledWith('progress-id', 'notification.export.success');
     });
 
     it('should notify when there is nothing to export', () => {
-      profileService.findAllByCriteria.mockReturnValue(of([]));
+      component.totalElements.set(0);
       component.exportCsv();
-      expect(csvExport.export).not.toHaveBeenCalled();
+      expect(profileService.exportCsv).not.toHaveBeenCalled();
+      expect(csvExport.download).not.toHaveBeenCalled();
       expect(notification.showError).toHaveBeenCalledWith('notification.export.empty');
     });
 
-    it('should notify an error when the export fetch fails', () => {
-      profileService.findAllByCriteria.mockReturnValue(throwError(() => new Error('boom')));
+    it('should notify an error when the export fails', () => {
+      profileService.exportCsv.mockReturnValue(throwError(() => new Error('boom')));
       component.exportCsv();
-      expect(notification.showError).toHaveBeenCalledWith('notification.export.error');
+      expect(notification.updateToError).toHaveBeenCalledWith('progress-id', 'notification.export.error');
     });
 
-    it('should include the active name filter in the export criteria', () => {
+    it('should send the active name filter, sort, language and time zone', () => {
       component.filterName.set('admin');
       component.exportCsv();
-      expect(profileService.findAllByCriteria).toHaveBeenCalledWith({ name: 'admin' }, '');
+      expect(profileService.exportCsv).toHaveBeenCalledWith({ name: 'admin' }, '', { lang: 'es', timeZone: 'Europe/Madrid' });
     });
   });
 

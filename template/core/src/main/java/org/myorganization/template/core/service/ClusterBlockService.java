@@ -1,5 +1,8 @@
 package org.myorganization.template.core.service;
 
+import org.myorganization.template.core.helper.csv.CsvColumn;
+import java.util.List;
+
 import org.myorganization.template.core.helper.LikePatterns;
 import org.myorganization.template.core.repository.ClusterBlockRepository;
 import org.myorganization.template.domain.criteria.ClusterBlockCriteria;
@@ -50,6 +53,17 @@ public class ClusterBlockService extends AbstractCriteriaService<ClusterBlock, C
         }
 
         return spec;
+    }
+
+    @Override
+    protected List<CsvColumn<ClusterBlockDTO>> csvColumns() {
+        return List.of(
+                CsvColumn.of("blocks.name", ClusterBlockDTO::name),
+                CsvColumn.of("blocks.startDate", ClusterBlockDTO::startDate),
+                CsvColumn.of("blocks.avgTime", ClusterBlockDTO::avgTime),
+                CsvColumn.of("blocks.minTime", ClusterBlockDTO::minTime),
+                CsvColumn.of("blocks.maxTime", ClusterBlockDTO::maxTime),
+                CsvColumn.of("blocks.total", ClusterBlockDTO::total));
     }
 
     @Override

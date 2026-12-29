@@ -3,6 +3,8 @@ package org.myorganization.template.webapp.controller;
 import java.time.OffsetDateTime;
 import java.util.Set;
 
+import org.myorganization.template.core.helper.csv.CsvContext;
+import org.myorganization.template.webapp.security.AuthenticatedUser;
 import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.InterfaceMonitorService;
 import org.myorganization.template.domain.criteria.InterfaceLogCriteria;
@@ -46,6 +48,7 @@ public class InterfaceMonitorControllerImpl implements InterfaceMonitorControlle
             String sort) {
 
         InterfaceLogCriteria criteria = new InterfaceLogCriteria(fromDate, toDate, operationType, interfaceName, status);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
         criteria.setPageable(SortWhitelist.buildPageable(page, size, sort, ALLOWED_LOG_SORT_FIELDS));
         Page<InterfaceLogDTO> result = interfaceMonitorService.findLogsByCriteria(criteria);
         return ResponseEntity.ok(result);
@@ -60,6 +63,7 @@ public class InterfaceMonitorControllerImpl implements InterfaceMonitorControlle
             InterfaceLogStatus status) {
 
         InterfaceLogCriteria criteria = new InterfaceLogCriteria(fromDate, toDate, operationType, interfaceName, status);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
         long total = interfaceMonitorService.countLogsByCriteria(criteria);
         return ResponseEntity.ok(total);
     }
@@ -70,4 +74,18 @@ public class InterfaceMonitorControllerImpl implements InterfaceMonitorControlle
         return ResponseEntity.ok(dto);
     }
 
+    @Override
+    public ResponseEntity<byte[]> export(
+            OffsetDateTime fromDate,
+            OffsetDateTime toDate,
+            InterfaceOperationType operationType,
+            String interfaceName,
+            InterfaceLogStatus status,
+            String sort,
+            CsvContext ctx) {
+        InterfaceLogCriteria criteria = new InterfaceLogCriteria(fromDate, toDate, operationType, interfaceName, status);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
+        criteria.setPageable(SortWhitelist.buildPageable(0, 1, sort, ALLOWED_LOG_SORT_FIELDS));
+        return CsvResponse.of(interfaceMonitorService.exportLogsCsv(criteria, ctx), "interfaces_monitor");
+    }
 }

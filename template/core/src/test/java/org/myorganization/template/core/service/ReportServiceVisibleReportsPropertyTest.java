@@ -62,7 +62,8 @@ class ReportServiceVisibleReportsPropertyTest {
                 org.mockito.Mockito.mock(org.myorganization.template.core.repository.ReportDefinitionRepository.class),
                 org.mockito.Mockito.mock(ReportDefinitionValidator.class),
                 org.mockito.Mockito.mock(ReportParameterConverter.class),
-                org.mockito.Mockito.mock(ReportQueryExecutor.class));
+                org.mockito.Mockito.mock(ReportQueryExecutor.class),
+                new org.myorganization.template.core.config.ReportProperties());
 
         // when
         List<Long> idsA = service.findByUser(USER_A).stream().map(ReportDTO::id).toList();
@@ -97,7 +98,8 @@ class ReportServiceVisibleReportsPropertyTest {
                 org.mockito.Mockito.mock(org.myorganization.template.core.repository.ReportDefinitionRepository.class),
                 org.mockito.Mockito.mock(ReportDefinitionValidator.class),
                 org.mockito.Mockito.mock(ReportParameterConverter.class),
-                org.mockito.Mockito.mock(ReportQueryExecutor.class));
+                org.mockito.Mockito.mock(ReportQueryExecutor.class),
+                new org.myorganization.template.core.config.ReportProperties());
 
         // when / then (4.2)
         assertThat(service.findByUser(USER_A)).isEmpty();

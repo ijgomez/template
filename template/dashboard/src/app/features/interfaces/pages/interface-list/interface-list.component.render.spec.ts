@@ -6,6 +6,7 @@ import { of, throwError } from 'rxjs';
 import { InterfaceListComponent } from './interface-list.component';
 import { InterfaceService } from '../../../../core/services/interface.service';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { CsvExportService } from '../../../../core/services/csv-export.service';
 import { DateService } from '../../../../core/services/date.service';
 
 /**
@@ -34,14 +35,16 @@ describe('InterfaceListComponent (template)', () => {
   const interfaceService = {
     findAllConfigurations: (..._a: unknown[]) => of([]),
     findLogsByCriteria: (..._a: unknown[]) => of({ content: logs, page: { totalElements: 2 } }),
-    findAllLogsByCriteria: (..._a: unknown[]) => of([]),
+    exportLogsCsv: (..._a: unknown[]) => of(new Blob(['x'])),
   };
   const notificationService = {
     showProgress: (..._a: unknown[]) => 'ntf-1',
     updateToSuccess: (..._a: unknown[]) => undefined,
     updateToError: (..._a: unknown[]) => undefined,
     dismiss: (..._a: unknown[]) => undefined,
+    showError: (..._a: unknown[]) => 'e',
   };
+  const csvExportService = { exportOptions: (..._a: unknown[]) => ({ lang: 'en', timeZone: 'UTC' }), download: (..._a: unknown[]) => undefined };
   const dateService = { toLocalString: (v: string) => `local:${v}`, toLocal: (v: string) => `local:${v}` };
 
   const byTestId = (id: string): HTMLElement | null =>
@@ -62,6 +65,7 @@ describe('InterfaceListComponent (template)', () => {
         { provide: InterfaceService, useValue: interfaceService },
         { provide: NotificationService, useValue: notificationService },
         { provide: DateService, useValue: dateService },
+        { provide: CsvExportService, useValue: csvExportService },
       ],
     }).compileComponents();
 
@@ -158,7 +162,7 @@ describe('InterfaceListComponent (template)', () => {
 
     it('should export when the CSV button is clicked', async () => {
       await render();
-      const spy = vi.spyOn(interfaceService, 'findAllLogsByCriteria');
+      const spy = vi.spyOn(interfaceService, 'exportLogsCsv');
 
       byTestId('interface-list-export-csv')!.click();
 

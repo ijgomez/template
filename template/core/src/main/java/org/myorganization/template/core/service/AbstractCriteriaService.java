@@ -1,8 +1,14 @@
 package org.myorganization.template.core.service;
 
+import java.util.List;
+
+import org.myorganization.template.core.helper.csv.CsvColumn;
+import org.myorganization.template.core.helper.csv.CsvContext;
+import org.myorganization.template.core.helper.csv.CsvExporter;
 import org.myorganization.template.domain.criteria.AbstractCriteria;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.transaction.annotation.Transactional;
@@ -76,5 +82,32 @@ public abstract class AbstractCriteriaService<E, D, C extends AbstractCriteria> 
     @Transactional(readOnly = true)
     public long countByCriteria(C criteria) {
         return specificationExecutor.count(buildSpecification(criteria));
+    }
+
+    /**
+     * Columns of the CSV export of this entity. Services that support export override it.
+     *
+     * @return the columns, in order
+     * @throws UnsupportedOperationException if the service does not support export
+     */
+    protected List<CsvColumn<D>> csvColumns() {
+        throw new UnsupportedOperationException("CSV export is not supported by " + getClass().getSimpleName());
+    }
+
+    /**
+     * Exports all entities matching the criteria as a CSV file. Pagination is ignored; only the
+     * sorting of {@link AbstractCriteria#getPageable()} is kept.
+     *
+     * @param criteria the filter criteria
+     * @param ctx      export settings (language, time zone, separator, row limit)
+     * @return the CSV file content
+     * @throws org.myorganization.template.domain.exception.ValidationException if the result exceeds the row limit
+     */
+    @Transactional(readOnly = true)
+    public byte[] exportCsv(C criteria, CsvContext ctx) {
+        CsvExporter.checkSize(countByCriteria(criteria), ctx);
+        Sort sort = criteria.getPageable() != null ? criteria.getPageable().getSort() : Sort.unsorted();
+        criteria.setPageable(Pageable.unpaged(sort));
+        return CsvExporter.write(findByCriteria(criteria).getContent(), csvColumns(), ctx);
     }
 }

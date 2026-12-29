@@ -292,46 +292,19 @@ export class AuditListComponent implements OnInit {
   }
 
   /**
-   * Exports the full filtered list to CSV, ignoring the current pagination.
-   * Fetches all rows matching the active criteria from the backend.
+   * Exports the full filtered list to CSV, ignoring the current pagination. The file is generated
+   * by the server (user's language and time zone, same filters, sort and permissions as the list).
    */
   exportCsv(): void {
+    if (this.totalElements() === 0) {
+      this.notificationService.showError('notification.export.empty');
+      return;
+    }
     const progressId = this.notificationService.showProgress('notification.export.progress');
-
-    this.auditService.findAllByCriteria(this.buildCriteria(), this.sortParam()).subscribe({
-      next: (data) => {
-        if (data.length === 0) {
-          this.notificationService.updateToError(progressId, 'notification.export.empty');
-          return;
-        }
-
-        try {
-          const headers = [
-            this.translateService.instant('audit.fields.timestamp'),
-            this.translateService.instant('audit.fields.username'),
-            this.translateService.instant('audit.fields.operationType'),
-            this.translateService.instant('audit.fields.section'),
-            this.translateService.instant('audit.fields.entityId'),
-            this.translateService.instant('audit.fields.entityName'),
-            this.translateService.instant('audit.fields.detail'),
-          ];
-
-          const rows = data.map((log) => [
-            log.timestamp ? this.dateService.toLocalString(log.timestamp) : '',
-            log.username ?? '',
-            log.operationType ?? '',
-            log.section ?? '',
-            String(log.entityId ?? ''),
-            log.entityName ?? '',
-            log.detail ?? '',
-          ]);
-
-          this.csvExportService.export(headers, rows, 'audit');
-
-          this.notificationService.updateToSuccess(progressId, 'notification.export.success');
-        } catch {
-          this.notificationService.updateToError(progressId, 'notification.export.error');
-        }
+    this.auditService.exportCsv(this.buildCriteria(), this.sortParam(), this.csvExportService.exportOptions()).subscribe({
+      next: (blob) => {
+        this.csvExportService.download(blob, 'audit');
+        this.notificationService.updateToSuccess(progressId, 'notification.export.success');
       },
       error: () => {
         this.notificationService.updateToError(progressId, 'notification.export.error');

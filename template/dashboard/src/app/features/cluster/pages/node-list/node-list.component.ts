@@ -401,39 +401,27 @@ export class NodeListComponent implements OnInit {
    * Exports the current filtered data as CSV.
    */
   exportCsv(): void {
-    const nodes = this.filteredNodes();
-    if (nodes.length === 0) {
+    if (this.totalElements() === 0) {
+      this.notificationService.showError('notification.export.empty');
       return;
     }
-
-    const headers = [
-      this.translateService.instant('cluster.nodes.fields.hostname'),
-      this.translateService.instant('cluster.nodes.fields.ip'),
-      this.translateService.instant('cluster.nodes.fields.status'),
-      this.translateService.instant('cluster.nodes.fields.master'),
-      this.translateService.instant('cluster.nodes.fields.startedAt'),
-      this.translateService.instant('cluster.nodes.fields.lastModifiedAt'),
-      this.translateService.instant('cluster.nodes.fields.usedMemoryGb'),
-      this.translateService.instant('cluster.nodes.fields.totalMemoryGb'),
-      this.translateService.instant('cluster.nodes.fields.freeMemoryPercent'),
-    ];
-
-    const bytesToGb = (bytes: number): string => (bytes / 1_073_741_824).toFixed(2);
-    const freePercent = (used: number, total: number): string =>
-      total > 0 ? (((total - used) / total) * 100).toFixed(1) + '%' : '0%';
-
-    const rows = nodes.map((n) => [
-      n.hostname,
-      n.ip ?? '',
-      n.status,
-      n.master ? 'MASTER' : '',
-      n.startedAt ? this.dateService.toLocalString(n.startedAt) : '',
-      n.lastModifiedAt ? this.dateService.toLocalString(n.lastModifiedAt) : '',
-      bytesToGb(n.usedMemory),
-      bytesToGb(n.totalMemory),
-      freePercent(n.usedMemory, n.totalMemory),
-    ]);
-
-    this.csvExportService.export(headers, rows, 'cluster-nodes');
+    const col = this.sortColumn();
+    const dir = this.sortDirection();
+    const progressId = this.notificationService.showProgress('notification.export.progress');
+    this.clusterService
+      .exportNodesCsv(
+        { hostname: this.filterHostname(), status: this.filterStatus(), master: this.filterMaster() },
+        col && dir ? `${col},${dir}` : undefined,
+        this.csvExportService.exportOptions(),
+      )
+      .subscribe({
+        next: (blob) => {
+          this.csvExportService.download(blob, 'cluster-nodes');
+          this.notificationService.updateToSuccess(progressId, 'notification.export.success');
+        },
+        error: () => {
+          this.notificationService.updateToError(progressId, 'notification.export.error');
+        },
+      });
   }
 }

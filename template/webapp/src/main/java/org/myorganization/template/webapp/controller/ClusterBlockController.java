@@ -1,5 +1,6 @@
 package org.myorganization.template.webapp.controller;
 
+import org.myorganization.template.core.helper.csv.CsvContext;
 import org.myorganization.template.domain.dto.ClusterBlockDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -49,4 +50,19 @@ public interface ClusterBlockController {
     @GetMapping("/blocks/{id}")
     ResponseEntity<ClusterBlockDTO> findBlockById(@PathVariable Long id);
 
+    /**
+     * Exports the records matching the filters as a CSV file (UTF-8 with BOM), with the headers in
+     * the language of the user and dates in the user's time zone. Pagination is ignored; only the
+     * sort is applied. The same filters and permissions as the list apply.
+     *
+     * @param name     optional filter by block name (partial match)
+     * @param pageable sort information (page and size are ignored)
+     * @param ctx      export settings resolved from the {@code lang} and {@code timeZone} request parameters
+     * @return 200 OK with the CSV file
+     */
+    @GetMapping("/blocks/export")
+    ResponseEntity<byte[]> export(
+            @RequestParam(required = false) String name,
+            Pageable pageable,
+            CsvContext ctx);
 }

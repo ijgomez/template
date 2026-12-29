@@ -396,30 +396,21 @@ export class ParameterListComponent implements OnInit {
    * Fetches all rows matching the active filters from the backend.
    */
   exportCsv(): void {
+    if (this.totalElements() === 0) {
+      this.notificationService.showError('notification.export.empty');
+      return;
+    }
     const criteria: ParameterCriteria = {};
     if (this.filterCode()) criteria.code = this.filterCode();
     if (this.filterDescription()) criteria.description = this.filterDescription();
-
-    this.parameterService.findAllByCriteria(criteria, this.sortParam()).subscribe({
-      next: (data) => {
-        if (data.length === 0) {
-          this.notificationService.showError('notification.export.empty');
-          return;
-        }
-
-        const headers = ['code', 'description', 'value', 'type'];
-        const rows = data.map((p) => [
-          p.code ?? '',
-          p.description ?? '',
-          String(p.value ?? ''),
-          p.type ?? '',
-        ]);
-
-        this.csvExportService.export(headers, rows, 'parameters');
-        this.notificationService.showSuccess('notification.export.success');
+    const progressId = this.notificationService.showProgress('notification.export.progress');
+    this.parameterService.exportCsv(criteria, this.sortParam(), this.csvExportService.exportOptions()).subscribe({
+      next: (blob) => {
+        this.csvExportService.download(blob, 'parameters');
+        this.notificationService.updateToSuccess(progressId, 'notification.export.success');
       },
       error: () => {
-        this.notificationService.showError('notification.export.error');
+        this.notificationService.updateToError(progressId, 'notification.export.error');
       },
     });
   }

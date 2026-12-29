@@ -37,7 +37,8 @@ function createFixture(isEditing: boolean): ComponentFixture<ProfileListComponen
   };
 
   const csvExportServiceMock: Partial<CsvExportService> = {
-    export: () => {},
+    exportOptions: () => ({ lang: 'en', timeZone: 'UTC' }),
+    download: () => {},
   };
 
   TestBed.resetTestingModule();

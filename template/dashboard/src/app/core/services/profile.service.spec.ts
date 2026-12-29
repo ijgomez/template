@@ -75,20 +75,6 @@ describe('ProfileService', () => {
     });
   });
 
-  describe('findAllByCriteria', () => {
-    it('should request pages of 100 rows and return only the content array', () => {
-      service.findAllByCriteria({ name: 'Admin' }).subscribe((profiles) => {
-        expect(profiles).toEqual([mockProfile]);
-      });
-
-      const req = httpMock.expectOne((r) => r.url === baseUrl);
-      expect(req.request.params.get('page')).toBe('0');
-      expect(req.request.params.get('size')).toBe('100');
-      expect(req.request.params.get('name')).toBe('Admin');
-      req.flush(mockPage);
-    });
-  });
-
   describe('countByCriteria', () => {
     it('should GET the count endpoint with name filter', () => {
       service.countByCriteria({ name: 'Admin' }).subscribe((count) => {

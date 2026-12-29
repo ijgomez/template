@@ -21,8 +21,6 @@ import { AuditPage } from '../../pages/audit.page';
 
 const AUDIT_PATH = '/administration/audit';
 const ADMIN = testUsers.valid;
-/** Tamaño de lote que usa `AuditService.findAllByCriteria` para exportar (pagina de 100 en 100 hasta completar el resultado). */
-const EXPORT_PAGE_SIZE = 100;
 
 interface AuditLogJson {
   timestamp: string;
@@ -273,15 +271,21 @@ test.describe('Audit log', () => {
     await auditPage.setPageSize(5);
     await auditPage.applyFilters({ username: ADMIN.username });
 
-    // Act: la exportación consulta todas las filas filtradas ignorando la paginación
-    const exportQuery = auditPage.waitForAuditQuery({ hasParam: 'username', size: EXPORT_PAGE_SIZE });
+    // Act: el servidor genera el CSV con todas las filas filtradas, ignorando la paginación
+    const exportResponse = page.waitForResponse((r) => r.url().includes('/administration/audit/export'));
     const download = await auditPage.exportCsv();
-    const exportUrl = new URL((await exportQuery).url());
+    const exportUrl = new URL((await exportResponse).url());
 
     // Assert: nombre audit_YYYY-MM-DD.csv y cabecera con las 7 columnas
     expect(download.suggestedFilename()).toMatch(/^audit_\d{4}-\d{2}-\d{2}\.csv$/);
     expect(exportUrl.searchParams.get('username')).toBe(ADMIN.username);
-    const csv = (await readFile((await download.path())!, 'utf-8')).replace(/^\uFEFF/, '');
+    expect(exportUrl.searchParams.get('lang')).toBeTruthy();
+    expect(exportUrl.searchParams.get('timeZone')).toBeTruthy();
+    expect(exportUrl.searchParams.has('page')).toBe(false);
+    // UTF-8 con BOM para que Excel y Notepad detecten la codificación
+    const bytes = await readFile((await download.path())!);
+    expect([...bytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    const csv = bytes.toString('utf-8').replace(/^\uFEFF/, '');
     const [header, ...records] = csv.split(/\r?\n/).filter((line) => line.trim().length > 0);
     expect(header.split(/[;,]/).length).toBeGreaterThanOrEqual(7);
 

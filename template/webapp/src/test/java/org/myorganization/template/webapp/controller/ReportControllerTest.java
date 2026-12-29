@@ -221,7 +221,7 @@ class ReportControllerTest {
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(csvContent);
-        assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.parseMediaType("text/csv"));
+        assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.parseMediaType("text/csv;charset=UTF-8"));
         assertThat(response.getHeaders().getContentDisposition().getFilename()).isEqualTo("report_1.csv");
     }
 

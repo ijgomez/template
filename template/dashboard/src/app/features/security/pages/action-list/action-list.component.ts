@@ -269,34 +269,18 @@ export class ActionListComponent implements OnInit {
   }
 
   /**
-   * Exports the full filtered list to CSV, ignoring the current pagination.
-   * Fetches all rows matching the active criteria from the backend.
+   * Exports the full filtered list to CSV, ignoring the current pagination. The file is generated
+   * by the server (user's language and time zone, same filters, sort and permissions as the list).
    */
   exportCsv(): void {
+    if (this.totalElements() === 0) {
+      this.notificationService.showError('notification.export.empty');
+      return;
+    }
     const progressId = this.notificationService.showProgress('notification.export.progress');
-
-    this.actionService.findAllByCriteria(this.buildCriteria(), this.sortParam()).subscribe({
-      next: (data) => {
-        if (data.length === 0) {
-          this.notificationService.updateToError(progressId, 'notification.export.empty');
-          return;
-        }
-
-        const headers = [
-          this.translateService.instant('actions.table.code'),
-          this.translateService.instant('actions.table.name'),
-          this.translateService.instant('actions.table.type'),
-          this.translateService.instant('actions.table.description'),
-        ];
-
-        const rows = data.map((action) => [
-          action.code,
-          action.name,
-          action.type,
-          action.description ?? '',
-        ]);
-
-        this.csvExportService.export(headers, rows, 'actions');
+    this.actionService.exportCsv(this.buildCriteria(), this.sortParam(), this.csvExportService.exportOptions()).subscribe({
+      next: (blob) => {
+        this.csvExportService.download(blob, 'actions');
         this.notificationService.updateToSuccess(progressId, 'notification.export.success');
       },
       error: () => {

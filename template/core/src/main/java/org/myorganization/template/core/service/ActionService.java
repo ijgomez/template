@@ -1,5 +1,8 @@
 package org.myorganization.template.core.service;
 
+import org.myorganization.template.core.helper.csv.CsvColumn;
+import java.util.List;
+
 import org.myorganization.template.domain.enums.OperationType;
 import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.core.audit.Auditable;
@@ -107,6 +110,15 @@ public class ActionService extends AbstractCriteriaService<Action, ActionDTO, Ac
         }
 
         return spec;
+    }
+
+    @Override
+    protected List<CsvColumn<ActionDTO>> csvColumns() {
+        return List.of(
+                CsvColumn.of("actions.code", ActionDTO::code),
+                CsvColumn.of("actions.name", ActionDTO::name),
+                CsvColumn.of("actions.type", ActionDTO::type),
+                CsvColumn.of("actions.description", ActionDTO::description));
     }
 
     @Override

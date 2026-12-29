@@ -1,5 +1,8 @@
 package org.myorganization.template.core.service;
 
+import org.myorganization.template.core.helper.csv.CsvColumn;
+import java.util.List;
+
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Objects;
@@ -318,6 +321,18 @@ public class UserService extends AbstractCriteriaService<User, UserDTO, UserCrit
         }
 
         return spec;
+    }
+
+    @Override
+    protected List<CsvColumn<UserDTO>> csvColumns() {
+        return List.of(
+                CsvColumn.of("users.username", UserDTO::username),
+                CsvColumn.of("users.firstName", UserDTO::firstName),
+                CsvColumn.of("users.lastName", UserDTO::lastName),
+                CsvColumn.of("users.email", UserDTO::email),
+                CsvColumn.of("users.profile", UserDTO::profileName),
+                CsvColumn.of("users.locked", u -> Boolean.TRUE.equals(u.locked())),
+                CsvColumn.of("users.lastAccess", UserDTO::lastAccess));
     }
 
     @Override

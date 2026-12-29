@@ -3,6 +3,8 @@ package org.myorganization.template.webapp.controller;
 import java.time.OffsetDateTime;
 import java.util.Set;
 
+import org.myorganization.template.webapp.security.AuthenticatedUser;
+import org.myorganization.template.core.helper.csv.CsvContext;
 import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.AuditService;
 import org.myorganization.template.domain.criteria.AuditCriteria;
@@ -40,6 +42,7 @@ public class AuditControllerImpl implements AuditController {
             Pageable pageable) {
 
         AuditCriteria criteria = new AuditCriteria(fromDate, toDate, username, operationType, section);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
 
         criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
         Page<AuditLogDTO> page = auditService.findByCriteria(criteria);
@@ -55,8 +58,23 @@ public class AuditControllerImpl implements AuditController {
             AuditSection section) {
 
         AuditCriteria criteria = new AuditCriteria(fromDate, toDate, username, operationType, section);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
         long total = auditService.countByCriteria(criteria);
         return ResponseEntity.ok(total);
     }
 
+    @Override
+    public ResponseEntity<byte[]> export(
+            OffsetDateTime fromDate,
+            OffsetDateTime toDate,
+            String username,
+            OperationType operationType,
+            AuditSection section,
+            Pageable pageable,
+            CsvContext ctx) {
+        AuditCriteria criteria = new AuditCriteria(fromDate, toDate, username, operationType, section);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+        return CsvResponse.of(auditService.exportCsv(criteria, ctx), "audit");
+    }
 }

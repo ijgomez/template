@@ -89,6 +89,8 @@ template:
   reports:
     statement-timeout: ${REPORTS_STATEMENT_TIMEOUT:30s}
     max-export-rows: ${REPORTS_MAX_EXPORT_ROWS:100000}
+    # CSV field separator: ',' | ';' | '|' (use ';' for Excel with Spanish regional settings)
+    csv-separator: ${REPORTS_CSV_SEPARATOR:,}
   # SQL editor limits
   sql-editor:
     max-rows: ${SQL_EDITOR_MAX_ROWS:1000}

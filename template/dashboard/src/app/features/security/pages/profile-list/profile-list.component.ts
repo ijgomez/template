@@ -297,37 +297,22 @@ export class ProfileListComponent implements OnInit {
    * Fetches all rows matching the active filter from the backend.
    */
   exportCsv(): void {
+    if (this.totalElements() === 0) {
+      this.notificationService.showError('notification.export.empty');
+      return;
+    }
     const criteria: ProfileCriteria = {};
     if (this.filterName()) {
       criteria.name = this.filterName();
     }
-
-    this.profileService.findAllByCriteria(criteria, this.sortParam()).subscribe({
-      next: (data) => {
-        if (data.length === 0) {
-          this.notificationService.showError('notification.export.empty');
-          return;
-        }
-
-        const headers = [
-          this.translateService.instant('profiles.fields.name'),
-          this.translateService.instant('profiles.fields.description'),
-          this.translateService.instant('profiles.fields.actions'),
-          this.translateService.instant('profiles.fields.createdAt'),
-        ];
-
-        const rows = data.map((p) => [
-          p.name,
-          p.description ?? '',
-          p.actions?.map((a) => a.code).join('; ') ?? '',
-          p.createdAt ? this.dateService.toLocalString(p.createdAt) : '',
-        ]);
-
-        this.csvExportService.export(headers, rows, 'profiles');
-        this.notificationService.showSuccess('notification.export.success');
+    const progressId = this.notificationService.showProgress('notification.export.progress');
+    this.profileService.exportCsv(criteria, this.sortParam(), this.csvExportService.exportOptions()).subscribe({
+      next: (blob) => {
+        this.csvExportService.download(blob, 'profiles');
+        this.notificationService.updateToSuccess(progressId, 'notification.export.success');
       },
       error: () => {
-        this.notificationService.showError('notification.export.error');
+        this.notificationService.updateToError(progressId, 'notification.export.error');
       },
     });
   }

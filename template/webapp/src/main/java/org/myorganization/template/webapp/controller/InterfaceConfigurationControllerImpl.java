@@ -2,6 +2,8 @@ package org.myorganization.template.webapp.controller;
 
 import java.util.Set;
 
+import org.myorganization.template.webapp.security.AuthenticatedUser;
+import org.myorganization.template.core.helper.csv.CsvContext;
 import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.InterfaceConfigurationService;
 import org.myorganization.template.domain.criteria.InterfaceCriteria;
@@ -41,6 +43,7 @@ public class InterfaceConfigurationControllerImpl implements InterfaceConfigurat
             InterfaceStatus status,
             Pageable pageable) {
         InterfaceCriteria criteria = new InterfaceCriteria(name, protocol, status);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
         criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
         return ResponseEntity.ok(interfaceConfigurationService.findByCriteria(criteria));
     }
@@ -51,4 +54,16 @@ public class InterfaceConfigurationControllerImpl implements InterfaceConfigurat
         return ResponseEntity.ok(dto);
     }
 
+    @Override
+    public ResponseEntity<byte[]> export(
+            String name,
+            String protocol,
+            InterfaceStatus status,
+            Pageable pageable,
+            CsvContext ctx) {
+        InterfaceCriteria criteria = new InterfaceCriteria(name, protocol, status);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+        return CsvResponse.of(interfaceConfigurationService.exportCsv(criteria, ctx), "interface-configurations");
+    }
 }

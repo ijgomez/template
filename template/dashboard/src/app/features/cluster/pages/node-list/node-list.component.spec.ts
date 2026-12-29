@@ -42,9 +42,10 @@ describe('NodeListComponent', () => {
       updateToSuccess: vi.fn(),
       updateToError: vi.fn(),
       dismiss: vi.fn(),
+      showError: vi.fn(),
     };
     const authService = { hasAction: vi.fn().mockReturnValue(true) };
-    const csvExportService = { export: vi.fn() };
+    const csvExportService = { exportOptions: vi.fn().mockReturnValue({ lang: 'en', timeZone: 'UTC' }), download: vi.fn() };
 
     TestBed.configureTestingModule({
       imports: [NodeListComponent],

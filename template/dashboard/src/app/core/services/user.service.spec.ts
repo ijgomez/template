@@ -88,21 +88,6 @@ describe('UserService', () => {
     });
   });
 
-  describe('findAllByCriteria', () => {
-    it('should request pages of 100 rows and return only the content array', () => {
-      service.findAllByCriteria({ username: 'jdoe' }, 'username,asc').subscribe((users) => {
-        expect(users).toEqual([mockUser]);
-      });
-
-      const req = httpMock.expectOne((r) => r.url === baseUrl);
-      expect(req.request.params.get('page')).toBe('0');
-      expect(req.request.params.get('size')).toBe('100');
-      expect(req.request.params.get('sort')).toBe('username,asc');
-      expect(req.request.params.get('username')).toBe('jdoe');
-      req.flush(mockPage);
-    });
-  });
-
   describe('countByCriteria', () => {
     it('should GET the count endpoint with filter params and return the number', () => {
       service.countByCriteria({ email: 'jdoe@example.com', profileId: 3 }).subscribe((count) => {
@@ -191,6 +176,30 @@ describe('UserService', () => {
       const req = httpMock.expectOne(`${profilesUrl}/references`);
       expect(req.request.method).toBe('GET');
       req.flush(profiles);
+    });
+  });
+
+  describe('exportCsv', () => {
+    it('should GET the export endpoint with the filters, sort, language and time zone, and return a blob', () => {
+      const criteria: UserCriteria = { username: 'jd', locked: true };
+      let result: Blob | undefined;
+
+      service.exportCsv(criteria, 'username,asc', { lang: 'es', timeZone: 'Europe/Madrid' }).subscribe((blob) => {
+        result = blob;
+      });
+
+      const req = httpMock.expectOne((r) => r.url === `${baseUrl}/export`);
+      expect(req.request.method).toBe('GET');
+      expect(req.request.responseType).toBe('blob');
+      expect(req.request.params.get('username')).toBe('jd');
+      expect(req.request.params.get('locked')).toBe('true');
+      expect(req.request.params.get('sort')).toBe('username,asc');
+      expect(req.request.params.get('lang')).toBe('es');
+      expect(req.request.params.get('timeZone')).toBe('Europe/Madrid');
+      expect(req.request.params.has('page')).toBe(false);
+      expect(req.request.params.has('size')).toBe(false);
+      req.flush(new Blob(['x']));
+      expect(result).toBeInstanceOf(Blob);
     });
   });
 });

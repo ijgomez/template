@@ -42,7 +42,7 @@ describe('ActionListComponent (behavior)', () => {
   const actionService = {
     findByCriteria: (..._a: unknown[]): Observable<unknown> =>
       of({ content: rows, page: { size: 10, number: 0, totalElements: 25, totalPages: 3 } }),
-    findAllByCriteria: (..._a: unknown[]): Observable<unknown> => of(rows),
+    exportCsv: (..._a: unknown[]): Observable<unknown> => of(new Blob(['x'])),
     findById: (..._a: unknown[]): Observable<unknown> => of(rows[0]),
     update: (..._a: unknown[]): Observable<unknown> => of(rows[0]),
   };
@@ -51,8 +51,9 @@ describe('ActionListComponent (behavior)', () => {
     updateToSuccess: (..._a: unknown[]) => undefined,
     updateToError: (..._a: unknown[]) => undefined,
     dismiss: (..._a: unknown[]) => undefined,
+    showError: (..._a: unknown[]) => 'e',
   };
-  const csvExportService = { export: (..._a: unknown[]) => undefined };
+  const csvExportService = { exportOptions: (..._a: unknown[]) => ({ lang: 'en', timeZone: 'UTC' }), download: (..._a: unknown[]) => undefined };
 
   const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
   const byTestId = (id: string): HTMLElement | null => el().querySelector(`[data-testid="${id}"]`);
@@ -379,37 +380,29 @@ describe('ActionListComponent (behavior)', () => {
       await create();
     });
 
-    it('should export the rows from the toolbar button', () => {
-      const spy = vi.spyOn(csvExportService, 'export');
+    it('should download the server-generated CSV from the toolbar button', () => {
+      const exportSpy = vi.spyOn(actionService, 'exportCsv');
+      const download = vi.spyOn(csvExportService, 'download');
       const success = vi.spyOn(notificationService, 'updateToSuccess');
-
       byTestId('btn-export')!.click();
-
-      const [headers, data, name] = spy.mock.calls[0] as unknown as [string[], string[][], string];
-      expect(name).toBe('actions');
-      expect(headers).toHaveLength(4);
-      expect(data[0]).toEqual(['ACTION_1', 'Action 1', 'READ', 'Desc 1']);
-      expect(data[1][3]).toBe('');
+      expect(exportSpy).toHaveBeenCalledWith({}, '', { lang: 'en', timeZone: 'UTC' });
+      expect(download).toHaveBeenCalledWith(expect.any(Blob), 'actions');
       expect(success).toHaveBeenCalledWith('p', 'notification.export.success');
     });
 
-    it('should notify an error when there is nothing to export', () => {
-      vi.spyOn(actionService, 'findAllByCriteria').mockReturnValue(of([]));
-      const spy = vi.spyOn(csvExportService, 'export');
-      const updateToError = vi.spyOn(notificationService, 'updateToError');
-
+    it('should notify when there is nothing to export', () => {
+      component.totalElements.set(0);
+      const exportSpy = vi.spyOn(actionService, 'exportCsv');
+      const showError = vi.spyOn(notificationService, 'showError');
       component.exportCsv();
-
-      expect(spy).not.toHaveBeenCalled();
-      expect(updateToError).toHaveBeenCalledWith('p', 'notification.export.empty');
+      expect(exportSpy).not.toHaveBeenCalled();
+      expect(showError).toHaveBeenCalledWith('notification.export.empty');
     });
 
     it('should notify an error when the backend fails', () => {
-      vi.spyOn(actionService, 'findAllByCriteria').mockReturnValue(throwError(() => new Error('boom')));
+      vi.spyOn(actionService, 'exportCsv').mockReturnValue(throwError(() => new Error('boom')));
       const updateToError = vi.spyOn(notificationService, 'updateToError');
-
       component.exportCsv();
-
       expect(updateToError).toHaveBeenCalledWith('p', 'notification.export.error');
     });
   });

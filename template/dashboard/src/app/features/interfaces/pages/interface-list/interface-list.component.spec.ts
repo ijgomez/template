@@ -7,6 +7,7 @@ import { InterfaceListComponent } from './interface-list.component';
 import { InterfaceService } from '../../../../core/services/interface.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { CsvExportService } from '../../../../core/services/csv-export.service';
 import { DateService } from '../../../../core/services/date.service';
 
 /**
@@ -20,14 +21,16 @@ describe('InterfaceListComponent', () => {
   const interfaceService = {
     findAllConfigurations: (..._a: unknown[]): Observable<unknown> => of([]),
     findLogsByCriteria: (..._a: unknown[]): Observable<unknown> => of({ content: [], page: { totalElements: 0 } }),
-    findAllLogsByCriteria: (..._a: unknown[]): Observable<unknown> => of([]),
+    exportLogsCsv: (..._a: unknown[]): Observable<unknown> => of(new Blob(['x'])),
   };
   const notificationService = {
     showProgress: (..._a: unknown[]) => 'ntf-1',
     updateToSuccess: (..._a: unknown[]) => undefined,
     updateToError: (..._a: unknown[]) => undefined,
     dismiss: (..._a: unknown[]) => undefined,
+    showError: (..._a: unknown[]) => 'e',
   };
+  const csvExportService = { exportOptions: (..._a: unknown[]) => ({ lang: 'en', timeZone: 'UTC' }), download: (..._a: unknown[]) => undefined };
   const dateService = { toLocalString: (v: string) => `local:${v}` };
   const authService = {};
 
@@ -40,6 +43,7 @@ describe('InterfaceListComponent', () => {
         { provide: InterfaceService, useValue: interfaceService },
         { provide: NotificationService, useValue: notificationService },
         { provide: DateService, useValue: dateService },
+        { provide: CsvExportService, useValue: csvExportService },
         { provide: AuthService, useValue: authService },
       ],
     })
@@ -317,74 +321,37 @@ describe('InterfaceListComponent', () => {
   });
 
   describe('exportCsv', () => {
-    const exportData = [
-      { id: 1, timestamp: '2026-01-01T10:00:00Z', operationType: 'GET', interfaceName: 'Gateway, main', status: 'SUCCESS' },
-      { id: 2, timestamp: '', operationType: 'POST', interfaceName: 'Say "hi"', status: 'ERROR' },
-    ];
-
-    let createObjectURL: ReturnType<typeof vi.fn>;
-    let revokeObjectURL: ReturnType<typeof vi.fn>;
-    let click: ReturnType<typeof vi.spyOn>;
-
-    beforeEach(() => {
-      createObjectURL = vi.fn().mockReturnValue('blob:csv');
-      revokeObjectURL = vi.fn();
-      URL.createObjectURL = createObjectURL as unknown as typeof URL.createObjectURL;
-      URL.revokeObjectURL = revokeObjectURL as unknown as typeof URL.revokeObjectURL;
-      click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-    });
-
     afterEach(() => {
       vi.restoreAllMocks();
     });
 
-    it('should download the CSV and notify success', () => {
-      vi.spyOn(interfaceService, 'findAllLogsByCriteria').mockReturnValue(of(exportData as never));
+    it('should download the server-generated CSV and notify success', () => {
+      component.totalElements.set(2);
+      const exportSpy = vi.spyOn(interfaceService, 'exportLogsCsv');
+      const download = vi.spyOn(csvExportService, 'download');
       const success = vi.spyOn(notificationService, 'updateToSuccess');
 
       component.exportCsv();
 
-      expect(createObjectURL).toHaveBeenCalledTimes(1);
-      expect(click).toHaveBeenCalledTimes(1);
-      expect(revokeObjectURL).toHaveBeenCalledWith('blob:csv');
+      expect(exportSpy).toHaveBeenCalledWith({}, '', { lang: 'en', timeZone: 'UTC' });
+      expect(download).toHaveBeenCalledWith(expect.any(Blob), 'interfaces_monitor');
       expect(success).toHaveBeenCalledWith('ntf-1', 'notification.export.success');
     });
 
-    it('should escape commas and quotes in the CSV content', async () => {
-      vi.spyOn(interfaceService, 'findAllLogsByCriteria').mockReturnValue(of(exportData as never));
-
-      component.exportCsv();
-
-      const blob = createObjectURL.mock.calls[0][0] as Blob;
-      const content = await blob.text();
-      expect(content).toContain('"Gateway, main"');
-      expect(content).toContain('"Say ""hi"""');
-    });
-
     it('should notify an error when there is nothing to export', () => {
-      vi.spyOn(interfaceService, 'findAllLogsByCriteria').mockReturnValue(of([]));
-      const updateToError = vi.spyOn(notificationService, 'updateToError');
+      component.totalElements.set(0);
+      const exportSpy = vi.spyOn(interfaceService, 'exportLogsCsv');
+      const showError = vi.spyOn(notificationService, 'showError');
 
       component.exportCsv();
 
-      expect(updateToError).toHaveBeenCalledWith('ntf-1', 'notification.export.empty');
-      expect(createObjectURL).not.toHaveBeenCalled();
+      expect(exportSpy).not.toHaveBeenCalled();
+      expect(showError).toHaveBeenCalledWith('notification.export.empty');
     });
 
     it('should notify an error when the backend fails', () => {
-      vi.spyOn(interfaceService, 'findAllLogsByCriteria').mockReturnValue(throwError(() => new Error('boom')));
-      const updateToError = vi.spyOn(notificationService, 'updateToError');
-
-      component.exportCsv();
-
-      expect(updateToError).toHaveBeenCalledWith('ntf-1', 'notification.export.error');
-    });
-
-    it('should notify an error when building the file fails', () => {
-      vi.spyOn(interfaceService, 'findAllLogsByCriteria').mockReturnValue(of(exportData as never));
-      createObjectURL.mockImplementation(() => {
-        throw new Error('no blob');
-      });
+      component.totalElements.set(2);
+      vi.spyOn(interfaceService, 'exportLogsCsv').mockReturnValue(throwError(() => new Error('boom')));
       const updateToError = vi.spyOn(notificationService, 'updateToError');
 
       component.exportCsv();

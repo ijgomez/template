@@ -2,6 +2,7 @@ package org.myorganization.template.webapp.controller;
 
 import java.util.List;
 
+import org.myorganization.template.core.helper.csv.CsvContext;
 import org.myorganization.template.domain.dto.ProfileDTO;
 import org.myorganization.template.domain.dto.ProfileRefDTO;
 import org.springframework.data.domain.Page;
@@ -96,4 +97,19 @@ public interface ProfileController {
     @DeleteMapping("/{id}")
     ResponseEntity<Void> delete(@PathVariable Long id);
 
+    /**
+     * Exports the records matching the filters as a CSV file (UTF-8 with BOM), with the headers in
+     * the language of the user and dates in the user's time zone. Pagination is ignored; only the
+     * sort is applied. The same filters and permissions as the list apply.
+     *
+     * @param name     optional filter by profile name (partial match)
+     * @param pageable sort information (page and size are ignored)
+     * @param ctx      export settings resolved from the {@code lang} and {@code timeZone} request parameters
+     * @return 200 OK with the CSV file
+     */
+    @GetMapping("/export")
+    ResponseEntity<byte[]> export(
+            @RequestParam(required = false) String name,
+            Pageable pageable,
+            CsvContext ctx);
 }

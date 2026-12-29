@@ -19,6 +19,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.myorganization.template.core.config.ReportProperties;
 import org.myorganization.template.core.repository.Profile2ReportRepository;
 import org.myorganization.template.core.repository.ReportDefinitionRepository;
 import org.myorganization.template.core.repository.ReportRepository;
@@ -69,7 +70,8 @@ class ReportServiceDefinitionTest {
         executor = mock(ReportQueryExecutor.class);
         converter = new ReportParameterConverter();
         service = new ReportService(reportRepository, profile2ReportRepository, userRepository,
-                definitionRepository, new ReportDefinitionValidator(List.of()), converter, executor);
+                definitionRepository, new ReportDefinitionValidator(List.of()), converter, executor,
+                new org.myorganization.template.core.config.ReportProperties());
         report = new Report();
         report.setId(REPORT_ID);
         report.setName("Users");
@@ -251,9 +253,31 @@ class ReportServiceDefinitionTest {
                 StandardCharsets.UTF_8);
 
         // then
-        assertThat(csv).isEqualTo("\"Name, full\",Note,Qty\r\n"
+        assertThat(csv).isEqualTo("\uFEFF\"Name, full\",Note,Qty\r\n"
                 + "\"Doe, John\",\"say \"\"hi\"\"\",-5\r\n"
                 + ",\"line1\nline2\",3\r\n");
+    }
+
+    @Test
+    void export_shouldWriteUtf8WithBom_andConfiguredSeparator() {
+        // given
+        givenAccess(true);
+        givenStoredDefinition(DEFINITION);
+        ReportProperties props = new ReportProperties();
+        props.setCsvSeparator(";");
+        service = new ReportService(reportRepository, profile2ReportRepository, userRepository,
+                definitionRepository, new ReportDefinitionValidator(List.of()), converter, executor, props);
+        List<ReportColumnDTO> columns = List.of(col("a", "Descripción"), col("b", "Nota"));
+        List<Map<String, Object>> rows = List.of(row("a", "Año €", "b", "x;y"));
+        when(executor.executeForExport(any(), any(), any(Sort.class))).thenReturn(result(columns, rows));
+
+        // when
+        byte[] bytes = service.export(REPORT_ID, USER_ID, Map.of("from", "2026-01-31"), ExportFormat.CSV);
+
+        // then
+        assertThat(bytes).startsWith((byte) 0xEF, (byte) 0xBB, (byte) 0xBF);
+        assertThat(new String(bytes, StandardCharsets.UTF_8))
+                .isEqualTo("\uFEFFDescripción;Nota\r\nAño €;\"x;y\"\r\n");
     }
 
     @Test
@@ -271,7 +295,7 @@ class ReportServiceDefinitionTest {
                 StandardCharsets.UTF_8);
 
         // then
-        String[] lines = csv.split("\r\n");
+        String[] lines = csv.replace("\uFEFF", "").split("\r\n");
         assertThat(lines[0]).startsWith("\"'=HYPERLINK(\"\"x\"\")\"");
         assertThat(lines[1]).isEqualTo("'=cmd|' /C calc'!A0,'+1+1,'@SUM(A1),-7");
     }

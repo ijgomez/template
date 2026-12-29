@@ -59,6 +59,27 @@ class ParameterServiceTest {
         parameterService = new ParameterService(parameterRepository);
     }
 
+    @Test
+    @DisplayName("exportCsv: writes all matching rows as UTF-8 CSV keeping only the sort of the criteria")
+    void exportCsv_writesAllMatchingRowsKeepingSort() {
+        Parameter entity = createParameterEntity("APP_NAME", "Nombre, app", "Año", ParameterType.STRING);
+        ParameterCriteria criteria = new ParameterCriteria(null, null, null);
+        criteria.setPageable(PageRequest.of(2, 5, org.springframework.data.domain.Sort.by("code")));
+        when(parameterRepository.count(ArgumentMatchers.<Specification<Parameter>>any())).thenReturn(1L);
+        when(parameterRepository.findAll(ArgumentMatchers.<Specification<Parameter>>any(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(entity)));
+
+        byte[] csv = parameterService.exportCsv(criteria, new org.myorganization.template.core.helper.csv.CsvContext(
+                java.util.Locale.forLanguageTag("es"), java.time.ZoneId.of("UTC"), ";", 10));
+
+        assertThat(new String(csv, java.nio.charset.StandardCharsets.UTF_8))
+                .isEqualTo("\uFEFFC\u00F3digo;Descripci\u00F3n;Valor;Tipo\r\nAPP_NAME;Nombre, app;A\u00F1o;STRING\r\n");
+        ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
+        verify(parameterRepository).findAll(ArgumentMatchers.<Specification<Parameter>>any(), pageable.capture());
+        assertThat(pageable.getValue().isPaged()).isFalse();
+        assertThat(pageable.getValue().getSort()).isEqualTo(org.springframework.data.domain.Sort.by("code"));
+    }
+
     private Parameter createParameterEntity(String code, String description, String value, ParameterType type) {
         Parameter entity = new Parameter();
         entity.setId(1L);

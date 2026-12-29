@@ -1,5 +1,7 @@
 package org.myorganization.template.core.service;
 
+import org.myorganization.template.core.helper.csv.CsvColumn;
+
 import org.myorganization.template.domain.enums.OperationType;
 import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.core.audit.AuditDetailContext;
@@ -325,6 +327,19 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
             spec = spec.and((root, query, cb) -> LikePatterns.containsIgnoreCase(cb, root.get(Profile_.NAME), criteria.getName()));
         }
         return spec;
+    }
+
+    @Override
+    protected List<CsvColumn<ProfileDTO>> csvColumns() {
+        java.util.Map<Long, String> actionCodes = actionRepository.findAll().stream()
+                .collect(Collectors.toMap(a -> a.getId(), a -> a.getCode(), (a, b) -> a));
+        return List.of(
+                CsvColumn.of("profiles.name", ProfileDTO::name),
+                CsvColumn.of("profiles.description", ProfileDTO::description),
+                CsvColumn.of("profiles.actions", p -> p.actionIds().stream()
+                        .map(id -> actionCodes.getOrDefault(id, String.valueOf(id)))
+                        .collect(Collectors.joining("; "))),
+                CsvColumn.of("profiles.createdAt", ProfileDTO::createdAt));
     }
 
     /**

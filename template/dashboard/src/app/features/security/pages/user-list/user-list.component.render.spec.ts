@@ -39,7 +39,7 @@ describe('UserListComponent (template)', () => {
   const userService = {
     findByCriteria: (..._a: unknown[]): Observable<unknown> =>
       of({ content: [user, lockedUser], page: { size: 10, number: 0, totalElements: 2, totalPages: 1 } }),
-    findAllByCriteria: (..._a: unknown[]): Observable<unknown> => of([user]),
+    exportCsv: (..._a: unknown[]): Observable<unknown> => of(new Blob(['x'])),
     getProfiles: () => of([{ id: 2, name: 'Admin' }]),
     create: (..._a: unknown[]): Observable<unknown> => of(user),
     update: (..._a: unknown[]): Observable<unknown> => of(user),
@@ -51,8 +51,9 @@ describe('UserListComponent (template)', () => {
     updateToSuccess: (..._a: unknown[]) => undefined,
     updateToError: (..._a: unknown[]) => undefined,
     dismiss: (..._a: unknown[]) => undefined,
+    showError: (..._a: unknown[]) => 'e',
   };
-  const csvExportService = { export: (..._a: unknown[]) => undefined };
+  const csvExportService = { exportOptions: (..._a: unknown[]) => ({ lang: 'en', timeZone: 'UTC' }), download: (..._a: unknown[]) => undefined };
   const dateService = { toLocalString: (v: string) => `local:${v}`, toLocal: (v: string) => `local:${v}` };
 
   const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
@@ -222,7 +223,7 @@ describe('UserListComponent (template)', () => {
 
     it('should export the users', async () => {
       await render();
-      const spy = vi.spyOn(userService, 'findAllByCriteria');
+      const spy = vi.spyOn(userService, 'exportCsv');
 
       byTestId('btn-export')!.click();
 

@@ -71,6 +71,31 @@ class ParameterControllerTest {
     }
 
     @Test
+    void export_shouldReturnCsvAttachment_andCarryLoggedUsernameInCriteria() {
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                new org.springframework.security.authentication.UsernamePasswordAuthenticationToken("jdoe", null, List.of()));
+        try {
+            org.myorganization.template.core.helper.csv.CsvContext ctx =
+                    org.myorganization.template.core.helper.csv.CsvContext.defaults();
+            byte[] csv = "x".getBytes();
+            when(parameterService.exportCsv(any(ParameterCriteria.class), any(org.myorganization.template.core.helper.csv.CsvContext.class)))
+                    .thenReturn(csv);
+
+            ResponseEntity<byte[]> response = parameterController.export("APP", null, null, PageRequest.of(0, 10), ctx);
+
+            assertThat(response.getBody()).isEqualTo(csv);
+            assertThat(response.getHeaders().getContentType().toString()).isEqualTo("text/csv;charset=UTF-8");
+            assertThat(response.getHeaders().getContentDisposition().getFilename())
+                    .matches("parameters_\\d{4}-\\d{2}-\\d{2}\\.csv");
+            verify(parameterService).exportCsv(
+                    argThat((ParameterCriteria c) -> "jdoe".equals(c.getLoggedUsername()) && "APP".equals(c.getCode())),
+                    org.mockito.ArgumentMatchers.eq(ctx));
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
     void count_shouldReturnTotalCount() {
         when(parameterService.countByCriteria(any(ParameterCriteria.class))).thenReturn(5L);
 

@@ -12,7 +12,7 @@ import { CsvExportService } from '../../../../core/services/csv-export.service';
 import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
 import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent, SortDirection } from '../../../../shared/components/data-table';
 import { ListUrlState, sortableColumns, urlFilter, urlOneOf, urlText } from '../../../../shared/utils/list-url-state';
-import { InterfaceConfig } from '../../../../core/models/interface.model';
+import { InterfaceConfig, InterfaceConfigCriteria, InterfaceStatus } from '../../../../core/models/interface.model';
 import { ConfigurationFormComponent } from '../configuration-form/configuration-form.component';
 import { ProtocolSelectComponent } from '../../components/protocol-select';
 import { TpDetailButtonComponent } from '../../../../shared/components/detail-button';
@@ -305,29 +305,27 @@ export class ConfigurationListComponent implements OnInit {
    * Exports the current filtered data as CSV.
    */
   exportCsv(): void {
-    const configs = this.filteredConfigs();
-    if (configs.length === 0) {
+    if (this.totalElements() === 0) {
+      this.notificationService.showError('notification.export.empty');
       return;
     }
-
-    const headers = [
-      this.translateService.instant('interfaces.configuration.fields.name'),
-      this.translateService.instant('interfaces.configuration.fields.protocol'),
-      this.translateService.instant('interfaces.configuration.fields.url'),
-      this.translateService.instant('interfaces.configuration.fields.status'),
-      this.translateService.instant('interfaces.configuration.fields.checkFrequency'),
-      this.translateService.instant('interfaces.configuration.fields.lastModifiedAt'),
-    ];
-
-    const rows = configs.map((c) => [
-      c.name ?? '',
-      c.protocol ?? '',
-      c.url ?? '',
-      c.status ?? '',
-      String(c.checkFrequency ?? ''),
-      c.lastModifiedAt ? this.dateService.toLocalString(c.lastModifiedAt) : '',
-    ]);
-
-    this.csvExportService.export(headers, rows, 'interface-configurations');
+    const col = this.sortColumn();
+    const dir = this.sortDirection();
+    const criteria: InterfaceConfigCriteria = {};
+    if (this.filterName().trim()) criteria.name = this.filterName().trim();
+    if (this.filterProtocol()) criteria.protocol = this.filterProtocol();
+    if (this.filterStatus()) criteria.status = this.filterStatus() as InterfaceStatus;
+    const progressId = this.notificationService.showProgress('notification.export.progress');
+    this.interfaceService
+      .exportConfigurationsCsv(criteria, col && dir ? `${col},${dir}` : undefined, this.csvExportService.exportOptions())
+      .subscribe({
+        next: (blob) => {
+          this.csvExportService.download(blob, 'interface-configurations');
+          this.notificationService.updateToSuccess(progressId, 'notification.export.success');
+        },
+        error: () => {
+          this.notificationService.updateToError(progressId, 'notification.export.error');
+        },
+      });
   }
 }

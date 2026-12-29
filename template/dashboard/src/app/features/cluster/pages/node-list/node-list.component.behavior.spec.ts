@@ -58,6 +58,7 @@ describe('NodeListComponent (behavior)', () => {
   const clusterService = {
     findNodeById: vi.fn().mockReturnValue(throwError(() => new Error('not stubbed'))),
     findAllNodes: (): Observable<ClusterNode[]> => of(nodes),
+    exportNodesCsv: (..._a: unknown[]): Observable<Blob> => of(new Blob(['x'])),
     setMaster: (..._a: unknown[]): Observable<unknown> => of(void 0),
     // Needed by the node-jobs component rendered inside the node form.
     findAllTasks: (..._a: unknown[]): Observable<unknown> => of([]),
@@ -68,9 +69,10 @@ describe('NodeListComponent (behavior)', () => {
     updateToSuccess: (..._a: unknown[]) => undefined,
     updateToError: (..._a: unknown[]) => undefined,
     dismiss: (..._a: unknown[]) => undefined,
+    showError: (..._a: unknown[]) => 'e',
   };
   const authService = { hasAction: () => canWrite };
-  const csvExportService = { export: (..._a: unknown[]) => undefined };
+  const csvExportService = { exportOptions: (..._a: unknown[]) => ({ lang: 'en', timeZone: 'UTC' }), download: (..._a: unknown[]) => undefined };
   const dateService = { toLocalString: (v: string) => `local:${v}`, toLocal: (v: string) => `local:${v}` };
 
   const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
@@ -194,7 +196,7 @@ describe('NodeListComponent (behavior)', () => {
 
     it('should render identical rows, CSV export and filters with and without the new fields, with no console errors', async () => {
       const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-      const exportSpy = vi.spyOn(csvExportService, 'export');
+      const exportSpy = vi.spyOn(clusterService, 'exportNodesCsv');
       await create();
       const rowsWithout = rowsText();
       component.exportCsv();
@@ -542,36 +544,27 @@ describe('NodeListComponent (behavior)', () => {
       await create();
     });
 
-    it('should export the filtered nodes with memory figures', () => {
-      const spy = vi.spyOn(csvExportService, 'export');
+    it('should request the server-generated CSV with the filters, sort, language and time zone', () => {
+      const spy = vi.spyOn(clusterService, 'exportNodesCsv');
+      const download = vi.spyOn(csvExportService, 'download');
+      component.filterHostname.set('alp');
+      component.filterMaster.set('true');
 
       byTestId('btn-export')!.click();
 
       expect(spy).toHaveBeenCalledTimes(1);
-      const [headers, rows, name] = spy.mock.calls[0] as unknown as [string[], string[][], string];
-      expect(name).toBe('cluster-nodes');
-      expect(headers).toHaveLength(9);
-      expect(rows).toHaveLength(3);
-      expect(rows[0]).toEqual([
-        'alpha',
-        '10.0.0.1',
-        'ACTIVE',
-        'MASTER',
-        'local:2026-01-01T00:00:00Z',
-        'local:2026-01-02T00:00:00Z',
-        '0.50',
-        '1.00',
-        '50.0%',
-      ]);
-      expect(rows[2][8]).toBe('0%');
+      expect(spy).toHaveBeenCalledWith(
+        { hostname: 'alp', status: '', master: 'true' },
+        undefined,
+        { lang: 'en', timeZone: 'UTC' },
+      );
+      expect(download).toHaveBeenCalledWith(expect.any(Blob), 'cluster-nodes');
     });
 
     it('should not export when there is nothing to export', () => {
-      const spy = vi.spyOn(csvExportService, 'export');
+      const spy = vi.spyOn(clusterService, 'exportNodesCsv');
       component.filterHostname.set('zzz');
-
       component.exportCsv();
-
       expect(spy).not.toHaveBeenCalled();
     });
   });

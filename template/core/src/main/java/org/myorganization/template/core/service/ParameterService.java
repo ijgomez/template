@@ -1,5 +1,8 @@
 package org.myorganization.template.core.service;
 
+import org.myorganization.template.core.helper.csv.CsvColumn;
+import java.util.List;
+
 import org.myorganization.template.domain.enums.OperationType;
 import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.core.audit.Auditable;
@@ -242,6 +245,15 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
         }
 
         return spec;
+    }
+
+    @Override
+    protected List<CsvColumn<ParameterDTO>> csvColumns() {
+        return List.of(
+                CsvColumn.of("parameters.code", ParameterDTO::code),
+                CsvColumn.of("parameters.description", ParameterDTO::description),
+                CsvColumn.of("parameters.value", ParameterDTO::value),
+                CsvColumn.of("parameters.type", ParameterDTO::type));
     }
 
     @Override

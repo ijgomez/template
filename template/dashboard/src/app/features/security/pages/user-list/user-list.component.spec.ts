@@ -51,7 +51,7 @@ describe('UserListComponent', () => {
   // (which inspect arguments) type-check correctly.
   const userService = {
     findByCriteria: (..._a: unknown[]) => of(page),
-    findAllByCriteria: (..._a: unknown[]) => of([user]),
+    exportCsv: (..._a: unknown[]) => of(new Blob(['x'])),
     getProfiles: () => of([{ id: 2, name: 'Admin' }]),
     create: (_u?: UserDTO) => of(user),
     update: (_id?: number, _u?: UserDTO) => of(user),
@@ -63,8 +63,9 @@ describe('UserListComponent', () => {
     updateToSuccess: (..._a: unknown[]) => undefined,
     updateToError: (_notificationId: string, _messageKey: string) => undefined,
     dismiss: (..._a: unknown[]) => undefined,
+    showError: (..._a: unknown[]) => 'e',
   };
-  const csvExportService = { export: (..._a: unknown[]) => undefined };
+  const csvExportService = { exportOptions: (..._a: unknown[]) => ({ lang: 'en', timeZone: 'UTC' }), download: (..._a: unknown[]) => undefined };
   const dateService = { toLocalString: (v: string) => `local:${v}` };
 
   beforeEach(async () => {
@@ -347,62 +348,39 @@ describe('UserListComponent', () => {
   });
 
   describe('exportCsv', () => {
-    it('should export the fetched rows to CSV', () => {
-      let exported: { headers: string[]; rows: string[][]; name: string } | undefined;
-      csvExportService.export = (...args: unknown[]) => {
-        exported = { headers: args[0] as string[], rows: args[1] as string[][], name: args[2] as string };
-      };
+    it('should download the server-generated CSV with the filters, sort, language and time zone', () => {
+      const exportSpy = vi.spyOn(userService, 'exportCsv');
+      const download = vi.spyOn(csvExportService, 'download');
+      component.totalElements.set(1);
 
       component.exportCsv();
 
-      expect(exported).toBeTruthy();
-      expect(exported?.name).toBe('users');
-      expect(exported?.rows.length).toBe(1);
-      expect(exported?.rows[0][0]).toBe('jdoe');
-      csvExportService.export = () => undefined;
-    });
-
-    it('should include the lock-state column with a Yes/No value', () => {
-      let exported: { headers: string[]; rows: string[][] } | undefined;
-      csvExportService.export = (...args: unknown[]) => {
-        exported = { headers: args[0] as string[], rows: args[1] as string[][] };
-      };
-
-      component.exportCsv();
-
-      const lockIndex = exported!.headers.indexOf('users.fields.locked');
-      expect(lockIndex).toBeGreaterThan(-1);
-      // The stubbed translate service returns the raw key.
-      expect(exported!.rows[0][lockIndex]).toBe(user.locked ? 'common.yes' : 'common.no');
-      csvExportService.export = () => undefined;
+      expect(exportSpy).toHaveBeenCalledWith(component.criteria(), '', { lang: 'en', timeZone: 'UTC' });
+      expect(download).toHaveBeenCalledWith(expect.any(Blob), 'users');
     });
 
     it('should report an error notification when there is nothing to export', () => {
-      userService.findAllByCriteria = () => of([]);
-      let errored = false;
-      notificationService.updateToError = () => {
-        errored = true;
-      };
+      const exportSpy = vi.spyOn(userService, 'exportCsv');
+      const showError = vi.spyOn(notificationService, 'showError');
+      component.totalElements.set(0);
 
       component.exportCsv();
 
-      expect(errored).toBe(true);
-      userService.findAllByCriteria = () => of([user]);
-      notificationService.updateToError = () => undefined;
+      expect(exportSpy).not.toHaveBeenCalled();
+      expect(showError).toHaveBeenCalledWith('notification.export.empty');
     });
 
     it('should notify an export error when the backend call fails', () => {
       let key = '';
-      userService.findAllByCriteria = backendFailure;
-      notificationService.updateToError = (_notificationId: string, messageKey: string) => {
+      vi.spyOn(userService, 'exportCsv').mockImplementation(backendFailure);
+      vi.spyOn(notificationService, 'updateToError').mockImplementation((_id: string, messageKey: string) => {
         key = messageKey;
-      };
+      });
+      component.totalElements.set(1);
 
       component.exportCsv();
 
       expect(key).toBe('notification.export.error');
-      userService.findAllByCriteria = () => of([user]);
-      notificationService.updateToError = () => undefined;
     });
   });
 

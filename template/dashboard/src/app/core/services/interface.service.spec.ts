@@ -155,16 +155,6 @@ describe('InterfaceService', () => {
       req.flush(mockLogPage);
     });
 
-    it('findAllLogsByCriteria should request pages of 100 rows and return content', () => {
-      service.findAllLogsByCriteria({ status: 'SUCCESS' }).subscribe((logs) => {
-        expect(logs).toEqual([mockLog]);
-      });
-
-      const req = httpMock.expectOne((r) => r.url === monitorUrl);
-      expect(req.request.params.get('size')).toBe('100');
-      expect(req.request.params.get('status')).toBe('SUCCESS');
-      req.flush(mockLogPage);
-    });
 
     it('countLogsByCriteria should GET the count endpoint with filter params', () => {
       service.countLogsByCriteria({ interfaceName: 'ERP', status: 'ERROR' }).subscribe((count) => {

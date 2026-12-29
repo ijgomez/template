@@ -12,6 +12,7 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -37,6 +38,11 @@ public class ReportProperties {
     /** Maximum number of rows written by a report export. */
     @Min(1)
     private int maxExportRows = 100_000;
+
+    /** Field separator of CSV exports: comma, semicolon (Excel in es/de/fr locales) or pipe. */
+    @NotNull
+    @Pattern(regexp = "[,;|]")
+    private String csvSeparator = ",";
 
     /** Read-only datasources by name. */
     @Valid

@@ -49,14 +49,16 @@ describe('ConfigurationListComponent', () => {
   const interfaceService = {
     findAllConfigurations: (..._a: unknown[]) => of([config, otherConfig]),
     findConfigurationById: (..._a: unknown[]) => of(config),
+    exportConfigurationsCsv: (..._a: unknown[]) => of(new Blob(['x'])),
   };
   const notificationService = {
     showProgress: (..._a: unknown[]) => 'ntf-1',
     updateToSuccess: (..._a: unknown[]) => undefined,
     updateToError: (..._a: unknown[]) => undefined,
     dismiss: (..._a: unknown[]) => undefined,
+    showError: (..._a: unknown[]) => 'e',
   };
-  const csvExportService = { export: (..._a: unknown[]) => undefined };
+  const csvExportService = { exportOptions: (..._a: unknown[]) => ({ lang: 'en', timeZone: 'UTC' }), download: (..._a: unknown[]) => undefined };
   const dateService = { toLocalString: (v: string) => `local:${v}` };
 
   beforeEach(async () => {
@@ -215,32 +217,24 @@ describe('ConfigurationListComponent', () => {
       component.ngOnInit();
     });
 
-    it('should export the filtered rows to CSV', () => {
-      let exported: { headers: string[]; rows: string[][]; name: string } | undefined;
-      csvExportService.export = (...args: unknown[]) => {
-        exported = { headers: args[0] as string[], rows: args[1] as string[][], name: args[2] as string };
-      };
+    it('should request the server-generated CSV with the filters, sort, language and time zone', () => {
+      const exportSpy = vi.spyOn(interfaceService, 'exportConfigurationsCsv');
+      const download = vi.spyOn(csvExportService, 'download');
+      component.filterName.set(' pay ');
 
       component.exportCsv();
 
-      expect(exported).toBeTruthy();
-      expect(exported?.name).toBe('interface-configurations');
-      expect(exported?.rows.length).toBe(2);
-      expect(exported?.rows[0][0]).toBe('Payment Gateway');
-      csvExportService.export = () => undefined;
+      expect(exportSpy).toHaveBeenCalledWith({ name: 'pay' }, undefined, { lang: 'en', timeZone: 'UTC' });
+      expect(download).toHaveBeenCalledWith(expect.any(Blob), 'interface-configurations');
     });
 
     it('should skip export when there is nothing to export', () => {
       component.configurations.set([]);
-      let called = false;
-      csvExportService.export = () => {
-        called = true;
-      };
+      const exportSpy = vi.spyOn(interfaceService, 'exportConfigurationsCsv');
 
       component.exportCsv();
 
-      expect(called).toBe(false);
-      csvExportService.export = () => undefined;
+      expect(exportSpy).not.toHaveBeenCalled();
     });
   });
 

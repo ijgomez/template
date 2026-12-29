@@ -2,6 +2,8 @@ package org.myorganization.template.webapp.controller;
 
 import java.util.Set;
 
+import org.myorganization.template.webapp.security.AuthenticatedUser;
+import org.myorganization.template.core.helper.csv.CsvContext;
 import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.ClusterNodeService;
 import org.myorganization.template.domain.criteria.ClusterBlockCriteria;
@@ -38,6 +40,7 @@ public class ClusterBlockControllerImpl implements ClusterBlockController {
             Pageable pageable) {
 
         ClusterBlockCriteria criteria = new ClusterBlockCriteria(name);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
 
         criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
         Page<ClusterBlockDTO> page = clusterNodeService.findBlocksByCriteria(criteria);
@@ -47,6 +50,7 @@ public class ClusterBlockControllerImpl implements ClusterBlockController {
     @Override
     public ResponseEntity<Long> countBlocks(String name) {
         ClusterBlockCriteria criteria = new ClusterBlockCriteria(name);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
         long total = clusterNodeService.countBlocksByCriteria(criteria);
         return ResponseEntity.ok(total);
     }
@@ -57,4 +61,14 @@ public class ClusterBlockControllerImpl implements ClusterBlockController {
         return ResponseEntity.ok(block);
     }
 
+    @Override
+    public ResponseEntity<byte[]> export(
+            String name,
+            Pageable pageable,
+            CsvContext ctx) {
+        ClusterBlockCriteria criteria = new ClusterBlockCriteria(name);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+        return CsvResponse.of(clusterNodeService.exportBlocksCsv(criteria, ctx), "cluster_blocks");
+    }
 }

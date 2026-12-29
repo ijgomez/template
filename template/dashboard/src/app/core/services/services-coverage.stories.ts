@@ -79,7 +79,6 @@ class UserServiceCoverageHarnessComponent {
 
     this.userService.findByCriteria({}, 0, 10).subscribe(() => this.calls++);
     this.userService.findByCriteria(criteria, 1, 20, 'username,asc').subscribe(() => this.calls++);
-    this.userService.findAllByCriteria(criteria, 'username,desc').subscribe(() => this.calls++);
     this.userService.countByCriteria(criteria).subscribe(() => this.calls++);
     this.userService.findById(1).subscribe(() => this.calls++);
     this.userService.create(mockUser).subscribe(() => this.calls++);

@@ -2,6 +2,8 @@ package org.myorganization.template.webapp.controller;
 
 import java.util.Set;
 
+import org.myorganization.template.webapp.security.AuthenticatedUser;
+import org.myorganization.template.core.helper.csv.CsvContext;
 import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.UserService;
 import org.myorganization.template.domain.criteria.UserCriteria;
@@ -48,6 +50,7 @@ public class UserControllerImpl implements UserController {
             Pageable pageable) {
 
         UserCriteria criteria = new UserCriteria(username, firstName, lastName, email, profileId, locked);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
 
         criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS, SORT_ALIASES));
         Page<UserDTO> page = userService.findByCriteria(criteria);
@@ -64,6 +67,7 @@ public class UserControllerImpl implements UserController {
             Boolean locked) {
 
         UserCriteria criteria = new UserCriteria(username, firstName, lastName, email, profileId, locked);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
         long count = userService.countByCriteria(criteria);
         return ResponseEntity.ok(count);
     }
@@ -120,4 +124,19 @@ public class UserControllerImpl implements UserController {
         return authentication.getName();
     }
 
+    @Override
+    public ResponseEntity<byte[]> export(
+            String username,
+            String firstName,
+            String lastName,
+            String email,
+            Long profileId,
+            Boolean locked,
+            Pageable pageable,
+            CsvContext ctx) {
+        UserCriteria criteria = new UserCriteria(username, firstName, lastName, email, profileId, locked);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS, SORT_ALIASES));
+        return CsvResponse.of(userService.exportCsv(criteria, ctx), "users");
+    }
 }

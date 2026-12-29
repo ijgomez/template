@@ -91,19 +91,6 @@ describe('AuditService', () => {
     });
   });
 
-  describe('findAllByCriteria', () => {
-    it('should request pages of 100 rows and return only the content array', () => {
-      service.findAllByCriteria({ username: 'admin' }).subscribe((logs) => {
-        expect(logs).toEqual([mockLog]);
-      });
-
-      const req = httpMock.expectOne((r) => r.url === baseUrl);
-      expect(req.request.params.get('size')).toBe('100');
-      expect(req.request.params.get('username')).toBe('admin');
-      req.flush(mockPage);
-    });
-  });
-
   describe('countByCriteria', () => {
     it('should GET the count endpoint with filter params', () => {
       service.countByCriteria({ section: 'CLUSTER', operationType: 'DELETE' }).subscribe((count) => {

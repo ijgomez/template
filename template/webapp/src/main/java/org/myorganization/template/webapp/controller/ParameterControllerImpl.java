@@ -2,6 +2,8 @@ package org.myorganization.template.webapp.controller;
 
 import java.util.Set;
 
+import org.myorganization.template.webapp.security.AuthenticatedUser;
+import org.myorganization.template.core.helper.csv.CsvContext;
 import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.ParameterService;
 import org.myorganization.template.domain.criteria.ParameterCriteria;
@@ -38,6 +40,7 @@ public class ParameterControllerImpl implements ParameterController {
             Pageable pageable) {
 
         ParameterCriteria criteria = new ParameterCriteria(code, description, type);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
 
         criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
         Page<ParameterDTO> page = parameterService.findByCriteria(criteria);
@@ -51,6 +54,7 @@ public class ParameterControllerImpl implements ParameterController {
             ParameterType type) {
 
         ParameterCriteria criteria = new ParameterCriteria(code, description, type);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
         long total = parameterService.countByCriteria(criteria);
         return ResponseEntity.ok(total);
     }
@@ -79,4 +83,16 @@ public class ParameterControllerImpl implements ParameterController {
         return ResponseEntity.noContent().build();
     }
 
+    @Override
+    public ResponseEntity<byte[]> export(
+            String code,
+            String description,
+            ParameterType type,
+            Pageable pageable,
+            CsvContext ctx) {
+        ParameterCriteria criteria = new ParameterCriteria(code, description, type);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+        return CsvResponse.of(parameterService.exportCsv(criteria, ctx), "parameters");
+    }
 }

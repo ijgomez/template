@@ -2,6 +2,7 @@ package org.myorganization.template.webapp.controller;
 
 import java.time.OffsetDateTime;
 
+import org.myorganization.template.core.helper.csv.CsvContext;
 import org.myorganization.template.domain.dto.InterfaceLogDTO;
 import org.myorganization.template.domain.enums.InterfaceLogStatus;
 import org.myorganization.template.domain.enums.InterfaceOperationType;
@@ -73,4 +74,27 @@ public interface InterfaceMonitorController {
     @GetMapping("/{id}")
     ResponseEntity<InterfaceLogDTO> findLogById(@PathVariable Long id);
 
+    /**
+     * Exports the interface operation logs matching the filters as a CSV file (UTF-8 with BOM),
+     * with the headers in the language of the user and dates in the user's time zone. The same
+     * filters and permissions as the list apply.
+     *
+     * @param fromDate      optional start instant, ISO-8601 with offset (inclusive)
+     * @param toDate        optional end instant, ISO-8601 with offset (exclusive)
+     * @param operationType filter by operation type (IN, OUT)
+     * @param interfaceName filter by interface name (partial match)
+     * @param status        filter by log status (SUCCESS, ERROR)
+     * @param sort          sort string "field,direction" (e.g. "timestamp,desc")
+     * @param ctx           export settings resolved from the {@code lang} and {@code timeZone} request parameters
+     * @return 200 OK with the CSV file
+     */
+    @GetMapping("/export")
+    ResponseEntity<byte[]> export(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime fromDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime toDate,
+            @RequestParam(required = false) InterfaceOperationType operationType,
+            @RequestParam(required = false) String interfaceName,
+            @RequestParam(required = false) InterfaceLogStatus status,
+            @RequestParam(required = false) String sort,
+            CsvContext ctx);
 }

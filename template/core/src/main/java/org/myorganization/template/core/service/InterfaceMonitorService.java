@@ -1,5 +1,11 @@
 package org.myorganization.template.core.service;
 
+import org.myorganization.template.core.helper.csv.CsvColumn;
+import org.myorganization.template.core.helper.csv.CsvContext;
+import org.myorganization.template.core.helper.csv.CsvExporter;
+import org.springframework.data.domain.Sort;
+import java.util.List;
+
 import org.myorganization.template.core.repository.InterfaceLogRepository;
 import org.myorganization.template.domain.criteria.InterfaceLogCriteria;
 import org.myorganization.template.domain.dto.InterfaceLogDTO;
@@ -132,5 +138,27 @@ public class InterfaceMonitorService {
                 log.getResponsePayload(),
                 log.getStatus()
         );
+    }
+
+    /**
+     * Exports the interface logs matching the criteria as a CSV file. Pagination is ignored; only
+     * the sorting of the criteria's pageable is kept.
+     *
+     * @param criteria the filter criteria
+     * @param ctx      export settings (language, time zone, separator, row limit)
+     * @return the CSV file content
+     */
+    @Transactional(readOnly = true)
+    public byte[] exportLogsCsv(InterfaceLogCriteria criteria, CsvContext ctx) {
+        CsvExporter.checkSize(countLogsByCriteria(criteria), ctx);
+        Sort sort = criteria.getPageable() != null ? criteria.getPageable().getSort() : Sort.unsorted();
+        List<InterfaceLogDTO> rows = interfaceLogRepository.findAll(buildSpecification(criteria), sort).stream()
+                .map(this::toDTO)
+                .toList();
+        return CsvExporter.write(rows, List.of(
+                CsvColumn.<InterfaceLogDTO>of("interfaceLog.timestamp", InterfaceLogDTO::timestamp),
+                CsvColumn.<InterfaceLogDTO>of("interfaceLog.operationType", InterfaceLogDTO::operationType),
+                CsvColumn.<InterfaceLogDTO>of("interfaceLog.interfaceName", InterfaceLogDTO::interfaceName),
+                CsvColumn.<InterfaceLogDTO>of("interfaceLog.status", InterfaceLogDTO::status)), ctx);
     }
 }

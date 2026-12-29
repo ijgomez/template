@@ -191,16 +191,6 @@ describe('ClusterService', () => {
       req.flush(mockBlockPage);
     });
 
-    it('findAllBlocksByCriteria should request pages of 100 rows and return content', () => {
-      service.findAllBlocksByCriteria({ name: 'JOB' }).subscribe((blocks) => {
-        expect(blocks).toEqual([mockBlock]);
-      });
-
-      const req = httpMock.expectOne((r) => r.url === blocksUrl);
-      expect(req.request.params.get('size')).toBe('100');
-      expect(req.request.params.get('name')).toBe('JOB');
-      req.flush(mockBlockPage);
-    });
 
     it('countBlocksByCriteria should GET the count endpoint with name filter', () => {
       service.countBlocksByCriteria({ name: 'JOB' }).subscribe((count) => {
@@ -221,6 +211,30 @@ describe('ClusterService', () => {
       const req = httpMock.expectOne(`${blocksUrl}/1`);
       expect(req.request.method).toBe('GET');
       req.flush(mockBlock);
+    });
+  });
+
+  describe('exportNodesCsv', () => {
+    it('should GET the nodes export endpoint with the filters, sort, language and time zone', () => {
+      let result: Blob | undefined;
+
+      service
+        .exportNodesCsv({ hostname: ' alp ', status: 'ACTIVE', master: 'true' }, 'hostname,desc', { lang: 'en', timeZone: 'UTC' })
+        .subscribe((blob) => {
+          result = blob;
+        });
+
+      const req = httpMock.expectOne((r) => r.url === `${nodesUrl}/export`);
+      expect(req.request.method).toBe('GET');
+      expect(req.request.responseType).toBe('blob');
+      expect(req.request.params.get('hostname')).toBe('alp');
+      expect(req.request.params.get('status')).toBe('ACTIVE');
+      expect(req.request.params.get('master')).toBe('true');
+      expect(req.request.params.get('sort')).toBe('hostname,desc');
+      expect(req.request.params.get('lang')).toBe('en');
+      expect(req.request.params.get('timeZone')).toBe('UTC');
+      req.flush(new Blob(['x']));
+      expect(result).toBeInstanceOf(Blob);
     });
   });
 });

@@ -6,6 +6,7 @@ import { of, throwError } from 'rxjs';
 import { BlockListComponent } from './block-list.component';
 import { ClusterService } from '../../../../core/services/cluster.service';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { CsvExportService } from '../../../../core/services/csv-export.service';
 import { DateService } from '../../../../core/services/date.service';
 import { ClusterBlock } from '../../../../core/models/cluster.model';
 
@@ -30,28 +31,32 @@ describe('BlockListComponent', () => {
   let component: BlockListComponent;
   let clusterService: {
     findBlocksByCriteria: ReturnType<typeof vi.fn>;
-    findAllBlocksByCriteria: ReturnType<typeof vi.fn>;
+    exportBlocksCsv: ReturnType<typeof vi.fn>;
   };
   let notification: {
     showProgress: ReturnType<typeof vi.fn>;
     dismiss: ReturnType<typeof vi.fn>;
     updateToError: ReturnType<typeof vi.fn>;
     updateToSuccess: ReturnType<typeof vi.fn>;
+    showError: ReturnType<typeof vi.fn>;
   };
+  let csvExport: { exportOptions: ReturnType<typeof vi.fn>; download: ReturnType<typeof vi.fn> };
 
   const page = { content: [block(1), block(2)], page: { totalElements: 25 } };
 
   beforeEach(async () => {
     clusterService = {
       findBlocksByCriteria: vi.fn().mockReturnValue(of(page)),
-      findAllBlocksByCriteria: vi.fn().mockReturnValue(of(page.content)),
+      exportBlocksCsv: vi.fn().mockReturnValue(of(new Blob(['x']))),
     };
     notification = {
       showProgress: vi.fn().mockReturnValue('ntf-1'),
       dismiss: vi.fn(),
       updateToError: vi.fn(),
       updateToSuccess: vi.fn(),
+      showError: vi.fn(),
     };
+    csvExport = { exportOptions: vi.fn().mockReturnValue({ lang: 'es', timeZone: 'Europe/Madrid' }), download: vi.fn() };
 
     await TestBed.configureTestingModule({
       imports: [BlockListComponent],
@@ -60,6 +65,7 @@ describe('BlockListComponent', () => {
         provideTranslateService({ lang: 'en', fallbackLang: 'en' }),
         { provide: ClusterService, useValue: clusterService },
         { provide: NotificationService, useValue: notification },
+        { provide: CsvExportService, useValue: csvExport },
         { provide: DateService, useValue: { toLocalString: (v: string) => `local:${v}` } },
       ],
     })
@@ -159,30 +165,25 @@ describe('BlockListComponent', () => {
   });
 
   describe('exportCsv', () => {
-    beforeEach(() => {
-      vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
-      vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
-      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-    });
-
-    afterEach(() => vi.restoreAllMocks());
-
-    it('should export all filtered rows', () => {
+    it('should request the server-generated CSV with the filters, sort, language and time zone, and download it', () => {
       component.exportCsv();
-      expect(clusterService.findAllBlocksByCriteria).toHaveBeenCalledWith({}, '');
+      expect(clusterService.exportBlocksCsv).toHaveBeenCalledWith({}, '', { lang: 'es', timeZone: 'Europe/Madrid' });
+      expect(csvExport.download).toHaveBeenCalledWith(expect.any(Blob), 'cluster_blocks');
       expect(notification.updateToSuccess).toHaveBeenCalledWith('ntf-1', 'notification.export.success');
     });
 
     it('should report when there is nothing to export', () => {
-      clusterService.findAllBlocksByCriteria.mockReturnValue(of([]));
+      component.totalElements.set(0);
       component.exportCsv();
-      expect(notification.updateToError).toHaveBeenCalledWith('ntf-1', 'notification.export.empty');
+      expect(clusterService.exportBlocksCsv).not.toHaveBeenCalled();
+      expect(notification.showError).toHaveBeenCalledWith('notification.export.empty');
     });
 
     it('should report an export error', () => {
-      clusterService.findAllBlocksByCriteria.mockReturnValue(throwError(() => new Error('boom')));
+      clusterService.exportBlocksCsv.mockReturnValue(throwError(() => new Error('boom')));
       component.exportCsv();
       expect(notification.updateToError).toHaveBeenCalledWith('ntf-1', 'notification.export.error');
+      expect(csvExport.download).not.toHaveBeenCalled();
     });
   });
 });

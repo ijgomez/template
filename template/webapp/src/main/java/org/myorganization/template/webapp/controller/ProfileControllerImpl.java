@@ -3,6 +3,8 @@ package org.myorganization.template.webapp.controller;
 import java.util.List;
 import java.util.Set;
 
+import org.myorganization.template.webapp.security.AuthenticatedUser;
+import org.myorganization.template.core.helper.csv.CsvContext;
 import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.service.ProfileService;
 import org.myorganization.template.domain.criteria.ProfileCriteria;
@@ -41,6 +43,7 @@ public class ProfileControllerImpl implements ProfileController {
             String name,
             Pageable pageable) {
         ProfileCriteria criteria = new ProfileCriteria(name);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
         criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
         Page<ProfileDTO> page = profileService.findByCriteria(criteria);
         return ResponseEntity.ok(page);
@@ -49,6 +52,7 @@ public class ProfileControllerImpl implements ProfileController {
     @Override
     public ResponseEntity<Long> countBy(String name) {
         ProfileCriteria criteria = new ProfileCriteria(name);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
         long total = profileService.countByCriteria(criteria);
         return ResponseEntity.ok(total);
     }
@@ -77,4 +81,14 @@ public class ProfileControllerImpl implements ProfileController {
         return ResponseEntity.noContent().build();
     }
 
+    @Override
+    public ResponseEntity<byte[]> export(
+            String name,
+            Pageable pageable,
+            CsvContext ctx) {
+        ProfileCriteria criteria = new ProfileCriteria(name);
+        criteria.setLoggedUsername(AuthenticatedUser.username());
+        criteria.setPageable(SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS));
+        return CsvResponse.of(profileService.exportCsv(criteria, ctx), "profiles");
+    }
 }

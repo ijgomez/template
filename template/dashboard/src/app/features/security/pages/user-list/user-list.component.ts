@@ -323,44 +323,22 @@ export class UserListComponent implements OnInit {
   }
 
   /**
-   * Exports the full filtered list to CSV, ignoring the current pagination.
-   * Fetches all rows matching the active criteria from the backend.
+   * Exports the full filtered list to CSV, ignoring the current pagination. The file is generated
+   * by the server (user's language and time zone, same filters, sort and permissions as the list).
    */
   exportCsv(): void {
-    const notifId = this.notificationService.showProgress('notification.export.progress');
-
-    this.userService.findAllByCriteria(this.criteria(), this.sortParam()).subscribe({
-      next: (data) => {
-        if (data.length === 0) {
-          this.notificationService.updateToError(notifId, 'notification.export.empty');
-          return;
-        }
-
-        const headers = [
-          this.translateService.instant('users.fields.username'),
-          this.translateService.instant('users.fields.firstName'),
-          this.translateService.instant('users.fields.lastName'),
-          this.translateService.instant('users.fields.email'),
-          this.translateService.instant('users.fields.profile'),
-          this.translateService.instant('users.fields.locked'),
-          this.translateService.instant('users.fields.lastAccess'),
-        ];
-
-        const rows = data.map(u => [
-          u.username,
-          u.firstName ?? '',
-          u.lastName ?? '',
-          u.email ?? '',
-          u.profileName ?? '',
-          this.translateService.instant(u.locked ? 'common.yes' : 'common.no'),
-          u.lastAccess ? this.dateService.toLocalString(u.lastAccess) : '',
-        ]);
-
-        this.csvExportService.export(headers, rows, 'users');
-        this.notificationService.updateToSuccess(notifId, 'notification.export.success');
+    if (this.totalElements() === 0) {
+      this.notificationService.showError('notification.export.empty');
+      return;
+    }
+    const progressId = this.notificationService.showProgress('notification.export.progress');
+    this.userService.exportCsv(this.criteria(), this.sortParam(), this.csvExportService.exportOptions()).subscribe({
+      next: (blob) => {
+        this.csvExportService.download(blob, 'users');
+        this.notificationService.updateToSuccess(progressId, 'notification.export.success');
       },
       error: () => {
-        this.notificationService.updateToError(notifId, 'notification.export.error');
+        this.notificationService.updateToError(progressId, 'notification.export.error');
       },
     });
   }

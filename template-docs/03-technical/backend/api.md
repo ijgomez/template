@@ -270,6 +270,31 @@ Cambios de contrato en `/api/v1/administration/**` (incompatibles para clientes 
 
 ---
 
+# Exportación a CSV
+
+Todos los CSV se generan en el servidor (listados y informes). El dashboard solo envía los mismos filtros y la misma ordenación del listado, más el idioma elegido (`lang`) y la zona horaria del usuario (`timeZone`), y descarga el fichero recibido.
+
+| Pantalla                | Endpoint (`GET`)                                         | Permiso                          |
+|-------------------------|----------------------------------------------------------|----------------------------------|
+| Usuarios                | `/api/v1/administration/security/users/export`           | `USER_READ` o `USER_WRITE`       |
+| Perfiles                | `/api/v1/administration/security/profiles/export`        | `PROFILE_READ` o `PROFILE_WRITE` |
+| Acciones                | `/api/v1/administration/security/actions/export`         | `ACTION_READ` o `ACTION_WRITE`   |
+| Parámetros              | `/api/v1/administration/parameters/export`               | `SYSTEM_PARAMETER_READ` o `_WRITE` |
+| Auditoría               | `/api/v1/administration/audit/export`                    | `SYSTEM_LOG_READ`                |
+| Monitor de interfaces   | `/api/v1/interfaces/monitor/export`                      | `INTERFACES_READ`                |
+| Configuración de interfaces | `/api/v1/interfaces/configuration/export`            | `INTERFACES_READ`                |
+| Bloques del cluster     | `/api/v1/administration/cluster/blocks/export`           | `CLUSTER_LOCK_READ`              |
+| Nodos del cluster       | `/api/v1/administration/cluster/nodes/export`            | `CLUSTER_NODE_READ` o `_WRITE`   |
+
+- **Permisos:** cada exportación exige la misma autoridad que su listado (regla de `SecurityConfig` sobre la ruta base). La ordenación pasa por la misma lista blanca (`400` si el campo no está permitido).
+- **Codificación:** UTF-8 con BOM (`Content-Type: text/csv;charset=UTF-8`), para que Excel y el Bloc de notas en Windows y los editores de Linux muestren bien tildes y símbolos. Saltos de línea `CRLF`.
+- **Idioma:** las cabeceras y las etiquetas Sí/No se escriben en el idioma `lang` (`en` por defecto si no está soportado). Los textos están en `core/src/main/resources/csv-export/messages*.properties` y deben mantenerse alineados con `dashboard/src/assets/i18n`.
+- **Fechas:** `yyyy-MM-dd HH:mm:ss` en la zona horaria `timeZone` (UTC si falta o no es válida).
+- **Separador:** configurable con `template.reports.csv-separator` (variable `REPORTS_CSV_SEPARATOR`): `,` (por defecto), `;` o `|`. Usar `;` para Excel con configuración regional española. Aplica a los CSV de listados y de informes.
+- **Límite:** `template.reports.max-export-rows` (`REPORTS_MAX_EXPORT_ROWS`, 100000 por defecto); `400` si se supera.
+- **Seguridad del contenido:** los textos que empiezan por `= + - @` se prefijan con `'` para evitar inyección de fórmulas en hojas de cálculo.
+- **Usuario autenticado:** `AbstractCriteria.loggedUsername` lleva el nombre de usuario de quien consulta. Los controladores lo informan al construir cada criteria (listado, recuento y exportación) para que cualquier consulta pueda usarlo.
+
 # Resumen
 
 Template diferencia claramente entre las API orientadas a la interfaz de usuario y aquellas destinadas a la integración con otros sistemas.

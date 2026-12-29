@@ -36,7 +36,7 @@ describe('ParameterListComponent', () => {
   let fixture: ComponentFixture<ParameterListComponent>;
   let parameterService: {
     findByCriteria: ReturnType<typeof vi.fn>;
-    findAllByCriteria: ReturnType<typeof vi.fn>;
+    exportCsv: ReturnType<typeof vi.fn>;
     findByCode: ReturnType<typeof vi.fn>;
     create: ReturnType<typeof vi.fn>;
     update: ReturnType<typeof vi.fn>;
@@ -56,7 +56,7 @@ describe('ParameterListComponent', () => {
   beforeEach(async () => {
     parameterService = {
       findByCriteria: vi.fn().mockReturnValue(of(listPage)),
-      findAllByCriteria: vi.fn().mockReturnValue(of(listPage.content)),
+      exportCsv: vi.fn().mockReturnValue(of(new Blob(['x']))),
       findByCode: vi.fn().mockReturnValue(of(parameter('A'))),
       create: vi.fn().mockReturnValue(of(parameter('A'))),
       update: vi.fn().mockReturnValue(of(parameter('A'))),
@@ -353,39 +353,37 @@ describe('ParameterListComponent', () => {
   describe('exportCsv', () => {
     beforeEach(() => {
       // Avoid real object URL / DOM download side effects in jsdom.
-      // mockClear resets the call history so spies do not leak between tests.
       vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock').mockClear();
       vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {}).mockClear();
       vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {}).mockClear();
     });
 
-    it('should build the CSV and notify success for non-empty data', () => {
-      parameterService.findAllByCriteria.mockReturnValue(of([
-        parameter('A', { description: 'with "quote"', value: 'x,y' }),
-      ]));
+    it('should download the server-generated CSV and notify success', () => {
       component.exportCsv();
+      expect(parameterService.exportCsv).toHaveBeenCalled();
       expect(URL.createObjectURL).toHaveBeenCalled();
-      expect(notification.showSuccess).toHaveBeenCalledWith('notification.export.success');
+      expect(notification.updateToSuccess).toHaveBeenCalledWith('progress-id', 'notification.export.success');
     });
 
     it('should notify when there is nothing to export', () => {
-      parameterService.findAllByCriteria.mockReturnValue(of([]));
+      component.totalElements.set(0);
       component.exportCsv();
+      expect(parameterService.exportCsv).not.toHaveBeenCalled();
       expect(URL.createObjectURL).not.toHaveBeenCalled();
       expect(notification.showError).toHaveBeenCalledWith('notification.export.empty');
     });
 
-    it('should notify an error when the export fetch fails', () => {
-      parameterService.findAllByCriteria.mockReturnValue(throwError(() => new Error('boom')));
+    it('should notify an error when the export fails', () => {
+      parameterService.exportCsv.mockReturnValue(throwError(() => new Error('boom')));
       component.exportCsv();
-      expect(notification.showError).toHaveBeenCalledWith('notification.export.error');
+      expect(notification.updateToError).toHaveBeenCalledWith('progress-id', 'notification.export.error');
     });
 
-    it('should forward active filters as export criteria', () => {
+    it('should forward active filters, sort, language and time zone to the server', () => {
       component.filterCode.set('COD');
       component.exportCsv();
-      expect(parameterService.findAllByCriteria).toHaveBeenCalledWith(
-        { code: 'COD' }, ''
+      expect(parameterService.exportCsv).toHaveBeenCalledWith(
+        { code: 'COD' }, '', { lang: 'en', timeZone: expect.any(String) },
       );
     });
   });

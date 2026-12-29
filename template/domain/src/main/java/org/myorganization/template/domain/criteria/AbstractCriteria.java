@@ -23,4 +23,11 @@ public abstract class AbstractCriteria {
      * Pagination and sorting information for the query.
      */
     private Pageable pageable;
+
+    /**
+     * Username of the authenticated user that issues the query, set by the web layer when the
+     * criteria is built. It is not a filter by itself; it is available to any query that needs
+     * to know who is asking (for example, to restrict data by ownership).
+     */
+    private String loggedUsername;
 }

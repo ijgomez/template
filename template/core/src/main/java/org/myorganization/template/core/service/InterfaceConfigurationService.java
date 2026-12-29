@@ -1,5 +1,11 @@
 package org.myorganization.template.core.service;
 
+import org.myorganization.template.core.helper.csv.CsvColumn;
+import org.myorganization.template.core.helper.csv.CsvContext;
+import org.myorganization.template.core.helper.csv.CsvExporter;
+import org.springframework.data.domain.Sort;
+import java.util.List;
+
 import org.myorganization.template.core.helper.LikePatterns;
 import org.myorganization.template.core.repository.InterfaceRepository;
 import org.myorganization.template.domain.criteria.InterfaceCriteria;
@@ -118,5 +124,28 @@ public class InterfaceConfigurationService {
                 entity.getCreatedAt(),
                 entity.getLastModifiedAt()
         );
+    }
+
+    /**
+     * Exports the interfaces matching the criteria as a CSV file. Pagination is ignored; only the
+     * sorting of the criteria's pageable is kept.
+     *
+     * @param criteria the filter criteria
+     * @param ctx      export settings (language, time zone, separator, row limit)
+     * @return the CSV file content
+     */
+    @Transactional(readOnly = true)
+    public byte[] exportCsv(InterfaceCriteria criteria, CsvContext ctx) {
+        Specification<Interface> spec = buildSpecification(criteria);
+        CsvExporter.checkSize(interfaceRepository.count(spec), ctx);
+        Sort sort = criteria.getPageable() != null ? criteria.getPageable().getSort() : Sort.unsorted();
+        List<InterfaceDTO> rows = interfaceRepository.findAll(spec, sort).stream().map(this::toDTO).toList();
+        return CsvExporter.write(rows, List.of(
+                CsvColumn.<InterfaceDTO>of("interfaceConfig.name", InterfaceDTO::name),
+                CsvColumn.<InterfaceDTO>of("interfaceConfig.protocol", InterfaceDTO::protocol),
+                CsvColumn.<InterfaceDTO>of("interfaceConfig.url", InterfaceDTO::url),
+                CsvColumn.<InterfaceDTO>of("interfaceConfig.status", InterfaceDTO::status),
+                CsvColumn.<InterfaceDTO>of("interfaceConfig.checkFrequency", InterfaceDTO::checkFrequency),
+                CsvColumn.<InterfaceDTO>of("interfaceConfig.lastModifiedAt", InterfaceDTO::lastModifiedAt)), ctx);
     }
 }

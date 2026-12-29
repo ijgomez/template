@@ -20,6 +20,8 @@ import org.myorganization.template.domain.dto.ReportResultDTO;
 import org.myorganization.template.domain.entity.Report;
 import org.myorganization.template.domain.entity.Profile;
 import org.myorganization.template.domain.entity.User;
+import org.myorganization.template.core.config.ReportProperties;
+import org.myorganization.template.core.helper.csv.CsvExporter;
 import org.myorganization.template.domain.enums.ExportFormat;
 import org.myorganization.template.domain.enums.ReportColumnType;
 import org.myorganization.template.domain.exception.AccessDeniedException;
@@ -61,6 +63,7 @@ public class ReportService {
     private final ReportDefinitionValidator definitionValidator;
     private final ReportParameterConverter parameterConverter;
     private final ReportQueryExecutor queryExecutor;
+    private final ReportProperties reportProperties;
 
     /**
      * Lists all reports visible to a given user, i.e. those assigned to the user's profile
@@ -288,33 +291,35 @@ public class ReportService {
     private byte[] exportDefinedCsv(ReportDefinitionDocument definition, Map<String, Object> filters) {
         Map<String, Object> params = parameterConverter.convert(definition.filters(), filters);
         ReportResultDTO result = queryExecutor.executeForExport(definition, params, Sort.unsorted());
-        StringBuilder sb = new StringBuilder();
+        String sep = reportProperties.getCsvSeparator();
+        StringBuilder sb = new StringBuilder(CsvExporter.BOM);
         List<ReportColumnDTO> columns = result.columns();
-        sb.append(String.join(",", columns.stream().map(c -> escapeCsv(c.label())).toList())).append("\r\n");
+        sb.append(String.join(sep, columns.stream().map(c -> CsvExporter.escape(c.label(), sep)).toList())).append("\r\n");
         for (Map<String, Object> row : result.rows()) {
-            sb.append(String.join(",", columns.stream().map(c -> csvCell(row.get(c.field()))).toList()))
+            sb.append(String.join(sep, columns.stream().map(c -> csvCell(row.get(c.field()), sep)).toList()))
                     .append("\r\n");
         }
         return sb.toString().getBytes(StandardCharsets.UTF_8);
     }
 
     /** Formats a cell; only text is protected against formulas so negative numbers stay numeric. */
-    private String csvCell(Object value) {
+    private String csvCell(Object value, String sep) {
         if (value == null) {
             return "";
         }
         if (value instanceof Number || value instanceof Boolean) {
             return value.toString();
         }
-        return escapeCsv(value.toString());
+        return CsvExporter.escape(value.toString(), sep);
     }
 
     private byte[] exportCsv(Report report) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("id,name,description\n");
-        sb.append(report.getId()).append(",")
-                .append(escapeCsv(report.getName())).append(",")
-                .append(escapeCsv(report.getDescription() != null ? report.getDescription() : ""))
+        String sep = reportProperties.getCsvSeparator();
+        StringBuilder sb = new StringBuilder(CsvExporter.BOM);
+        sb.append("id").append(sep).append("name").append(sep).append("description\n");
+        sb.append(report.getId()).append(sep)
+                .append(CsvExporter.escape(report.getName(), sep)).append(sep)
+                .append(CsvExporter.escape(report.getDescription() != null ? report.getDescription() : "", sep))
                 .append("\n");
         return sb.toString().getBytes(StandardCharsets.UTF_8);
     }
@@ -326,24 +331,6 @@ public class ReportService {
         sb.append("---\n");
         sb.append("No data available (placeholder implementation)\n");
         return sb.toString().getBytes(StandardCharsets.UTF_8);
-    }
-
-    /**
-     * Escapes a CSV field. Values starting with a spreadsheet formula trigger
-     * ({@code = + - @}, tab or carriage return) are prefixed with a single quote so
-     * Excel/Sheets treat them as text instead of executing them (CSV injection).
-     */
-    private String escapeCsv(String value) {
-        if (value == null) {
-            return "";
-        }
-        if (!value.isEmpty() && "=+-@\t\r".indexOf(value.charAt(0)) >= 0) {
-            value = "'" + value;
-        }
-        if (value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r")) {
-            return "\"" + value.replace("\"", "\"\"") + "\"";
-        }
-        return value;
     }
 
     private List<Map<String, Object>> generatePlaceholderData(Report report) {

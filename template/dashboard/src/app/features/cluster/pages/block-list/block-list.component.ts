@@ -8,6 +8,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ClusterService } from '../../../../core/services/cluster.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { DateService } from '../../../../core/services/date.service';
+import { CsvExportService } from '../../../../core/services/csv-export.service';
 import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
 import { TpDataTableComponent, TpColumnDirective, ColumnDef, SortEvent, SortDirection } from '../../../../shared/components/data-table';
 import { ListUrlState, sortableColumns, urlFilter, urlText } from '../../../../shared/utils/list-url-state';
@@ -32,6 +33,7 @@ export class BlockListComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
   private readonly translateService = inject(TranslateService);
   private readonly dateService = inject(DateService);
+  private readonly csvExportService = inject(CsvExportService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -177,51 +179,19 @@ export class BlockListComponent implements OnInit {
   }
 
   /**
-   * Exports the full filtered list to CSV, ignoring the current pagination.
-   * Fetches all rows matching the active criteria from the backend.
+   * Exports the full filtered list to CSV, ignoring the current pagination. The file is generated
+   * by the server (user's language and time zone, same filters, sort and permissions as the list).
    */
   exportCsv(): void {
+    if (this.totalElements() === 0) {
+      this.notificationService.showError('notification.export.empty');
+      return;
+    }
     const progressId = this.notificationService.showProgress('notification.export.progress');
-
-    this.clusterService.findAllBlocksByCriteria(this.buildCriteria(), this.sortParam()).subscribe({
-      next: (data) => {
-        if (data.length === 0) {
-          this.notificationService.updateToError(progressId, 'notification.export.empty');
-          return;
-        }
-
-        try {
-          const headers = [
-            this.translateService.instant('cluster.blocks.fields.name'),
-            this.translateService.instant('cluster.blocks.fields.startDate'),
-            this.translateService.instant('cluster.blocks.fields.avgTime'),
-            this.translateService.instant('cluster.blocks.fields.minTime'),
-            this.translateService.instant('cluster.blocks.fields.maxTime'),
-            this.translateService.instant('cluster.blocks.fields.total'),
-          ];
-
-          const rows = data.map((block) => [
-            this.escapeCsvField(block.name),
-            this.escapeCsvField(block.startDate ? this.dateService.toLocalString(block.startDate) : ''),
-            this.escapeCsvField(String(block.avgTime)),
-            this.escapeCsvField(String(block.minTime)),
-            this.escapeCsvField(String(block.maxTime)),
-            this.escapeCsvField(String(block.total)),
-          ]);
-
-          const csvContent = [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
-          const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `cluster_blocks_${new Date().toISOString().slice(0, 10)}.csv`;
-          link.click();
-          URL.revokeObjectURL(url);
-
-          this.notificationService.updateToSuccess(progressId, 'notification.export.success');
-        } catch {
-          this.notificationService.updateToError(progressId, 'notification.export.error');
-        }
+    this.clusterService.exportBlocksCsv(this.buildCriteria(), this.sortParam(), this.csvExportService.exportOptions()).subscribe({
+      next: (blob) => {
+        this.csvExportService.download(blob, 'cluster_blocks');
+        this.notificationService.updateToSuccess(progressId, 'notification.export.success');
       },
       error: () => {
         this.notificationService.updateToError(progressId, 'notification.export.error');
@@ -233,12 +203,5 @@ export class BlockListComponent implements OnInit {
     const criteria: ClusterBlockCriteria = {};
     if (this.filterName()) criteria.name = this.filterName();
     return criteria;
-  }
-
-  private escapeCsvField(field: string): string {
-    if (field.includes(',') || field.includes('"') || field.includes('\n')) {
-      return `"${field.replaceAll('"', '""')}"`;
-    }
-    return field;
   }
 }

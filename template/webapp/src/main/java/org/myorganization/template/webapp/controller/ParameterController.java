@@ -1,5 +1,6 @@
 package org.myorganization.template.webapp.controller;
 
+import org.myorganization.template.core.helper.csv.CsvContext;
 import org.myorganization.template.domain.dto.ParameterDTO;
 import org.myorganization.template.domain.enums.ParameterType;
 import org.springframework.data.domain.Page;
@@ -92,4 +93,23 @@ public interface ParameterController {
     @DeleteMapping("/{code}")
     ResponseEntity<Void> delete(@PathVariable String code);
 
+    /**
+     * Exports the records matching the filters as a CSV file (UTF-8 with BOM), with the headers in
+     * the language of the user and dates in the user's time zone. Pagination is ignored; only the
+     * sort is applied. The same filters and permissions as the list apply.
+     *
+     * @param code        optional filter by parameter code (partial match)
+     * @param description optional filter by description (partial match)
+     * @param type        optional filter by parameter type
+     * @param pageable sort information (page and size are ignored)
+     * @param ctx      export settings resolved from the {@code lang} and {@code timeZone} request parameters
+     * @return 200 OK with the CSV file
+     */
+    @GetMapping("/export")
+    ResponseEntity<byte[]> export(
+            @RequestParam(required = false) String code,
+            @RequestParam(required = false) String description,
+            @RequestParam(required = false) ParameterType type,
+            Pageable pageable,
+            CsvContext ctx);
 }

@@ -79,20 +79,6 @@ describe('ParameterService', () => {
     });
   });
 
-  describe('findAllByCriteria', () => {
-    it('should request pages of 100 rows and return only the content array', () => {
-      service.findAllByCriteria({ type: 'INTEGER' }).subscribe((params) => {
-        expect(params).toEqual([mockParameter]);
-      });
-
-      const req = httpMock.expectOne((r) => r.url === baseUrl);
-      expect(req.request.params.get('page')).toBe('0');
-      expect(req.request.params.get('size')).toBe('100');
-      expect(req.request.params.get('type')).toBe('INTEGER');
-      req.flush(mockPage);
-    });
-  });
-
   describe('countByCriteria', () => {
     it('should GET the count endpoint with filter params', () => {
       service.countByCriteria({ code: 'MAX', description: 'd', type: 'BOOLEAN' }).subscribe((count) => {

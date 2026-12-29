@@ -36,7 +36,7 @@ describe('ActionListComponent', () => {
   let fixture: ComponentFixture<ActionListComponent>;
   let actionService: {
     findByCriteria: ReturnType<typeof vi.fn>;
-    findAllByCriteria: ReturnType<typeof vi.fn>;
+    exportCsv: ReturnType<typeof vi.fn>;
     findById: ReturnType<typeof vi.fn>;
     update: ReturnType<typeof vi.fn>;
   };
@@ -46,7 +46,7 @@ describe('ActionListComponent', () => {
   beforeEach(async () => {
     actionService = {
       findByCriteria: vi.fn().mockReturnValue(of(listPage)),
-      findAllByCriteria: vi.fn().mockReturnValue(of(listPage.content)),
+      exportCsv: vi.fn().mockReturnValue(of(new Blob(['x']))),
       findById: vi.fn().mockReturnValue(of(action(1))),
       update: vi.fn().mockReturnValue(of(action(1))),
     };
@@ -66,7 +66,7 @@ describe('ActionListComponent', () => {
         { provide: ActionService, useValue: actionService },
         { provide: AuthService, useValue: { hasAction: () => true } },
         { provide: NotificationService, useValue: notification },
-        { provide: CsvExportService, useValue: { export: vi.fn() } },
+        { provide: CsvExportService, useValue: { exportOptions: () => ({ lang: 'en', timeZone: 'UTC' }), download: vi.fn() } },
       ],
     }).compileComponents();
 

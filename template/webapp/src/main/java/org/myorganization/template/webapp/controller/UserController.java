@@ -1,5 +1,6 @@
 package org.myorganization.template.webapp.controller;
 
+import org.myorganization.template.core.helper.csv.CsvContext;
 import org.myorganization.template.domain.dto.UserDTO;
 import org.myorganization.template.domain.validation.ValidationGroups;
 import org.springframework.data.domain.Page;
@@ -124,4 +125,29 @@ public interface UserController {
     @PutMapping("/me")
     ResponseEntity<UserDTO> updateMyProfile(@Valid @RequestBody UserDTO dto);
 
+    /**
+     * Exports the records matching the filters as a CSV file (UTF-8 with BOM), with the headers in
+     * the language of the user and dates in the user's time zone. Pagination is ignored; only the
+     * sort is applied. The same filters and permissions as the list apply.
+     *
+     * @param username  filter by username (partial match)
+     * @param firstName filter by first name (partial match)
+     * @param lastName  filter by last name (partial match)
+     * @param email     filter by email (partial match)
+     * @param profileId filter by profile identifier
+     * @param locked    filter by lock state (true: locked only, false: unlocked only)
+     * @param pageable sort information (page and size are ignored)
+     * @param ctx      export settings resolved from the {@code lang} and {@code timeZone} request parameters
+     * @return 200 OK with the CSV file
+     */
+    @GetMapping("/export")
+    ResponseEntity<byte[]> export(
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String firstName,
+            @RequestParam(required = false) String lastName,
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) Long profileId,
+            @RequestParam(required = false) Boolean locked,
+            Pageable pageable,
+            CsvContext ctx);
 }

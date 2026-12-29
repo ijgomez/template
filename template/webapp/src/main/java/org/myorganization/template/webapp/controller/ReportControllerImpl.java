@@ -112,7 +112,7 @@ public class ReportControllerImpl implements ReportController {
         return switch (format) {
             case PDF -> MediaType.APPLICATION_PDF;
             case XLSX -> MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-            case CSV -> MediaType.parseMediaType("text/csv");
+            case CSV -> MediaType.parseMediaType("text/csv;charset=UTF-8");
             case TXT -> MediaType.TEXT_PLAIN;
         };
     }

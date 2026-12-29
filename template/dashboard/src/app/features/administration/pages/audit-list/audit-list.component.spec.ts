@@ -32,15 +32,16 @@ describe('AuditListComponent', () => {
   const auditService = {
     findByCriteria: (..._a: unknown[]): Observable<unknown> =>
       of({ content: [log(1), log(2)], page: { totalElements: 2 } }),
-    findAllByCriteria: (..._a: unknown[]): Observable<AuditLog[]> => of([log(1)]),
+    exportCsv: (..._a: unknown[]): Observable<Blob> => of(new Blob(['x'])),
   };
   const notificationService = {
     showProgress: (..._a: unknown[]) => 'ntf-1',
     updateToSuccess: (..._a: unknown[]) => undefined,
     updateToError: (..._a: unknown[]) => undefined,
     dismiss: (..._a: unknown[]) => undefined,
+    showError: (..._a: unknown[]) => 'e',
   };
-  const csvExportService = { export: (..._a: unknown[]) => undefined };
+  const csvExportService = { exportOptions: (..._a: unknown[]) => ({ lang: 'en', timeZone: 'UTC' }), download: (..._a: unknown[]) => undefined };
   const dateService = { toLocalString: (v: string) => `local:${v}` };
 
   beforeEach(async () => {
@@ -199,34 +200,32 @@ describe('AuditListComponent', () => {
   });
 
   describe('exportCsv', () => {
-    it('should export all filtered rows ignoring pagination', () => {
+    it('should request the server-generated CSV with the filters, sort, language and time zone', () => {
       // Arrange
-      const findAll = vi.spyOn(auditService, 'findAllByCriteria');
-      const exportSpy = vi.spyOn(csvExportService, 'export');
+      component.totalElements.set(1);
+      const exportSpy = vi.spyOn(auditService, 'exportCsv');
+      const download = vi.spyOn(csvExportService, 'download');
       component.filterUsername.set('admin');
 
       // Act
       component.exportCsv();
 
       // Assert
-      expect(findAll).toHaveBeenCalledWith({ username: 'admin' }, '');
-      const [headers, rows, prefix] = exportSpy.mock.calls[0] as [string[], string[][], string];
-      expect(headers.length).toBe(7);
-      expect(rows.length).toBe(1);
-      expect(prefix).toBe('audit');
+      expect(exportSpy).toHaveBeenCalledWith({ username: 'admin' }, '', { lang: 'en', timeZone: 'UTC' });
+      expect(download).toHaveBeenCalledWith(expect.any(Blob), 'audit');
     });
 
-    it('should notify and skip the file when there is no data to export', () => {
+    it('should notify and skip the request when there is no data to export', () => {
       // Arrange
-      vi.spyOn(auditService, 'findAllByCriteria').mockReturnValue(of([]));
-      const exportSpy = vi.spyOn(csvExportService, 'export');
-      const updateToError = vi.spyOn(notificationService, 'updateToError');
+      component.totalElements.set(0);
+      const exportSpy = vi.spyOn(auditService, 'exportCsv');
+      const showError = vi.spyOn(notificationService, 'showError');
 
       // Act
       component.exportCsv();
 
       // Assert
-      expect(updateToError).toHaveBeenCalledWith('ntf-1', 'notification.export.empty');
+      expect(showError).toHaveBeenCalledWith('notification.export.empty');
       expect(exportSpy).not.toHaveBeenCalled();
     });
   });
