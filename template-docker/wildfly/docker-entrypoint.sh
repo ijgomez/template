@@ -39,4 +39,16 @@ if [[ -n "${CREDENTIALS_FILE:-}" ]]; then
 fi
 export JWT_SECRET="${JWT_SECRET:?jwt_secret missing from credentials file (or set JWT_SECRET)}"
 
+# Redis (caché distribuida opcional, perfil Compose "redis"). Spring Boot lo resuelve por
+# relaxed binding (spring.data.redis.*); la aplicación aún no lo usa. La contraseña solo se
+# exporta si existe en el fichero de credenciales, y su ausencia no impide arrancar.
+export SPRING_DATA_REDIS_HOST="${SPRING_DATA_REDIS_HOST:-redis}"
+export SPRING_DATA_REDIS_PORT="${SPRING_DATA_REDIS_PORT:-6379}"
+if [[ -n "${CREDENTIALS_FILE:-}" ]]; then
+  REDIS_PASSWORD="$(sed -n 's/^redis_password=//p' "$CREDENTIALS_FILE" | tr -d '\r')"
+  if [[ -n "$REDIS_PASSWORD" ]]; then
+    export SPRING_DATA_REDIS_PASSWORD="$REDIS_PASSWORD"
+  fi
+  unset REDIS_PASSWORD
+fi
 exec "$WILDFLY_HOME/bin/standalone.sh" -b 0.0.0.0 -bmanagement 0.0.0.0

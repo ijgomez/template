@@ -44,6 +44,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-administrador}
       POSTGRES_DB: ${POSTGRES_DB:-template}
       POSTGRES_JDBC_URL: ${POSTGRES_JDBC_URL:-jdbc:postgresql://postgres:5432/${POSTGRES_DB:-template}}
+      SPRING_DATA_REDIS_HOST: ${REDIS_HOST:-redis}
+      SPRING_DATA_REDIS_PORT: ${REDIS_INTERNAL_PORT:-6379}
       CREDENTIALS_FILE: /run/secrets/credentials
     secrets:
       - credentials
@@ -68,6 +70,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-administrador}
       POSTGRES_DB: ${POSTGRES_DB:-template}
       POSTGRES_JDBC_URL: ${POSTGRES_JDBC_URL:-jdbc:postgresql://postgres:5432/${POSTGRES_DB:-template}}
+      SPRING_DATA_REDIS_HOST: ${REDIS_HOST:-redis}
+      SPRING_DATA_REDIS_PORT: ${REDIS_INTERNAL_PORT:-6379}
       CREDENTIALS_FILE: /run/secrets/credentials
     secrets:
       - credentials
@@ -103,6 +107,27 @@ services:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
 
+  redis:
+    # Caché distribuida opcional. No arranca por defecto: COMPOSE_PROFILES=redis ./compose.sh start
+    profiles: ["redis"]
+    build:
+      context: ./redis
+      dockerfile: Dockerfile
+    image: template-redis:latest
+    container_name: template-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    environment:
+      CREDENTIALS_FILE: /run/secrets/credentials
+      REDIS_MAXMEMORY: ${REDIS_MAXMEMORY:-256mb}
+    secrets:
+      - credentials
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 secrets:
   credentials:
     file: ./secrets/credentials.env

@@ -12,9 +12,9 @@
 Al ejecutar `./compose.sh start` o `./compose.sh reset`, el script prepara los ficheros locales que no existan:
 
 - `.env`: copia de `.env.example`, con la configuración no secreta.
-- `secrets/credentials.env`: un único fichero ignorado por Git con `postgres_password`, `wildfly_admin_password` y `jwt_secret` (secreto JWT compartido por los dos nodos WildFly).
+- `secrets/credentials.env`: un único fichero ignorado por Git con `postgres_password`, `wildfly_admin_password`, `jwt_secret` (secreto JWT compartido por los dos nodos WildFly) y `redis_password`. Si el fichero ya existía sin `redis_password`, el script la añade sin tocar el resto.
 
-Las dos contraseñas se generan aleatoriamente con 256 bits de entropía y contienen minúscula, mayúscula, número y símbolo. `jwt_secret` se genera con 256 bits aleatorios en hexadecimal. Si los ficheros ya existen, el script no los sobrescribe.
+Las contraseñas se generan aleatoriamente con 256 bits de entropía y contienen minúscula, mayúscula, número y símbolo. `jwt_secret` se genera con 256 bits aleatorios en hexadecimal. Si los ficheros ya existen, el script no los sobrescribe.
 
 Compose monta `credentials.env` como `/run/secrets/credentials` solo en los servicios que lo necesitan. PostgreSQL y WildFly leen sus claves desde ese fichero. No añadas contraseñas a Dockerfiles, a `.env` ni al repositorio. Restringe el acceso local a `secrets/credentials.env` y protege sus copias de seguridad.
 
@@ -67,6 +67,7 @@ Reinicializar servicios y borrar los volúmenes de datos:
 | WildFly 2 | `9992` | `9990` | Consola de administración |
 | Mailpit SMTP | `1025` | `1025` | Correo de pruebas |
 | Mailpit UI | `8025` | `8025` | Interfaz de mensajes capturados |
+| Redis (perfil `redis`) | `6379` | `6379` | Caché distribuida opcional |
 
 Apache reparte el tráfico entre `wildfly-1:8080` y `wildfly-2:8080` dentro de la red Compose; los puertos publicados del host no son los puertos internos. El balanceador usa round-robin y la aplicación se considera stateless. El acceso es `https://localhost:4430` (certificado autofirmado); `http://localhost:8000` redirige a esa URL; los nodos también están disponibles directamente en `http://localhost:8081` y `http://localhost:8082`.
 
@@ -105,6 +106,23 @@ Apache reparte el tráfico entre `wildfly-1:8080` y `wildfly-2:8080` dentro de l
 - SMTP disponible en `localhost:1025`; interfaz web en `http://localhost:8025`.
 - Acepta autenticación SMTP sin validación, por lo que es solo para desarrollo local.
 
+### Redis (opcional)
+
+- Caché distribuida para uso futuro; la aplicación aún no la utiliza (las cachés actuales son Caffeine locales por nodo).
+- Está en el perfil de Compose `redis`, por lo que **no arranca por defecto**. Para levantarla junto al resto:
+
+```bash
+COMPOSE_PROFILES=redis ./compose.sh start
+```
+
+  También se puede arrancar solo Redis con `docker compose --profile redis up -d --build redis`.
+- Imagen construida desde `redis/Dockerfile`, basada en `redis:8.0-alpine` (etiqueta fijada; actualizarla manualmente al subir de versión).
+- Exige contraseña (`redis_password` en `secrets/credentials.env`, leída por el entrypoint). Desde el host: `REDISCLI_AUTH=<contraseña> redis-cli -p 6379 ping`.
+- Funciona como caché desechable: sin persistencia (no hay volumen), memoria limitada por `REDIS_MAXMEMORY` (por defecto `256mb`) y expulsión `allkeys-lru`.
+- Dentro de la red Compose es accesible como `redis:6379`.
+- Los nodos WildFly ya reciben la conexión como variables de entorno: `SPRING_DATA_REDIS_HOST`, `SPRING_DATA_REDIS_PORT` y, si existe `redis_password` en `secrets/credentials.env`, `SPRING_DATA_REDIS_PASSWORD` (las exporta `wildfly/docker-entrypoint.sh`). Spring Boot las enlaza como `spring.data.redis.*`. Los nodos no dependen de Redis para arrancar.
+- Pendiente a nivel de aplicación: añadir `spring-boot-starter-data-redis` y `spring.cache.type=redis`.
+
 ## Variables de entorno
 
 `.env.example` documenta las variables no secretas:
@@ -114,5 +132,6 @@ Apache reparte el tráfico entre `wildfly-1:8080` y `wildfly-2:8080` dentro de l
 - PostgreSQL JDBC: `POSTGRES_JDBC_URL` (opcional; por defecto apunta al servicio `postgres` y a `POSTGRES_DB`).
 - Apache: `APACHE_HTTP_PORT`, `APACHE_HTTPS_PORT`.
 - Mailpit: `MAIL_SMTP_PORT`, `MAIL_UI_PORT`.
+- Redis (perfil `redis`): `REDIS_PORT`, `REDIS_MAXMEMORY`.
 
-Las contraseñas y `jwt_secret` no se configuran en `.env`; se guardan en `secrets/credentials.env`.
+Las contraseñas (incluida `redis_password`) y `jwt_secret` no se configuran en `.env`; se guardan en `secrets/credentials.env`.

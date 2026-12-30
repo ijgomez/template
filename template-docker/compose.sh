@@ -27,9 +27,16 @@ ensure_local_config() {
       printf 'postgres_password=%s\n' "$(generate_password)"
       printf 'wildfly_admin_password=%s\n' "$(generate_password)"
       printf 'jwt_secret=%s\n' "$(openssl rand -hex 32)"
+      printf 'redis_password=%s\n' "$(generate_password)"
     } > "$credentials_file"
     chmod 600 "$credentials_file"
     echo "Creado secrets/credentials.env con credenciales aleatorias"
+  fi
+  # Ficheros creados antes de añadir Redis: completa la clave que falte sin tocar las demás.
+  if ! grep -q '^redis_password=' "$credentials_file"; then
+    [[ -z "$(tail -c1 "$credentials_file")" ]] || printf '\n' >> "$credentials_file"
+    (umask 077; printf 'redis_password=%s\n' "$(generate_password)" >> "$credentials_file")
+    echo "Añadido redis_password a secrets/credentials.env"
   fi
 }
 
