@@ -52,7 +52,7 @@ El backend está desarrollado sobre la plataforma Java utilizando Spring Boot co
 | Spring Security  | Gestión de autenticación y autorización                    |
 | Spring Data JPA  | Acceso a datos                                             |
 | Hibernate        | Implementación JPA                                         |
-| Spring Cache + Caffeine | Caché local de lectura (parámetros, definiciones de informe) |
+| Spring Cache + Caffeine / Redis | Caché de lectura (parámetros, definiciones de informe): Caffeine local en `local`/`test`, Redis compartido en `dist` |
 | MapStruct        | Conversión entre entidades y DTO                           |
 | Jackson          | Serialización y deserialización JSON                       |
 | Apache CXF       | Servicios web SOAP (JAX-WS, starter Spring Boot) en `ws`   |

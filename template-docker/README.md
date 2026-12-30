@@ -1,6 +1,6 @@
 # Template Docker
 
-`template-docker` levanta en local PostgreSQL, dos nodos WildFly detrás de Apache y Mailpit mediante Docker Compose.
+`template-docker` levanta en local PostgreSQL, Redis, dos nodos WildFly detrás de Apache y Mailpit mediante Docker Compose.
 
 ## Requisitos
 
@@ -67,7 +67,7 @@ Reinicializar servicios y borrar los volúmenes de datos:
 | WildFly 2 | `9992` | `9990` | Consola de administración |
 | Mailpit SMTP | `1025` | `1025` | Correo de pruebas |
 | Mailpit UI | `8025` | `8025` | Interfaz de mensajes capturados |
-| Redis (perfil `redis`) | `6379` | `6379` | Caché distribuida opcional |
+| Redis | `6379` | `6379` | Caché distribuida de la aplicación |
 
 Apache reparte el tráfico entre `wildfly-1:8080` y `wildfly-2:8080` dentro de la red Compose; los puertos publicados del host no son los puertos internos. El balanceador usa round-robin y la aplicación se considera stateless. El acceso es `https://localhost:4430` (certificado autofirmado); `http://localhost:8000` redirige a esa URL; los nodos también están disponibles directamente en `http://localhost:8081` y `http://localhost:8082`.
 
@@ -106,22 +106,15 @@ Apache reparte el tráfico entre `wildfly-1:8080` y `wildfly-2:8080` dentro de l
 - SMTP disponible en `localhost:1025`; interfaz web en `http://localhost:8025`.
 - Acepta autenticación SMTP sin validación, por lo que es solo para desarrollo local.
 
-### Redis (opcional)
+### Redis
 
-- Caché distribuida para uso futuro; la aplicación aún no la utiliza (las cachés actuales son Caffeine locales por nodo).
-- Está en el perfil de Compose `redis`, por lo que **no arranca por defecto**. Para levantarla junto al resto:
-
-```bash
-COMPOSE_PROFILES=redis ./compose.sh start
-```
-
-  También se puede arrancar solo Redis con `docker compose --profile redis up -d --build redis`.
+- Caché distribuida de la aplicación en el perfil `dist` (`template.cache.type=redis`), compartida por los dos nodos WildFly: un valor cacheado por un nodo lo sirve el otro, y una invalidación en un nodo afecta a ambos.
+- Arranca con el resto del stack; los nodos WildFly esperan a que esté saludable (`depends_on`). Para arrancarla sola: `docker compose up -d --build redis`.
 - Imagen construida desde `redis/Dockerfile`, basada en `redis:8.0-alpine` (etiqueta fijada; actualizarla manualmente al subir de versión).
-- Exige contraseña (`redis_password` en `secrets/credentials.env`, leída por el entrypoint). Desde el host: `REDISCLI_AUTH=<contraseña> redis-cli -p 6379 ping`.
+- Exige contraseña (`redis_password` en `secrets/credentials.env`, leída por el entrypoint). Desde el host: `REDISCLI_AUTH=<contraseña> redis-cli -p 6379 ping`. Las claves de la aplicación usan el prefijo `template:cache:` (p. ej. `template:cache:parameters::AUDIT_RETENTION_DAYS`).
 - Funciona como caché desechable: sin persistencia (no hay volumen), memoria limitada por `REDIS_MAXMEMORY` (por defecto `256mb`) y expulsión `allkeys-lru`.
-- Dentro de la red Compose es accesible como `redis:6379`.
-- Los nodos WildFly ya reciben la conexión como variables de entorno: `SPRING_DATA_REDIS_HOST`, `SPRING_DATA_REDIS_PORT` y, si existe `redis_password` en `secrets/credentials.env`, `SPRING_DATA_REDIS_PASSWORD` (las exporta `wildfly/docker-entrypoint.sh`). Spring Boot las enlaza como `spring.data.redis.*`. Los nodos no dependen de Redis para arrancar.
-- Pendiente a nivel de aplicación: añadir `spring-boot-starter-data-redis` y `spring.cache.type=redis`.
+- Dentro de la red Compose es accesible como `redis:6379`. Los nodos WildFly reciben `SPRING_DATA_REDIS_HOST`, `SPRING_DATA_REDIS_PORT` y `SPRING_DATA_REDIS_PASSWORD` (exportadas por `wildfly/docker-entrypoint.sh` desde `secrets/credentials.env`), que Spring Boot enlaza como `spring.data.redis.*`.
+- Si Redis cae con la aplicación en marcha, la aplicación sigue funcionando contra la base de datos y deja un aviso en el log (como máximo uno por minuto). Si `SPRING_DATA_REDIS_HOST` no está definida, arranca con la caché local Caffeine y avisa.
 
 ## Variables de entorno
 
@@ -132,6 +125,6 @@ COMPOSE_PROFILES=redis ./compose.sh start
 - PostgreSQL JDBC: `POSTGRES_JDBC_URL` (opcional; por defecto apunta al servicio `postgres` y a `POSTGRES_DB`).
 - Apache: `APACHE_HTTP_PORT`, `APACHE_HTTPS_PORT`.
 - Mailpit: `MAIL_SMTP_PORT`, `MAIL_UI_PORT`.
-- Redis (perfil `redis`): `REDIS_PORT`, `REDIS_MAXMEMORY`.
+- Redis: `REDIS_PORT`, `REDIS_MAXMEMORY`.
 
 Las contraseñas (incluida `redis_password`) y `jwt_secret` no se configuran en `.env`; se guardan en `secrets/credentials.env`.

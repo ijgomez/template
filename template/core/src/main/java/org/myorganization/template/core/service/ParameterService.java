@@ -25,6 +25,7 @@ import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.ValidationException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,7 +61,7 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
      * @throws ValidationException      if the value is incompatible with the type
      */
     @Auditable(operationType = OperationType.CREATE, section = AuditSection.SYSTEM, entityName = "Parameter")
-    @CacheEvict(cacheNames = CacheConfig.PARAMETERS, allEntries = true)
+    @CacheEvict(cacheNames = CacheConfig.PARAMETERS, key = "#dto.code()?.trim()", condition = "#dto.code() != null")
     public ParameterDTO create(ParameterDTO dto) {
         String normalizedCode = normalizeCode(dto.code());
         if (parameterRepository.existsByCode(normalizedCode)) {
@@ -82,7 +83,8 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
 
     /**
      * Finds a parameter by its unique code. The result is cached (see {@link CacheConfig#PARAMETERS});
-     * create, update and delete evict the cache.
+     * create, update and delete evict the affected codes (by key: eviction by key is immediate on
+     * every provider, while clearing a whole Redis cache is deferred).
      *
      * @param code the parameter code
      * @return the parameter DTO
@@ -109,7 +111,11 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
      * @throws ValidationException     if the parameter is not editable or the value is incompatible with the type
      */
     @Auditable(operationType = OperationType.UPDATE, section = AuditSection.SYSTEM, entityName = "Parameter")
-    @CacheEvict(cacheNames = CacheConfig.PARAMETERS, allEntries = true)
+    @Caching(evict = {
+            @CacheEvict(cacheNames = CacheConfig.PARAMETERS, key = "#code"),
+            @CacheEvict(cacheNames = CacheConfig.PARAMETERS, key = "#dto.code()?.trim()",
+                    condition = "#dto.code() != null")
+    })
     public ParameterDTO update(String code, ParameterDTO dto) {
         Parameter entity = parameterRepository.findByCode(code)
                 .orElseThrow(() -> new EntityNotFoundException(ENTITY_NAME, code));
@@ -142,7 +148,7 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
      * @throws ValidationException     if the parameter is not editable
      */
     @Auditable(operationType = OperationType.DELETE, section = AuditSection.SYSTEM, entityName = "Parameter")
-    @CacheEvict(cacheNames = CacheConfig.PARAMETERS, allEntries = true)
+    @CacheEvict(cacheNames = CacheConfig.PARAMETERS, key = "#code")
     public void delete(String code) {
         Parameter entity = parameterRepository.findByCode(code)
                 .orElseThrow(() -> new EntityNotFoundException(ENTITY_NAME, code));

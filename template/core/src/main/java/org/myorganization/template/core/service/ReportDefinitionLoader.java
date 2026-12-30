@@ -32,10 +32,11 @@ public class ReportDefinitionLoader {
      * Reads and parses the stored definition of a report.
      *
      * @param reportId the report identifier
-     * @return the definition document, or empty if the report has none
+     * @return the definition document, or empty if the report has none (an empty result is not cached)
      * @throws IllegalStateException if the stored definition is not valid (never cached)
      */
-    @Cacheable(cacheNames = CacheConfig.REPORT_DEFINITION_DOCUMENTS, key = "#reportId")
+    @Cacheable(cacheNames = CacheConfig.REPORT_DEFINITION_DOCUMENTS, key = "#reportId",
+            unless = "#result == null")
     public Optional<ReportDefinitionDocument> load(Long reportId) {
         return reportDefinitionRepository.findByReportId(reportId).map(entity -> {
             ReportDefinitionValidation validation = definitionValidator.validate(entity.getDefinition());

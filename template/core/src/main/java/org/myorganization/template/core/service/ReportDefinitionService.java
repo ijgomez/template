@@ -63,10 +63,10 @@ public class ReportDefinitionService {
      * {@link CacheConfig#REPORT_DEFINITIONS}); {@link #save} evicts the entry.
      *
      * @param reportId the report identifier
-     * @return the definition, or empty if the report has none
+     * @return the definition, or empty if the report has none (an empty result is not cached)
      * @throws EntityNotFoundException if the report does not exist
      */
-    @Cacheable(cacheNames = CacheConfig.REPORT_DEFINITIONS, key = "#reportId")
+    @Cacheable(cacheNames = CacheConfig.REPORT_DEFINITIONS, key = "#reportId", unless = "#result == null")
     public Optional<ReportDefinitionDTO> findByReportId(Long reportId) {
         requireReport(reportId);
         return reportDefinitionRepository.findByReportId(reportId).map(this::toDTO);

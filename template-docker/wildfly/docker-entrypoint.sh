@@ -39,9 +39,9 @@ if [[ -n "${CREDENTIALS_FILE:-}" ]]; then
 fi
 export JWT_SECRET="${JWT_SECRET:?jwt_secret missing from credentials file (or set JWT_SECRET)}"
 
-# Redis (caché distribuida opcional, perfil Compose "redis"). Spring Boot lo resuelve por
-# relaxed binding (spring.data.redis.*); la aplicación aún no lo usa. La contraseña solo se
-# exporta si existe en el fichero de credenciales, y su ausencia no impide arrancar.
+# Redis (caché distribuida del perfil dist). Spring Boot lo resuelve por relaxed binding
+# (spring.data.redis.*). La contraseña solo se exporta si existe en el fichero de credenciales;
+# sin Redis la aplicación arranca igualmente (caché local o lectura directa de la BD).
 export SPRING_DATA_REDIS_HOST="${SPRING_DATA_REDIS_HOST:-redis}"
 export SPRING_DATA_REDIS_PORT="${SPRING_DATA_REDIS_PORT:-6379}"
 if [[ -n "${CREDENTIALS_FILE:-}" ]]; then

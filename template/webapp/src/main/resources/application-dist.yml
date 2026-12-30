@@ -19,6 +19,13 @@ spring:
     # generate-sql); al arrancar no se ejecuta ningún changeset.
     enabled: false
 
+  data:
+    redis:
+      # Conexión a la caché distribuida. Host/puerto/contraseña llegan por entorno
+      # (SPRING_DATA_REDIS_HOST, SPRING_DATA_REDIS_PORT, SPRING_DATA_REDIS_PASSWORD). Sin host,
+      # la aplicación arranca con la caché local Caffeine y deja un aviso en el log.
+      timeout: ${REDIS_COMMAND_TIMEOUT:500ms}
+      connect-timeout: ${REDIS_CONNECT_TIMEOUT:1s}
   jpa:
     hibernate:
       # Sólo valida que las entidades coincidan con el esquema existente; no modifica nada.
@@ -45,6 +52,13 @@ template:
       max-age-seconds: ${AUTH_COOKIE_MAX_AGE:604800}
       secure: ${AUTH_COOKIE_SECURE:true}
       same-site: ${AUTH_COOKIE_SAME_SITE:Strict}
+
+  # Caché distribuida (Redis) compartida por todos los nodos. Si Redis no está configurado se
+  # usa Caffeine local; si está configurado pero caído, se lee de la BD y se avisa en el log.
+  cache:
+    type: ${CACHE_TYPE:redis}
+    redis:
+      default-ttl: ${CACHE_REDIS_DEFAULT_TTL:60s}
 
   # Cluster configuration (externalized)
   cluster:

@@ -17,6 +17,10 @@ spring:
           time_zone: UTC
 
   data:
+    redis:
+      # Redis solo se usa como caché (template.cache.type=redis); no hay repositorios Redis.
+      repositories:
+        enabled: false
     web:
       pageable:
         one-indexed-parameters: false
@@ -49,14 +53,28 @@ management:
       show-details: never
       probes:
         enabled: true
+  health:
+    redis:
+      # Redis es una caché: si no está disponible la aplicación sigue funcionando contra la BD,
+      # así que no debe marcar el nodo como DOWN.
+      enabled: false
 template:
-  # Cachés locales por nodo (Caffeine). Solo para datos que toleran quedar obsoletos hasta el TTL.
+  # Caché de lectura. Solo para datos que toleran quedar obsoletos hasta el TTL.
   # Nunca cachear seguridad (permisos, perfiles, tokens) ni estado de cluster.
+  # type: caffeine (local por nodo; local y test) o redis (compartida; dist, ver application-dist.yml).
   cache:
     enabled: ${CACHE_ENABLED:true}
+    type: caffeine
+    # Caffeine
     default-spec: maximumSize=500,expireAfterWrite=60s,recordStats
     # Spec por caché (opcional), p. ej.: parameters: maximumSize=200,expireAfterWrite=120s,recordStats
     specs: {}
+    # Redis
+    redis:
+      default-ttl: 60s
+      # TTL por caché (opcional), p. ej.: parameters: 120s
+      ttls: {}
+      key-prefix: "template:cache:"
 
   # JWT configuration
   # SEC-03: sin secreto por defecto en el repositorio. Cada perfil debe aportar su

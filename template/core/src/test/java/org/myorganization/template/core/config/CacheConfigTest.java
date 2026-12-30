@@ -23,6 +23,7 @@ import org.myorganization.template.core.service.ReportDefinitionValidation;
 import org.myorganization.template.core.service.ReportDefinitionValidator;
 import org.myorganization.template.core.service.ReportParameterConverter;
 import org.myorganization.template.core.service.ReportQueryExecutor;
+import org.myorganization.template.domain.dto.ParameterDTO;
 import org.myorganization.template.domain.dto.ReportDefinitionDocument;
 import org.myorganization.template.domain.entity.Parameter;
 import org.myorganization.template.domain.entity.Report;
@@ -74,6 +75,26 @@ class CacheConfigTest {
 
         // then
         verify(repository, times(3)).findByCode("MAX_ITEMS");
+    }
+
+    @Test
+    void should_evictOldAndNewCode_when_parameterRenamed() {
+        // given
+        ParameterRepository repository = parameterRepository("OLD_CODE", "1");
+        when(repository.save(any(Parameter.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        AnnotationConfigApplicationContext ctx = startWith(repository, true);
+        ParameterService service = ctx.getBean(ParameterService.class);
+        service.findByCode("OLD_CODE");
+        ctx.getBean(CacheManager.class).getCache(CacheConfig.PARAMETERS).put("NEW_CODE", "stale");
+
+        // when
+        service.update("OLD_CODE", new ParameterDTO(null, " NEW_CODE ", null, "2", ParameterType.STRING,
+                true, null, null));
+
+        // then
+        var cache = ctx.getBean(CacheManager.class).getCache(CacheConfig.PARAMETERS);
+        assertThat(cache.get("OLD_CODE")).isNull();
+        assertThat(cache.get("NEW_CODE")).isNull();
     }
 
     @Test

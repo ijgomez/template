@@ -107,15 +107,32 @@ En `local` y `test`, el datasource `default` reutiliza el principal. En `dist` s
 
 ### Caché (`template.cache.*`)
 
-Cachés locales por nodo (Caffeine) para lecturas de datos de referencia que casi no cambian. Cada caché está acotada y con TTL, de modo que una invalidación perdida entre nodos se corrige al expirar.
+Caché de lectura para datos de referencia que casi no cambian, sobre la abstracción de caché de Spring. El proveedor depende del perfil:
 
-| Propiedad                    | Valor por defecto                                       | Descripción                                                      |
-|------------------------------|---------------------------------------------------------|------------------------------------------------------------------|
-| `template.cache.enabled`     | `true`                                                  | `false` desactiva todas las cachés (`CACHE_ENABLED`)             |
-| `template.cache.default-spec`| `maximumSize=500,expireAfterWrite=60s,recordStats`      | Spec de Caffeine para cualquier caché sin entrada propia         |
-| `template.cache.specs.<nombre>` | —                                                    | Spec de Caffeine de una caché concreta (`parameters`, `reportDefinitions`) |
+| Perfil          | Proveedor | Alcance                                                                 |
+|-----------------|-----------|-------------------------------------------------------------------------|
+| `local`, `test` | Caffeine  | Local a cada nodo (en memoria)                                          |
+| `dist`          | Redis     | Compartida por todos los nodos; las invalidaciones llegan a todos       |
 
-Cachés actuales: `parameters` (`ParameterService.findByCode`), `reportDefinitions` (`ReportDefinitionService.findByReportId`) y `reportDefinitionDocuments` (`ReportDefinitionLoader.load`, definición ya interpretada que usa la ejecución de informes). Las escrituras las invalidan en el nodo local. No se cachean permisos, perfiles, acciones, tokens ni estado de cluster.
+Comportamiento en `dist` cuando Redis falla:
+
+- **Redis no configurado** (sin `spring.data.redis.host`/`SPRING_DATA_REDIS_HOST`): la aplicación arranca con Caffeine local y deja un aviso (`WARN`) en el log.
+- **Redis configurado pero caído** (al arrancar o después): la aplicación arranca y funciona leyendo de la base de datos; cada fallo de caché se registra como `WARN` (como máximo uno por minuto, con el número de fallos omitidos). Al volver Redis, la caché se reanuda sola. Una invalidación perdida durante la caída se corrige al expirar el TTL.
+- El health de Redis está desactivado (`management.health.redis.enabled=false`): una caída de la caché no marca el nodo como `DOWN`.
+
+| Propiedad                               | Valor por defecto                                  | Descripción                                                         |
+|-----------------------------------------|----------------------------------------------------|---------------------------------------------------------------------|
+| `template.cache.enabled`                | `true`                                             | `false` desactiva todas las cachés (`CACHE_ENABLED`)                |
+| `template.cache.type`                   | `caffeine` (`redis` en `dist`, `CACHE_TYPE`)       | Proveedor: `caffeine` o `redis`                                     |
+| `template.cache.default-spec`           | `maximumSize=500,expireAfterWrite=60s,recordStats` | Spec de Caffeine para cualquier caché sin entrada propia            |
+| `template.cache.specs.<nombre>`         | —                                                  | Spec de Caffeine de una caché concreta                              |
+| `template.cache.redis.default-ttl`      | `60s` (`CACHE_REDIS_DEFAULT_TTL` en `dist`)        | TTL en Redis de cualquier caché sin entrada propia                  |
+| `template.cache.redis.ttls.<nombre>`    | —                                                  | TTL en Redis de una caché concreta                                  |
+| `template.cache.redis.key-prefix`       | `template:cache:`                                  | Prefijo de las claves (permite compartir la instancia Redis)        |
+| `spring.data.redis.host` / `port` / `password` | — (`SPRING_DATA_REDIS_*`)                   | Conexión a Redis (solo `dist`)                                      |
+| `spring.data.redis.timeout` / `connect-timeout` | `500ms` / `1s` en `dist` (`REDIS_COMMAND_TIMEOUT`, `REDIS_CONNECT_TIMEOUT`) | Tiempos máximos; acotan la espera cuando Redis no responde |
+
+Cachés actuales: `parameters` (`ParameterService.findByCode`), `reportDefinitions` (`ReportDefinitionService.findByReportId`) y `reportDefinitionDocuments` (`ReportDefinitionLoader.load`, definición ya interpretada que usa la ejecución de informes). Las escrituras invalidan por clave (inmediato en ambos proveedores). Los resultados vacíos no se cachean. En Redis los valores se guardan como JSON con un tipo fijo por caché: al añadir una caché nueva hay que declarar su nombre y tipo de valor en `CacheConfig`. No se cachean permisos, perfiles, acciones, tokens ni estado de cluster.
 
 ### Personalizar la configuración local
 
