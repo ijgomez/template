@@ -6,6 +6,7 @@ import java.util.List;
 import org.myorganization.template.domain.enums.OperationType;
 import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.core.audit.Auditable;
+import org.myorganization.template.core.config.CacheConfig;
 import org.myorganization.template.core.helper.LikePatterns;
 
 import java.time.LocalDate;
@@ -22,6 +23,8 @@ import org.myorganization.template.domain.enums.ParameterType;
 import org.myorganization.template.domain.exception.DuplicateEntityException;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.ValidationException;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,6 +60,7 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
      * @throws ValidationException      if the value is incompatible with the type
      */
     @Auditable(operationType = OperationType.CREATE, section = AuditSection.SYSTEM, entityName = "Parameter")
+    @CacheEvict(cacheNames = CacheConfig.PARAMETERS, allEntries = true)
     public ParameterDTO create(ParameterDTO dto) {
         String normalizedCode = normalizeCode(dto.code());
         if (parameterRepository.existsByCode(normalizedCode)) {
@@ -77,12 +81,14 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
     }
 
     /**
-     * Finds a parameter by its unique code.
+     * Finds a parameter by its unique code. The result is cached (see {@link CacheConfig#PARAMETERS});
+     * create, update and delete evict the cache.
      *
      * @param code the parameter code
      * @return the parameter DTO
      * @throws EntityNotFoundException if no parameter with the given code exists
      */
+    @Cacheable(cacheNames = CacheConfig.PARAMETERS, key = "#code")
     @Transactional(readOnly = true)
     public ParameterDTO findByCode(String code) {
         Parameter entity = parameterRepository.findByCode(code)
@@ -103,6 +109,7 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
      * @throws ValidationException     if the parameter is not editable or the value is incompatible with the type
      */
     @Auditable(operationType = OperationType.UPDATE, section = AuditSection.SYSTEM, entityName = "Parameter")
+    @CacheEvict(cacheNames = CacheConfig.PARAMETERS, allEntries = true)
     public ParameterDTO update(String code, ParameterDTO dto) {
         Parameter entity = parameterRepository.findByCode(code)
                 .orElseThrow(() -> new EntityNotFoundException(ENTITY_NAME, code));
@@ -135,6 +142,7 @@ public class ParameterService extends AbstractCriteriaService<Parameter, Paramet
      * @throws ValidationException     if the parameter is not editable
      */
     @Auditable(operationType = OperationType.DELETE, section = AuditSection.SYSTEM, entityName = "Parameter")
+    @CacheEvict(cacheNames = CacheConfig.PARAMETERS, allEntries = true)
     public void delete(String code) {
         Parameter entity = parameterRepository.findByCode(code)
                 .orElseThrow(() -> new EntityNotFoundException(ENTITY_NAME, code));

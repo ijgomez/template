@@ -50,6 +50,13 @@ management:
       probes:
         enabled: true
 template:
+  # Cachés locales por nodo (Caffeine). Solo para datos que toleran quedar obsoletos hasta el TTL.
+  # Nunca cachear seguridad (permisos, perfiles, tokens) ni estado de cluster.
+  cache:
+    enabled: ${CACHE_ENABLED:true}
+    default-spec: maximumSize=500,expireAfterWrite=60s,recordStats
+    # Spec por caché (opcional), p. ej.: parameters: maximumSize=200,expireAfterWrite=120s,recordStats
+    specs: {}
 
   # JWT configuration
   # SEC-03: sin secreto por defecto en el repositorio. Cada perfil debe aportar su

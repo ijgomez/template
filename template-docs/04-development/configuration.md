@@ -105,6 +105,18 @@ El fichero `template/webapp/src/main/resources/application-local.yml` contiene:
 
 En `local` y `test`, el datasource `default` reutiliza el principal. En `dist` se alimenta con `REPORTS_DS_DEFAULT_URL`, `REPORTS_DS_DEFAULT_USERNAME` y `REPORTS_DS_DEFAULT_PASSWORD`. Detalle en [report-definitions.md](../02-functional/reports/report-definitions.md#34-configuración-templatereports).
 
+### Caché (`template.cache.*`)
+
+Cachés locales por nodo (Caffeine) para lecturas de datos de referencia que casi no cambian. Cada caché está acotada y con TTL, de modo que una invalidación perdida entre nodos se corrige al expirar.
+
+| Propiedad                    | Valor por defecto                                       | Descripción                                                      |
+|------------------------------|---------------------------------------------------------|------------------------------------------------------------------|
+| `template.cache.enabled`     | `true`                                                  | `false` desactiva todas las cachés (`CACHE_ENABLED`)             |
+| `template.cache.default-spec`| `maximumSize=500,expireAfterWrite=60s,recordStats`      | Spec de Caffeine para cualquier caché sin entrada propia         |
+| `template.cache.specs.<nombre>` | —                                                    | Spec de Caffeine de una caché concreta (`parameters`, `reportDefinitions`) |
+
+Cachés actuales: `parameters` (`ParameterService.findByCode`), `reportDefinitions` (`ReportDefinitionService.findByReportId`) y `reportDefinitionDocuments` (`ReportDefinitionLoader.load`, definición ya interpretada que usa la ejecución de informes). Las escrituras las invalidan en el nodo local. No se cachean permisos, perfiles, acciones, tokens ni estado de cluster.
+
 ### Personalizar la configuración local
 
 Si se necesitan valores distintos (por ejemplo, otro puerto de base de datos), editar directamente `application-local.yml`. Este fichero no contiene credenciales de producción y está diseñado para ser modificado por cada desarrollador.

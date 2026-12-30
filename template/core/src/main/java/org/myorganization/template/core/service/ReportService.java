@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import org.myorganization.template.core.repository.ReportDefinitionRepository;
 import org.myorganization.template.core.repository.ReportRepository;
 import org.myorganization.template.core.repository.Profile2ReportRepository;
 import org.myorganization.template.core.repository.UserRepository;
@@ -59,8 +58,7 @@ public class ReportService {
     private final ReportRepository reportRepository;
     private final Profile2ReportRepository profile2ReportRepository;
     private final UserRepository userRepository;
-    private final ReportDefinitionRepository reportDefinitionRepository;
-    private final ReportDefinitionValidator definitionValidator;
+    private final ReportDefinitionLoader definitionLoader;
     private final ReportParameterConverter parameterConverter;
     private final ReportQueryExecutor queryExecutor;
     private final ReportProperties reportProperties;
@@ -267,14 +265,7 @@ public class ReportService {
 
     /** Reads and parses the stored definition of a report; empty if the report has none. */
     private Optional<ReportDefinitionDocument> loadDefinition(Long reportId) {
-        return reportDefinitionRepository.findByReportId(reportId).map(entity -> {
-            ReportDefinitionValidation validation = definitionValidator.validate(entity.getDefinition());
-            if (!validation.isValid()) {
-                log.error("Stored definition of report {} is not valid: {}", reportId, validation.errors());
-                throw new IllegalStateException("The report definition is not valid");
-            }
-            return validation.document();
-        });
+        return definitionLoader.load(reportId);
     }
 
     private ReportResultDTO placeholderResult(Report report, Pageable pageable) {

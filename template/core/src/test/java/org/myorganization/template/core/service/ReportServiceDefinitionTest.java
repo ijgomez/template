@@ -70,7 +70,7 @@ class ReportServiceDefinitionTest {
         executor = mock(ReportQueryExecutor.class);
         converter = new ReportParameterConverter();
         service = new ReportService(reportRepository, profile2ReportRepository, userRepository,
-                definitionRepository, new ReportDefinitionValidator(List.of()), converter, executor,
+                new ReportDefinitionLoader(definitionRepository, new ReportDefinitionValidator(List.of())), converter, executor,
                 new org.myorganization.template.core.config.ReportProperties());
         report = new Report();
         report.setId(REPORT_ID);
@@ -266,7 +266,7 @@ class ReportServiceDefinitionTest {
         ReportProperties props = new ReportProperties();
         props.setCsvSeparator(";");
         service = new ReportService(reportRepository, profile2ReportRepository, userRepository,
-                definitionRepository, new ReportDefinitionValidator(List.of()), converter, executor, props);
+                new ReportDefinitionLoader(definitionRepository, new ReportDefinitionValidator(List.of())), converter, executor, props);
         List<ReportColumnDTO> columns = List.of(col("a", "Descripción"), col("b", "Nota"));
         List<Map<String, Object>> rows = List.of(row("a", "Año €", "b", "x;y"));
         when(executor.executeForExport(any(), any(), any(Sort.class))).thenReturn(result(columns, rows));

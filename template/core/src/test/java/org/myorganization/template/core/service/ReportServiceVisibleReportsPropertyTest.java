@@ -59,8 +59,7 @@ class ReportServiceVisibleReportsPropertyTest {
         Mockito.when(userRepository.findById(USER_B)).thenReturn(Optional.of(user(USER_B, profile)));
 
         ReportService service = new ReportService(reportRepository, p2rRepository, userRepository,
-                org.mockito.Mockito.mock(org.myorganization.template.core.repository.ReportDefinitionRepository.class),
-                org.mockito.Mockito.mock(ReportDefinitionValidator.class),
+                org.mockito.Mockito.mock(ReportDefinitionLoader.class),
                 org.mockito.Mockito.mock(ReportParameterConverter.class),
                 org.mockito.Mockito.mock(ReportQueryExecutor.class),
                 new org.myorganization.template.core.config.ReportProperties());
@@ -95,8 +94,7 @@ class ReportServiceVisibleReportsPropertyTest {
         Mockito.when(userRepository.findById(USER_A)).thenReturn(Optional.of(user(USER_A, null)));
 
         ReportService service = new ReportService(reportRepository, p2rRepository, userRepository,
-                org.mockito.Mockito.mock(org.myorganization.template.core.repository.ReportDefinitionRepository.class),
-                org.mockito.Mockito.mock(ReportDefinitionValidator.class),
+                org.mockito.Mockito.mock(ReportDefinitionLoader.class),
                 org.mockito.Mockito.mock(ReportParameterConverter.class),
                 org.mockito.Mockito.mock(ReportQueryExecutor.class),
                 new org.myorganization.template.core.config.ReportProperties());

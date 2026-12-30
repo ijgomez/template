@@ -54,8 +54,7 @@ class ReportServiceTest {
     @BeforeEach
     void setUp() {
         reportService = new ReportService(reportRepository, profile2ReportRepository, userRepository,
-                org.mockito.Mockito.mock(org.myorganization.template.core.repository.ReportDefinitionRepository.class),
-                org.mockito.Mockito.mock(ReportDefinitionValidator.class),
+                org.mockito.Mockito.mock(ReportDefinitionLoader.class),
                 org.mockito.Mockito.mock(ReportParameterConverter.class),
                 org.mockito.Mockito.mock(ReportQueryExecutor.class),
                 new org.myorganization.template.core.config.ReportProperties());

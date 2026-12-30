@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import org.myorganization.template.core.audit.AuditDetailContext;
 import org.myorganization.template.core.audit.Auditable;
+import org.myorganization.template.core.config.CacheConfig;
 import org.myorganization.template.core.repository.ReportDefinitionRepository;
 import org.myorganization.template.core.repository.ReportRepository;
 import org.myorganization.template.domain.dto.ReportDefinitionDTO;
@@ -23,6 +24,8 @@ import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.domain.enums.OperationType;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
 import org.myorganization.template.domain.exception.ValidationException;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -56,12 +59,14 @@ public class ReportDefinitionService {
     private final ReportQueryExecutor queryExecutor;
 
     /**
-     * Finds the definition of a report.
+     * Finds the definition of a report. The result is cached (see
+     * {@link CacheConfig#REPORT_DEFINITIONS}); {@link #save} evicts the entry.
      *
      * @param reportId the report identifier
      * @return the definition, or empty if the report has none
      * @throws EntityNotFoundException if the report does not exist
      */
+    @Cacheable(cacheNames = CacheConfig.REPORT_DEFINITIONS, key = "#reportId")
     public Optional<ReportDefinitionDTO> findByReportId(Long reportId) {
         requireReport(reportId);
         return reportDefinitionRepository.findByReportId(reportId).map(this::toDTO);
@@ -77,6 +82,8 @@ public class ReportDefinitionService {
      */
     @Auditable(operationType = OperationType.UPDATE, section = AuditSection.REPORTS,
             entityName = REPORT_DEFINITION_ENTITY)
+    @CacheEvict(cacheNames = { CacheConfig.REPORT_DEFINITIONS, CacheConfig.REPORT_DEFINITION_DOCUMENTS },
+            key = "#reportId")
     @Transactional
     public ReportDefinitionSaveResult save(Long reportId, String json) {
         Report report = requireReport(reportId);
