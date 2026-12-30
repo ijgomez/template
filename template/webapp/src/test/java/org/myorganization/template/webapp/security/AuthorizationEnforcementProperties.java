@@ -17,6 +17,7 @@ import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
+import net.jqwik.api.lifecycle.AfterTry;
 
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
@@ -87,6 +88,12 @@ class AuthorizationEnforcementProperties {
 
     private final JwtTokenProvider tokenProvider = new JwtTokenProvider(JWT_SECRET, 900000L);
     private final JwtAuthenticationFilter jwtFilter = new JwtAuthenticationFilter(tokenProvider);
+
+    /** The standalone MockMvc has no security filter chain; clear the context so it does not leak into other tests. */
+    @AfterTry
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 
     /**
      * Property 5: Authorization enforcement returns 403.
