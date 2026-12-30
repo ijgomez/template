@@ -6,6 +6,7 @@ Documentación funcional del módulo de Administración. Agrupa las pantallas y 
 - **Parámetros:** mantenimiento CRUD de los parámetros globales de la aplicación, con tipado fuerte (`STRING`, `INTEGER`, `BOOLEAN`, `DATE`) y validación de compatibilidad entre tipo y valor.
 - **Auditoría:** consulta de solo lectura y exportación del registro de operaciones ejecutadas en el sistema, con trazabilidad de actor, operación, sección y entidad afectada.
 - **Editor SQL:** ejecución controlada de sentencias DML (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) con transacción única, límites de filas y tiempo, auditoría e histórico por usuario.
+- **Visor JMX:** exploración de solo lectura de los MBeans de la JVM del nodo (dominios, atributos y operaciones), con enmascarado de valores sensibles y auditoría de cada consulta.
 - **Cluster:** orquestación de alta disponibilidad: nodos del cluster (estado, maestro, heartbeat, métricas) y consulta de bloqueos distribuidos por tarea con métricas acumuladas de duración.
 
 Todos los módulos comparten la protección por `actionGuard` a nivel de ruta frontend y, en backend, reglas de autorización en Spring Security; las operaciones de escritura sensibles se registran automáticamente en auditoría.
@@ -118,6 +119,7 @@ Permisos principales del módulo:
 - **Auditoría:** `SYSTEM_LOG_READ`.
 - **Cluster:** `CLUSTER_NODE_READ`, `CLUSTER_NODE_WRITE`, `CLUSTER_LOCK_READ`.
 - **Editor SQL:** `SQL_EDITOR_EXECUTE`.
+- **Visor JMX:** `JMX_VIEWER_READ`.
 
 ## Navegación
 
@@ -125,6 +127,7 @@ Permisos principales del módulo:
 Administración > Auditoria
 Administración > Cluster
 Administración > Editor SQL
+Administración > Visor JMX
 Administración > Parametros
 Administración > Seguridad
 ```
@@ -138,6 +141,7 @@ Administración > Seguridad
 | [Auditoría](./audit/audit.md)            | Pagina  |             |
 | [Cluster](./cluster/cluster.md)          | Sección |             |
 | [Editor SQL](./sql-editor/sql-editor.md) | Pagina  | Ejecución controlada de SQL (DML) con histórico y auditoría. |
+| [Visor JMX](./jmx-viewer/jmx-viewer.md) | Pagina  | Consulta de solo lectura de los MBeans de la JVM local. |
 
 ## Referencias
 
@@ -146,3 +150,4 @@ Administración > Seguridad
 - [Auditoría](audit/audit.md)
 - [Cluster](cluster/cluster.md)
 - [Editor SQL](sql-editor/sql-editor.md)
+- [Visor JMX](jmx-viewer/jmx-viewer.md)

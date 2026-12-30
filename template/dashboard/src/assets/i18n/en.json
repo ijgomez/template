@@ -65,6 +65,7 @@
     "administration.cluster": "Cluster",
     "administration.cluster.nodes": "Nodes",
     "administration.cluster.blocks": "Blocks",
+    "administration.jmxViewer": "JMX viewer",
     "administration.sqlEditor": "SQL editor"
   },
   "button": {
@@ -705,6 +706,40 @@
       "selected": "selected",
       "accept": "Accept",
       "paginationLabel": "Actions pagination"
+    }
+  },
+  "jmxViewer": {
+    "title": "JMX viewer",
+    "refresh": "Refresh",
+    "loading": "Loading…",
+    "detail": {
+      "notFound": "MBean not found",
+      "selectHint": "Select an MBean from the tree to see its details",
+      "className": "Class",
+      "attributesCaption": "MBean attributes",
+      "name": "Name",
+      "type": "Type",
+      "value": "Value",
+      "writable": "Writable",
+      "readError": "Could not read: {{error}}",
+      "notReadable": "Not readable",
+      "noAttributes": "This MBean has no attributes",
+      "operations": "Operations",
+      "noOperations": "This MBean has no operations"
+    },
+    "value": {
+      "masked": "Masked value",
+      "items": "{{count}} items",
+      "entries": "{{count}} entries",
+      "truncated": "Truncated"
+    },
+    "tree": {
+      "search": {
+        "label": "Search MBeans",
+        "placeholder": "Filter by domain or name"
+      },
+      "label": "MBean tree",
+      "empty": "No MBeans found"
     }
   }
 }

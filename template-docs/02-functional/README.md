@@ -42,6 +42,7 @@ Para la documentación técnica transversal (layout, navegación, seguridad back
     ├── parameters/parameters.md  Parámetros globales
     ├── audit/audit.md          Registro de auditoría
     ├── sql-editor/sql-editor.md  Editor SQL
+    ├── jmx-viewer/jmx-viewer.md  Visor JMX
     └── cluster/                Cluster (alta disponibilidad)
         ├── cluster.md          Índice de cluster
         ├── cluster-nodes.md    Nodos del cluster
@@ -123,6 +124,12 @@ Pantallas y dominios reservados a operadores y administradores.
 | Documento | Descripción |
 |-----------|-------------|
 | [Editor SQL](administration/sql-editor/sql-editor.md) | Ejecución controlada de sentencias DML con transacción única, límites de filas y tiempo, auditoría e histórico por usuario. |
+
+#### Visor JMX
+
+| Documento | Descripción |
+|-----------|-------------|
+| [Visor JMX](administration/jmx-viewer/jmx-viewer.md) | Consulta de solo lectura de dominios, MBeans, atributos y operaciones de la JVM local, con enmascarado de valores sensibles y auditoría. |
 
 #### Cluster
 

@@ -1,0 +1,27 @@
+<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+  <h1 class="h3 mb-0">{{ 'jmxViewer.title' | translate }}</h1>
+  <tp-execute-button type="button" labelKey="jmxViewer.refresh" testId="jmx-refresh" [disabled]="loading()" (execute)="refresh()" />
+  @if (loading()) {
+    <span class="d-inline-flex align-items-center text-muted" role="status" data-testid="jmx-progress">
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      {{ 'jmxViewer.loading' | translate }}
+    </span>
+  }
+</div>
+<div class="row g-4">
+  <div class="col-12 col-lg-4">
+    <app-jmx-tree
+      (mbeanSelected)="onMBeanSelected($event)"
+      (loadFailed)="onTreeError($event)"
+      (loadingChange)="treeLoading.set($event)" />
+  </div>
+  <div class="col-12 col-lg-8" aria-live="polite">
+    @if (notFound()) {
+      <div class="alert alert-warning" role="alert" data-testid="jmx-error">{{ 'jmxViewer.detail.notFound' | translate }}</div>
+    } @else if (detail(); as mbean) {
+      <app-jmx-mbean-detail [detail]="mbean" />
+    } @else if (!detailLoading()) {
+      <p class="text-muted" data-testid="jmx-select-hint">{{ 'jmxViewer.detail.selectHint' | translate }}</p>
+    }
+  </div>
+</div>

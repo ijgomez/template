@@ -77,3 +77,22 @@
   - *Eliminar* borra la entrada propia del histórico sin alterar la auditoría.
 - **Postcondición:** el campo contiene el SQL elegido; el fichero no se envía al backend hasta pulsar *Ejecutar*.
 - **Documentación:** [Editor SQL](../02-functional/administration/sql-editor/sql-editor.md).
+
+## UC-JMX-01: Explorar los MBeans de la JVM y consultar uno
+
+- **Actor:** administrador con `JMX_VIEWER_READ`.
+- **Precondición:** sesión iniciada.
+- **Flujo principal:**
+  1. El administrador abre *Administración > Visor JMX*.
+  2. El sistema muestra los dominios del `MBeanServer` local, ordenados y con su número de MBeans.
+  3. El administrador expande un dominio, o escribe texto en el buscador para filtrar por `ObjectName`.
+  4. El administrador selecciona un MBean y el sistema muestra su descripción, clase, atributos con valor y operaciones.
+  5. El sistema registra la consulta en la auditoría, sin incluir valores.
+- **Flujos alternativos:**
+  - Sin la acción: la entrada del menú se oculta y el acceso directo redirige a acceso denegado (API: 403, o 401 sin autenticar).
+  - MBean ya no registrado: la API responde 404 y la pantalla muestra "MBean no encontrado".
+  - `ObjectName` inválido o con comodines: la API responde 400.
+  - Atributo no legible o que falla: se muestra con su mensaje de error y el resto se muestra con normalidad.
+  - Valor sensible, extenso o con más elementos que el límite: se muestra enmascarado (`******`) o truncado con aviso.
+- **Postcondición:** no se modifica ningún atributo ni se invoca ninguna operación; la consulta consta en la auditoría.
+- **Documentación:** [Visor JMX](../02-functional/administration/jmx-viewer/jmx-viewer.md).

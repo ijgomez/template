@@ -1,0 +1,57 @@
+<div class="mb-3">
+  <label for="jmx-search" class="form-label">{{ 'jmxViewer.tree.search.label' | translate }}</label>
+  <input
+    id="jmx-search"
+    type="search"
+    class="form-control"
+    data-testid="jmx-search"
+    maxlength="200"
+    autocomplete="off"
+    [value]="search()"
+    [placeholder]="'jmxViewer.tree.search.placeholder' | translate"
+    (input)="onSearchInput($event)"
+  />
+</div>
+
+@if (noResults()) {
+  <p class="text-body-secondary" role="status" data-testid="jmx-empty">{{ 'jmxViewer.tree.empty' | translate }}</p>
+} @else {
+  <ul role="tree" class="list-unstyled mb-0" [attr.aria-label]="'jmxViewer.tree.label' | translate" [attr.aria-busy]="loading()">
+    @for (node of nodes(); track node.key) {
+      @if (node.type === 'domain') {
+        <li
+          role="treeitem"
+          class="py-1 px-2 rounded"
+          [attr.data-key]="node.key"
+          [attr.data-testid]="'jmx-domain-' + node.domain"
+          [attr.aria-level]="node.level"
+          [attr.aria-expanded]="node.expanded"
+          [attr.tabindex]="tabKey() === node.key ? 0 : -1"
+          (click)="onNodeClick(node)"
+          (keydown)="onKeydown($event, node)"
+        >
+          <span aria-hidden="true">{{ node.expanded ? '▾' : '▸' }}</span>
+          {{ node.label }}
+          <span class="badge text-bg-secondary ms-1">{{ node.count }}</span>
+        </li>
+      } @else {
+        <li
+          role="treeitem"
+          class="py-1 rounded text-break"
+          style="padding-left: 1.75rem"
+          [class.bg-primary-subtle]="selectedName() === node.objectName"
+          [attr.data-key]="node.key"
+          [attr.data-testid]="'jmx-mbean-' + node.mbeanIndex"
+          [attr.aria-level]="node.level"
+          [attr.aria-selected]="selectedName() === node.objectName"
+          [attr.title]="node.objectName"
+          [attr.tabindex]="tabKey() === node.key ? 0 : -1"
+          (click)="onNodeClick(node)"
+          (keydown)="onKeydown($event, node)"
+        >
+          {{ node.label }}
+        </li>
+      }
+    }
+  </ul>
+}

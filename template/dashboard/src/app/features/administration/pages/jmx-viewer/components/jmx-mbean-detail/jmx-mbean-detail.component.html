@@ -1,0 +1,66 @@
+<section data-testid="jmx-detail" [attr.aria-label]="detail().objectName">
+  <header class="mb-3">
+    <h2 class="h5 text-break mb-1" data-testid="jmx-detail-object-name">{{ detail().objectName }}</h2>
+    @if (detail().description) {
+      <p class="mb-1" data-testid="jmx-detail-description">{{ detail().description }}</p>
+    }
+    <p class="text-muted small text-break mb-0">
+      <span class="fw-semibold">{{ 'jmxViewer.detail.className' | translate }}:</span>
+      <span data-testid="jmx-detail-class-name">{{ detail().className }}</span>
+    </p>
+  </header>
+
+  <div class="card tp-card mb-4" data-testid="jmx-attributes-card">
+    <div class="card-body p-0">
+  <div class="table-responsive">
+    <table class="table table-hover table-striped tp-table mb-0" data-testid="jmx-attributes-table">
+      <caption class="px-3 py-2 text-muted tp-text-ui">{{ 'jmxViewer.detail.attributesCaption' | translate }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'jmxViewer.detail.name' | translate }}</th>
+          <th scope="col">{{ 'jmxViewer.detail.type' | translate }}</th>
+          <th scope="col">{{ 'jmxViewer.detail.value' | translate }}</th>
+          <th scope="col">{{ 'jmxViewer.detail.writable' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (attribute of detail().attributes; track attribute.name) {
+          <tr [attr.data-testid]="'jmx-attribute-' + attribute.name">
+            <th scope="row" class="text-break text-wrap fw-normal text-body bg-transparent">{{ attribute.name }}</th>
+            <td class="text-break"><code>{{ attribute.type }}</code></td>
+            <td class="text-break">
+              @if (attribute.error) {
+                <span class="text-danger" data-testid="jmx-attribute-error">{{ 'jmxViewer.detail.readError' | translate: { error: attribute.error } }}</span>
+              } @else if (!attribute.readable) {
+                <span class="text-muted" data-testid="jmx-attribute-unreadable">{{ 'jmxViewer.detail.notReadable' | translate }}</span>
+              } @else {
+                <app-jmx-value [value]="attribute.value" [masked]="attribute.masked" [truncated]="attribute.truncated" />
+              }
+            </td>
+            <td>{{ (attribute.writable ? 'common.yes' : 'common.no') | translate }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="text-muted" data-testid="jmx-attributes-empty">{{ 'jmxViewer.detail.noAttributes' | translate }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+    </div>
+  </div>
+
+  <h3 class="h6">{{ 'jmxViewer.detail.operations' | translate }}</h3>
+  @if (detail().operations.length) {
+    <ul class="list-unstyled" data-testid="jmx-operations">
+      @for (operation of detail().operations; track $index) {
+        <li class="mb-2" [attr.data-testid]="'jmx-operation-' + operation.name">
+          <code class="text-break">{{ signature(operation) }}</code>
+          @if (operation.description) {
+            <div class="text-muted small">{{ operation.description }}</div>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="text-muted" data-testid="jmx-operations-empty">{{ 'jmxViewer.detail.noOperations' | translate }}</p>
+  }
+</section>

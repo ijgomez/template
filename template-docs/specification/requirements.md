@@ -56,3 +56,13 @@ Los requisitos del editor SQL de Administración (ejecución de DML con transacc
 - [Editor SQL](../02-functional/administration/sql-editor/sql-editor.md) (`RF-SQL-*` / `RNF-SQL-*`)
 
 Especificación de origen: [requirements](../../.kiro/specs/sql-editor/requirements.md) y [design](../../.kiro/specs/sql-editor/design.md).
+
+---
+
+# Requisitos Funcionales — Visor JMX
+
+Los requisitos del visor JMX de Administración (consulta de solo lectura de dominios, MBeans, atributos y operaciones de la JVM local, con límites de valores, enmascarado de datos sensibles y auditoría) se especifican en el documento funcional de la pantalla, donde se mantienen junto con su diseño y casos de prueba:
+
+- [Visor JMX](../02-functional/administration/jmx-viewer/jmx-viewer.md) (`RF-JMX-*` / `RNF-JMX-*`)
+
+Especificación de origen: [requirements](../../.kiro/specs/jmx-viewer/requirements.md) y [design](../../.kiro/specs/jmx-viewer/design.md).

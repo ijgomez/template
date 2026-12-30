@@ -34,6 +34,12 @@ export const ADMINISTRATION_ROUTES: Routes = [
     data: { actions: ['SQL_EDITOR_EXECUTE'] },
   },
   {
+    path: 'jmx-viewer',
+    loadComponent: () => import('./pages/jmx-viewer/jmx-viewer.component').then((m) => m.JmxViewerComponent),
+    canActivate: [actionGuard],
+    data: { actions: ['JMX_VIEWER_READ'] },
+  },
+  {
     path: '',
     redirectTo: 'security',
     pathMatch: 'full',

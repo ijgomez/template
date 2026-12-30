@@ -81,6 +81,9 @@ public class SecurityConfig {
     private static final String CLUSTER_TASKS_PATH = ADMIN_BASE_PATH + "/cluster/tasks";
 
     private static final String SQL_EDITOR_ALL_PATH = ADMIN_BASE_PATH + "/sql-editor" + ALL_SUFFIX;
+    private static final String JMX_PATH = ADMIN_BASE_PATH + "/jmx";
+    private static final String JMX_ALL_PATH = JMX_PATH + ALL_SUFFIX;
+    private static final String AUTHORITY_JMX_VIEWER_READ = "JMX_VIEWER_READ";
     private static final String AUTHORITY_SQL_EDITOR_EXECUTE = "SQL_EDITOR_EXECUTE";
     private static final String AUTHORITY_CLUSTER_NODE_READ = "CLUSTER_NODE_READ";
     private static final String AUTHORITY_CLUSTER_NODE_WRITE = "CLUSTER_NODE_WRITE";
@@ -188,6 +191,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, INTERFACES_ALL_PATH).denyAll()
                         .requestMatchers(HttpMethod.PATCH, INTERFACES_ALL_PATH).denyAll()
                         .requestMatchers(HttpMethod.DELETE, INTERFACES_ALL_PATH).denyAll()
+
+                        // 405 Method Not Allowed: JMX viewer CUD (read-only)
+                        .requestMatchers(HttpMethod.POST, JMX_ALL_PATH).denyAll()
+                        .requestMatchers(HttpMethod.PUT, JMX_ALL_PATH).denyAll()
+                        .requestMatchers(HttpMethod.PATCH, JMX_ALL_PATH).denyAll()
+                        .requestMatchers(HttpMethod.DELETE, JMX_ALL_PATH).denyAll()
+
+                        // JMX viewer: read requires JMX_VIEWER_READ (must precede generic rules)
+                        .requestMatchers(HttpMethod.GET, JMX_ALL_PATH).hasAuthority(AUTHORITY_JMX_VIEWER_READ)
 
                         // SQL editor: every method requires SQL_EDITOR_EXECUTE (must precede generic rules)
                         .requestMatchers(SQL_EDITOR_ALL_PATH).hasAuthority(AUTHORITY_SQL_EDITOR_EXECUTE)
@@ -338,6 +350,7 @@ public class SecurityConfig {
 
         return isWriteMethod(method) && (path.startsWith(AUDIT_PATH)
                 || path.startsWith(INTERFACES_PATH)
+                || path.startsWith(JMX_PATH)
                 || path.startsWith(CLUSTER_BLOCKS_PATH));
     }
 

@@ -1,0 +1,703 @@
+{
+  "pbtResults": {
+    "2.8 Escribir test de propiedad para el enmascarado anidado": {
+      "status": "passed",
+      "lastRunTimestamp": 1798672480168
+    },
+    "3.4 Escribir test de propiedad para el aislamiento de fallos": {
+      "status": "passed",
+      "lastRunTimestamp": 1798672535260
+    },
+    "3.3 Escribir test de propiedad para la búsqueda": {
+      "status": "passed",
+      "lastRunTimestamp": 1798672544567
+    }
+  },
+  "executionHistory": {
+    "1.1 Sembrar la acción `JMX_VIEWER_READ`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052592
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672057584
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672171137
+      }
+    ],
+    "1.2 Crear los DTOs": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052628
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672059718
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672171747
+      }
+    ],
+    "2.1 Implementar `JmxViewerProperties`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052659
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672061567
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672172460
+      }
+    ],
+    "2.2 Implementar `SensitiveValueMasker`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052685
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672063710
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672172994
+      }
+    ],
+    "2.3 Implementar `JmxValueConverter`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052710
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672178212
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672282038
+      }
+    ],
+    "2.4 Escribir test de propiedad para la serialización": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052743
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672294512
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672433350
+      }
+    ],
+    "2.5 Escribir test de propiedad para el truncado de colecciones": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052770
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672296422
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672434154
+      }
+    ],
+    "2.6 Escribir test de propiedad para el truncado de texto": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052802
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672297814
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672434742
+      }
+    ],
+    "2.7 Escribir test de propiedad para el enmascarado por nombre de atributo": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052829
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672441197
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672487465
+      }
+    ],
+    "2.8 Escribir test de propiedad para el enmascarado anidado": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052860
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672442796
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672488207
+      }
+    ],
+    "2.9 Escribir tests unitarios de configuración": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052885
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672179527
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672282773
+      }
+    ],
+    "3.1 Implementar `JmxViewerService`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052918
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672289723
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672432085
+      }
+    ],
+    "3.2 Escribir test de propiedad para dominios y MBeans": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052944
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672492467
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672604321
+      }
+    ],
+    "3.3 Escribir test de propiedad para la búsqueda": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672052971
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672494601
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672605008
+      }
+    ],
+    "3.4 Escribir test de propiedad para el aislamiento de fallos": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053000
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672496469
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672605811
+      }
+    ],
+    "3.5 Escribir test de propiedad para nombres inválidos": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053025
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672614878
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672694958
+      }
+    ],
+    "3.6 Escribir test de propiedad para solo lectura": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053050
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672617243
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672695777
+      }
+    ],
+    "3.7 Escribir tests unitarios de `JmxViewerService`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053077
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672619699
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672696601
+      }
+    ],
+    "3.8 Escribir `JmxViewerServiceIT`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053102
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672621585
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672697184
+      }
+    ],
+    "4. Checkpoint del backend de negocio": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053134
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672701417
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672811703
+      }
+    ],
+    "5.1 Crear `JmxViewerController` y `JmxViewerControllerImpl`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053160
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672498845
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672606629
+      }
+    ],
+    "5.2 Configurar la seguridad en `SecurityConfig`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053186
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672703686
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672812208
+      }
+    ],
+    "5.3 Escribir tests del controlador y la seguridad": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053216
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672817039
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672909671
+      }
+    ],
+    "6.1 Crear modelos y `JmxViewerService`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053242
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672065526
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672173442
+      }
+    ],
+    "6.2 Escribir tests del servicio Angular": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053267
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672181411
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672283188
+      }
+    ],
+    "7.1 Implementar el árbol": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053292
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672183516
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672284990
+      }
+    ],
+    "7.2 Implementar el detalle y el valor estructurado": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053318
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672185545
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672285062
+      }
+    ],
+    "7.3 Implementar `JmxViewerComponent`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053344
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672292115
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672432885
+      }
+    ],
+    "7.4 Añadir ruta, menú e i18n": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053373
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672501673
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672607168
+      }
+    ],
+    "7.5 Escribir tests de componentes": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053400
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672706435
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672810864
+      }
+    ],
+    "8. Checkpoint del frontend": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053425
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672818748
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672910264
+      }
+    ],
+    "9.1 Escribir pruebas E2E con Playwright": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053451
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672914321
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673166799
+      }
+    ],
+    "9.2 Documentar el visualizador JMX": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053496
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672917339
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673167269
+      }
+    ],
+    "10. Checkpoint final": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672053528
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673171287
+      },
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673301644
+      }
+    ],
+    "1. Acción de seguridad y DTOs en `domain`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672171778
+      }
+    ],
+    "6. Modelos y servicio Angular": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672283221
+      }
+    ],
+    "2. Conversión y enmascarado de valores en `core`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672488248
+      }
+    ],
+    "3. Servicio de consulta y auditoría en `core`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672697211
+      }
+    ],
+    "7. Pantalla del visualizador JMX": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672810898
+      }
+    ],
+    "5. Endpoints y seguridad en `webapp`": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798672909710
+      }
+    ],
+    "9. Pruebas E2E y documentación": [
+      {
+        "executionId": "9dcc8cb4-5f9e-4248-8335-23fcdfb0f26c",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673167296
+      }
+    ],
+    "11.1 Cursor de mano en el árbol": [
+      {
+        "executionId": "3655ba20-61f2-4fc1-9688-3e38cab39fef",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673757199
+      },
+      {
+        "executionId": "3655ba20-61f2-4fc1-9688-3e38cab39fef",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673761404
+      },
+      {
+        "executionId": "3655ba20-61f2-4fc1-9688-3e38cab39fef",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673810776
+      }
+    ],
+    "11.2 Tabla de atributos con el estilo del datatable": [
+      {
+        "executionId": "3655ba20-61f2-4fc1-9688-3e38cab39fef",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673757231
+      },
+      {
+        "executionId": "3655ba20-61f2-4fc1-9688-3e38cab39fef",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673764018
+      },
+      {
+        "executionId": "3655ba20-61f2-4fc1-9688-3e38cab39fef",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673811479
+      }
+    ],
+    "11.3 Verificar y documentar": [
+      {
+        "executionId": "3655ba20-61f2-4fc1-9688-3e38cab39fef",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673757261
+      },
+      {
+        "executionId": "3655ba20-61f2-4fc1-9688-3e38cab39fef",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673815601
+      },
+      {
+        "executionId": "3655ba20-61f2-4fc1-9688-3e38cab39fef",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673854690
+      }
+    ],
+    "11. Ajustes de interfaz tras la primera revisión": [
+      {
+        "executionId": "3655ba20-61f2-4fc1-9688-3e38cab39fef",
+        "chatSessionId": "sess_b2399e7b-9a1d-4516-a41a-6ded48e6a4fe",
+        "timestamp": 1798673854749
+      }
+    ]
+  }
+}

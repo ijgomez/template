@@ -1,0 +1,35 @@
+@switch (kind()) {
+  @case ('masked') {
+    <span class="text-muted fst-italic" data-testid="jmx-value-masked" [attr.title]="'jmxViewer.value.masked' | translate">{{ '******' }}</span>
+  }
+  @case ('null') {
+    <span class="text-muted" data-testid="jmx-value-null">null</span>
+  }
+  @case ('list') {
+    <details open data-testid="jmx-value-list">
+      <summary>{{ 'jmxViewer.value.items' | translate: { count: items().length } }}</summary>
+      <ol class="mb-0 ps-4" start="0">
+        @for (item of items(); track $index) {
+          <li><app-jmx-value [value]="item" [masked]="isMask(item)" /></li>
+        }
+      </ol>
+    </details>
+  }
+  @case ('map') {
+    <details open data-testid="jmx-value-map">
+      <summary>{{ 'jmxViewer.value.entries' | translate: { count: entries().length } }}</summary>
+      <dl class="mb-0 ps-3">
+        @for (entry of entries(); track entry.key) {
+          <dt class="fw-semibold">{{ entry.key }}</dt>
+          <dd class="mb-1"><app-jmx-value [value]="entry.value" [masked]="isMask(entry.value)" /></dd>
+        }
+      </dl>
+    </details>
+  }
+  @default {
+    <span class="text-break" data-testid="jmx-value-scalar">{{ value() }}</span>
+  }
+}
+@if (truncated()) {
+  <span class="badge text-bg-warning ms-2" data-testid="jmx-value-truncated">{{ 'jmxViewer.value.truncated' | translate }}</span>
+}

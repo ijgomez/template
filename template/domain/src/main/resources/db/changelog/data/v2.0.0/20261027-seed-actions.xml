@@ -95,4 +95,22 @@
             </delete>
         </rollback>
     </changeSet>
+    <changeSet id="20261230-seed-jmx-viewer-read-action" author="template" labels="v2.0.0">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM action WHERE code = 'JMX_VIEWER_READ'</sqlCheck>
+        </preConditions>
+        <comment>Acción JMX_VIEWER_READ para usar el visualizador JMX de administración</comment>
+        <insert tableName="action">
+            <column name="id" valueSequenceNext="action_seq"/>
+            <column name="code" value="JMX_VIEWER_READ"/>
+            <column name="type" value="READ"/>
+            <column name="name" value="Administración > Visualizador JMX"/>
+            <column name="description" value="Consultar los MBeans de la JVM del nodo (atributos y operaciones, solo lectura)"/>
+        </insert>
+        <rollback>
+            <delete tableName="action">
+                <where>code = 'JMX_VIEWER_READ'</where>
+            </delete>
+        </rollback>
+    </changeSet>
 </databaseChangeLog>

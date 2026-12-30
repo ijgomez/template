@@ -149,6 +149,7 @@ El código de cada acción sigue el formato `<IDENTIFICADOR>_<SUFIJO>`, donde el
 | `CLUSTER_NODE_WRITE`       | Modificar la configuración de nodos                |
 | `CLUSTER_LOCK_READ`        | Consultar bloqueos del clúster                     |
 | `SQL_EDITOR_EXECUTE`       | Usar el Editor SQL y su histórico (ver [Editor SQL](../../02-functional/administration/sql-editor/sql-editor.md)) |
+| `JMX_VIEWER_READ`          | Usar el Visor JMX, de solo lectura (ver [Visor JMX](../../02-functional/administration/jmx-viewer/jmx-viewer.md)) |
 
 ## Reglas de visibilidad
 

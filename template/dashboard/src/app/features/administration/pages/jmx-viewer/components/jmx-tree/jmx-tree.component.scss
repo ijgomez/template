@@ -1,0 +1,4 @@
+// Pointer (hand) cursor on clickable nodes (domains and MBeans); disabled nodes keep the default cursor.
+[role='treeitem']:not([aria-disabled='true']) {
+  cursor: pointer;
+}

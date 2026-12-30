@@ -225,6 +225,13 @@
         </dependency>
 
         <!-- Testing: jqwik (property-based testing) -->
+        <!-- Testing: reglas de arquitectura -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>1.5.0</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>net.jqwik</groupId>
             <artifactId>jqwik</artifactId>

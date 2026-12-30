@@ -57,5 +57,12 @@
 - **Editor SQL**: Pantalla de Administración (`/administration/sql-editor`) para ejecutar sentencias DML contra la base de datos de la aplicación. Ver [Editor SQL](../02-functional/administration/sql-editor/sql-editor.md) y la spec [sql-editor](../../.kiro/specs/sql-editor/requirements.md).
 - **SQL_EDITOR_EXECUTE**: Acción que autoriza usar el Editor SQL y su histórico; solo se asigna a administradores de confianza.
 - **SqlEditorService**: Servicio del backend (`core`) que separa, valida y ejecuta los scripts del Editor SQL y registra auditoría e histórico en cada ejecución (correcta, rechazada o fallida).
+- **Visor JMX**: Pantalla de Administración (`/administration/jmx-viewer`) de solo lectura para explorar los MBeans de la JVM local del nodo. Ver [Visor JMX](../02-functional/administration/jmx-viewer/jmx-viewer.md) y la spec [jmx-viewer](../../.kiro/specs/jmx-viewer/requirements.md).
+- **JMX (Java Management Extensions)**: Tecnología estándar de Java para exponer y gestionar recursos de la JVM y de las aplicaciones mediante MBeans.
+- **MBean**: Objeto gestionado registrado en el `MBeanServer` e identificado por un `ObjectName`, con atributos y operaciones.
+- **ObjectName**: Nombre único de un MBean con formato `dominio:clave=valor[,clave=valor...]`.
+- **JMX_VIEWER_READ**: Acción que autoriza usar el Visor JMX; solo se asigna a administradores de confianza.
+- **JmxViewerService**: Servicio del backend (`core`) que consulta el `MBeanServer` local, convierte y enmascara los valores y registra la auditoría de cada consulta.
+- **Valor enmascarado**: Texto fijo `******` que sustituye al valor de un atributo, o de una clave de un valor compuesto, cuyo nombre coincide con un patrón sensible.
 - **Sentencia prohibida**: Sentencia que no es `SELECT`, `INSERT`, `UPDATE` ni `DELETE`, o que contiene `INTO`, `FOR UPDATE`, `RETURNING` o no puede analizarse; provoca el rechazo de todo el script.
 - **SqlHistory**: Entidad (tabla `sql_history`) con el histórico de ejecuciones del Editor SQL por usuario: SQL, estado (`SUCCESS`, `REJECTED`, `FAILED`), duración y fecha. No contiene filas devueltas.

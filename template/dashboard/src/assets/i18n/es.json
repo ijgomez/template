@@ -65,6 +65,7 @@
     "administration.cluster": "Cluster",
     "administration.cluster.nodes": "Nodos",
     "administration.cluster.blocks": "Bloqueos",
+    "administration.jmxViewer": "Visor JMX",
     "administration.sqlEditor": "Editor SQL"
   },
   "button": {
@@ -705,6 +706,40 @@
       "selected": "seleccionada(s)",
       "accept": "Aceptar",
       "paginationLabel": "Paginación de acciones"
+    }
+  },
+  "jmxViewer": {
+    "title": "Visor JMX",
+    "refresh": "Actualizar",
+    "loading": "Cargando…",
+    "detail": {
+      "notFound": "MBean no encontrado",
+      "selectHint": "Selecciona un MBean del árbol para ver su detalle",
+      "className": "Clase",
+      "attributesCaption": "Atributos del MBean",
+      "name": "Nombre",
+      "type": "Tipo",
+      "value": "Valor",
+      "writable": "Escribible",
+      "readError": "No se pudo leer: {{error}}",
+      "notReadable": "No legible",
+      "noAttributes": "Este MBean no tiene atributos",
+      "operations": "Operaciones",
+      "noOperations": "Este MBean no tiene operaciones"
+    },
+    "value": {
+      "masked": "Valor enmascarado",
+      "items": "{{count}} elementos",
+      "entries": "{{count}} entradas",
+      "truncated": "Truncado"
+    },
+    "tree": {
+      "search": {
+        "label": "Buscar MBeans",
+        "placeholder": "Filtrar por dominio o nombre"
+      },
+      "label": "Árbol de MBeans",
+      "empty": "No se encontraron MBeans"
     }
   }
 }

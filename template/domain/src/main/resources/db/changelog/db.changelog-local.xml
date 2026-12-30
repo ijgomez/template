@@ -26,6 +26,7 @@
     <include file="data/v2.0.0/20261128-seed-local-profile-admin-reports.xml" relativeToChangelogFile="true"/>
     <include file="data/v2.0.0/20261202-seed-local-report-definition.xml" relativeToChangelogFile="true"/>
     <include file="data/v2.0.0/20261228-seed-local-profile-admin-sql-editor.xml" relativeToChangelogFile="true"/>
+    <include file="data/v2.0.0/20261230-seed-local-profile-admin-jmx-viewer.xml" relativeToChangelogFile="true"/>
     <include file="data/v1.0.0/20250118-seed-local-cluster-node.xml" relativeToChangelogFile="true"/>
     <include file="data/v1.0.0/20250119-seed-local-audit-log.xml" relativeToChangelogFile="true"/>
     <include file="data/v1.0.0/20250120-seed-local-interface-log.xml" relativeToChangelogFile="true"/>

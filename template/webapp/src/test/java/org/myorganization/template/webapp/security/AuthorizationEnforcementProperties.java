@@ -51,7 +51,7 @@ class AuthorizationEnforcementProperties {
             "USER_READ", "USER_WRITE", "PROFILE_READ", "PROFILE_WRITE",
             "ACTION_READ", "ACTION_WRITE", "SYSTEM_PARAMETER_READ", "SYSTEM_PARAMETER_WRITE",
             "SYSTEM_LOG_READ", "CLUSTER_NODE_READ", "CLUSTER_NODE_WRITE",
-            "CLUSTER_LOCK_READ", "SQL_EDITOR_EXECUTE"
+            "CLUSTER_LOCK_READ", "SQL_EDITOR_EXECUTE", "JMX_VIEWER_READ"
     );
 
     private static final List<EndpointActionMapping> ENDPOINT_MAPPINGS = List.of(
@@ -69,6 +69,8 @@ class AuthorizationEnforcementProperties {
                     Set.of("CLUSTER_NODE_READ", "CLUSTER_NODE_WRITE")),
             new EndpointActionMapping("/api/v1/administration/sql-editor/history", "GET",
                     Set.of("SQL_EDITOR_EXECUTE")),
+            new EndpointActionMapping("/api/v1/administration/jmx/domains", "GET",
+                    Set.of("JMX_VIEWER_READ")),
             new EndpointActionMapping("/api/v1/reports", "GET",
                     Set.of("REPORT_READ"))
     );
@@ -83,6 +85,7 @@ class AuthorizationEnforcementProperties {
             "/api/v1/administration/audit", Set.of("SYSTEM_LOG_READ"),
             "/api/v1/administration/cluster/nodes", Set.of("CLUSTER_NODE_READ", "CLUSTER_NODE_WRITE"),
             "/api/v1/administration/sql-editor/history", Set.of("SQL_EDITOR_EXECUTE"),
+            "/api/v1/administration/jmx", Set.of("JMX_VIEWER_READ"),
             "/api/v1/reports", Set.of("REPORT_READ")
     );
 
@@ -348,6 +351,11 @@ class AuthorizationEnforcementProperties {
 
         @GetMapping("/api/v1/administration/cluster/nodes")
         public String clusterNodes() {
+            return "ok";
+        }
+
+        @GetMapping("/api/v1/administration/jmx/domains")
+        public String jmxDomains() {
             return "ok";
         }
 
