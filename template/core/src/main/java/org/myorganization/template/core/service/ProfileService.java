@@ -160,7 +160,7 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
         profile2ReportRepository.flush();
         saveProfileReports(savedProfile, dto.reportIds());
 
-        AuditDetailContext.set(buildReportsAuditDetail(previousReportIds, dto.reportIds()));
+        publishReportsAudit(previousReportIds, dto.reportIds());
 
         return toDTO(savedProfile, dto.actionIds(), dto.reportIds());
     }
@@ -296,16 +296,16 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
         }
     }
 
-    private String buildReportsAuditDetail(Set<Long> previous, List<Long> requestedIds) {
+    private void publishReportsAudit(Set<Long> previous, List<Long> requestedIds) {
         Set<Long> requested = requestedIds == null ? Set.of() : new HashSet<>(requestedIds);
         Set<Long> added = new TreeSet<>(requested);
         added.removeAll(previous);
         Set<Long> removed = new TreeSet<>(previous);
         removed.removeAll(requested);
         if (added.isEmpty() && removed.isEmpty()) {
-            return null;
+            return;
         }
-        return "Reports added: " + added + "; removed: " + removed;
+        AuditDetailContext.setMessage("audit.profile.reports.changed", added, removed);
     }
 
     private void saveProfileActions(Profile profile, List<Long> actionIds) {

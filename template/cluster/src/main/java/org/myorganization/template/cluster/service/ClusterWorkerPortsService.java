@@ -5,6 +5,7 @@ import java.net.UnknownHostException;
 import java.util.List;
 
 import org.myorganization.template.cluster.AbstractClusterWorker.CandidateInfo;
+import org.myorganization.template.cluster.AbstractClusterWorker.ClusterWorkerAuditPort;
 import org.myorganization.template.cluster.AbstractClusterWorker.ClusterWorkerLockPort;
 import org.myorganization.template.cluster.AbstractClusterWorker.ClusterWorkerTaskPort;
 import org.myorganization.template.cluster.AbstractClusterWorker.JobInfo;
@@ -12,8 +13,12 @@ import org.myorganization.template.cluster.AbstractClusterWorker.TaskInfo;
 import org.myorganization.template.core.repository.ClusterJobRepository;
 import org.myorganization.template.core.repository.ClusterNodeRepository;
 import org.myorganization.template.core.repository.ClusterTaskRepository;
+import org.myorganization.template.core.service.AuditService;
+import org.myorganization.template.domain.dto.AuditLogEntry;
 import org.myorganization.template.domain.entity.ClusterJob;
+import org.myorganization.template.domain.enums.AuditSection;
 import org.myorganization.template.domain.enums.NodeStatus;
+import org.myorganization.template.domain.enums.OperationType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,12 +30,13 @@ import lombok.RequiredArgsConstructor;
  */
 @Service
 @RequiredArgsConstructor
-public class ClusterWorkerPortsService implements ClusterWorkerTaskPort, ClusterWorkerLockPort {
+public class ClusterWorkerPortsService implements ClusterWorkerTaskPort, ClusterWorkerLockPort, ClusterWorkerAuditPort {
 
     private final ClusterTaskRepository taskRepository;
     private final ClusterNodeRepository nodeRepository;
     private final ClusterJobRepository jobRepository;
     private final ClusterLockService lockService;
+    private final AuditService auditService;
 
     @Override
     @Transactional(readOnly = true)
@@ -88,6 +94,13 @@ public class ClusterWorkerPortsService implements ClusterWorkerTaskPort, Cluster
     @Override
     public void releaseLock(String resourceName) {
         lockService.releaseLock(resourceName);
+    }
+
+    @Override
+    public void recordWarning(String taskName, String messageKey, Object... args) {
+        auditService.log(AuditLogEntry.ofMessage(
+                "SYSTEM", OperationType.EXECUTE, AuditSection.CLUSTER,
+                taskName, "ClusterTask", messageKey, args));
     }
 
     private static int priorityOf(ClusterJob job) {

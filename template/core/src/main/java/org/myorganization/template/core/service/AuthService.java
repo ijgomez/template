@@ -104,10 +104,10 @@ public class AuthService {
         String refreshToken = createRefreshToken(user);
 
         try {
-            auditService.log(new AuditLogEntry(
+            auditService.log(AuditLogEntry.ofMessage(
                     user.getUsername(), OperationType.EXECUTE, AuditSection.SECURITY,
                     user.getId() != null ? user.getId().toString() : null, "User",
-                    "Login successful"));
+                    "audit.security.login.success"));
         } catch (Exception e) {
             log.error("Failed to record login audit for user {}: {}", user.getUsername(), e.getMessage());
         }

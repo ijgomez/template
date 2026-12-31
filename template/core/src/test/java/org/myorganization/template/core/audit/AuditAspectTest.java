@@ -128,7 +128,9 @@ class AuditAspectTest {
 
         AuditLogEntry entry = captor.getValue();
         assertThat(entry.entityId()).isEqualTo("55");
-        assertThat(entry.detail()).isEqualTo("Deleted entity with id: 55");
+        assertThat(entry.detail()).isNull();
+        assertThat(entry.detailKey()).isEqualTo("audit.entity.deleted");
+        assertThat(entry.detailArgs()).containsExactly("55");
     }
 
     @Test

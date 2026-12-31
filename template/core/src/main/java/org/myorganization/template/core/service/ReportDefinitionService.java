@@ -90,8 +90,7 @@ public class ReportDefinitionService {
         String hash = sha256(json);
         ReportDefinitionValidation validation = validator.validate(json);
         if (!validation.isValid()) {
-            AuditDetailContext.set("Definition rejected (hash=" + hash + ", errors="
-                    + validation.errors().size() + ")");
+            AuditDetailContext.setMessage("audit.report.definition.rejected", hash, validation.errors().size());
             return new ReportDefinitionSaveResult(validation.errors(), null);
         }
         Optional<ReportDefinition> existing = reportDefinitionRepository.findByReportId(reportId);
@@ -100,8 +99,9 @@ public class ReportDefinitionService {
         entity.setSchemaVersion(validation.document().schemaVersion());
         entity.setDefinition(json);
         ReportDefinition saved = reportDefinitionRepository.save(entity);
-        AuditDetailContext.set("Definition " + (existing.isPresent() ? "updated" : "created")
-                + " (schemaVersion=" + saved.getSchemaVersion() + ", sha256=" + hash + ")");
+        AuditDetailContext.setMessage(
+                existing.isPresent() ? "audit.report.definition.updated" : "audit.report.definition.created",
+                saved.getSchemaVersion(), hash);
         return new ReportDefinitionSaveResult(List.of(), toDTO(saved));
     }
 
@@ -129,8 +129,7 @@ public class ReportDefinitionService {
             Map<String, Object> params = parameterConverter.convert(document.filters(),
                     filterValues == null ? Map.of() : filterValues);
             ReportResultDTO result = queryExecutor.execute(document, params, PageRequest.of(0, TEST_MAX_ROWS));
-            AuditDetailContext.set("Definition tested (sha256=" + hash + ", rows="
-                    + result.rows().size() + ")");
+            AuditDetailContext.setMessage("audit.report.definition.tested", hash, result.rows().size());
             return new ReportDefinitionTestResult(List.of(), result);
         } catch (ValidationException e) {
             return rejected(hash, List.of(e.getMessage()));
@@ -141,7 +140,7 @@ public class ReportDefinitionService {
     }
 
     private static ReportDefinitionTestResult rejected(String hash, List<String> errors) {
-        AuditDetailContext.set("Definition test rejected (sha256=" + hash + ", errors=" + errors.size() + ")");
+        AuditDetailContext.setMessage("audit.report.definition.testRejected", hash, errors.size());
         return new ReportDefinitionTestResult(errors, null);
     }
 

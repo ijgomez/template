@@ -20,7 +20,7 @@ public class FileWorker extends AbstractClusterWorker {
     static final String TASK_NAME = "FILES";
 
     public FileWorker(ClusterWorkerPortsService ports) {
-        super(ports, ports);
+        super(ports, ports, ports);
     }
 
     @Override

@@ -2,6 +2,7 @@ package org.myorganization.template.cluster;
 
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.myorganization.template.core.audit.AuditMessages;
 
 
 /**
@@ -27,16 +28,33 @@ public abstract class AbstractClusterWorker {
 
     private final ClusterWorkerTaskPort taskPort;
     private final ClusterWorkerLockPort lockPort;
+    private final ClusterWorkerAuditPort auditPort;
+
+    /** Last skip reason already recorded in the audit log, to avoid flooding it on every run. */
+    private volatile String lastAuditedReason;
 
     /**
-     * Creates a new AbstractClusterWorker with the required ports.
+     * Creates a new AbstractClusterWorker with the required ports and no audit recording.
      *
      * @param taskPort port for querying cluster task/job/node information
      * @param lockPort port for acquiring and releasing cluster locks
      */
     protected AbstractClusterWorker(ClusterWorkerTaskPort taskPort, ClusterWorkerLockPort lockPort) {
+        this(taskPort, lockPort, null);
+    }
+
+    /**
+     * Creates a new AbstractClusterWorker that also records in the audit log why a run was skipped.
+     *
+     * @param taskPort  port for querying cluster task/job/node information
+     * @param lockPort  port for acquiring and releasing cluster locks
+     * @param auditPort port for recording skip warnings in the audit log (may be null)
+     */
+    protected AbstractClusterWorker(ClusterWorkerTaskPort taskPort, ClusterWorkerLockPort lockPort,
+            ClusterWorkerAuditPort auditPort) {
         this.taskPort = taskPort;
         this.lockPort = lockPort;
+        this.auditPort = auditPort;
     }
 
     /**
@@ -51,37 +69,40 @@ public abstract class AbstractClusterWorker {
         // 1. Verify ClusterTask exists
         TaskInfo taskInfo = taskPort.findTaskByName(taskName);
         if (taskInfo == null) {
-            log.warn("ClusterTask not found for name '{}'. Aborting execution.", taskName);
+            skip(taskName, "audit.cluster.worker.taskNotFound", taskName);
             return;
         }
 
         // 2. Verify ClusterJob enabled for current node
         Long currentNodeId = taskPort.getCurrentNodeId();
         if (currentNodeId == null) {
-            log.warn("Current node not registered in cluster. Aborting execution of task '{}'.", taskName);
+            skip(taskName, "audit.cluster.worker.nodeNotRegistered", taskName);
             return;
         }
 
         JobInfo jobInfo = taskPort.findJobForNodeAndTask(currentNodeId, taskInfo.taskId());
         if (jobInfo == null || !jobInfo.enabled()) {
-            log.debug("No enabled ClusterJob for node {} and task '{}'. Aborting.", currentNodeId, taskName);
+            skip(taskName, "audit.cluster.worker.noEnabledJob", currentNodeId, taskName);
             return;
         }
 
         // 3. Verify ALIVE nodes >= minNodes
         long aliveCount = taskPort.countAliveNodes();
         if (aliveCount < taskInfo.minNodes()) {
-            log.debug("Not enough ALIVE nodes ({}) for task '{}' (minNodes={}). Aborting.",
-                    aliveCount, taskName, taskInfo.minNodes());
+            skip(taskName, "audit.cluster.worker.notEnoughNodes", aliveCount, taskName, taskInfo.minNodes());
             return;
         }
 
         // 4. Calculate if current node should execute (based on priority and task.nodes)
         if (!shouldCurrentNodeExecute(taskInfo, currentNodeId)) {
+            // Normal in multi-node setups (another node runs the task): debug only, not audited.
             log.debug("Node {} is not among the top {} priority candidates for task '{}'. Aborting.",
                     currentNodeId, taskInfo.nodes(), taskName);
             return;
         }
+
+        // The task is going to run: forget the last skip reason so a future skip is reported again
+        lastAuditedReason = null;
 
         // 5. Acquire lock if nodes > 1
         boolean lockAcquired = false;
@@ -97,6 +118,31 @@ public abstract class AbstractClusterWorker {
             // 7. Release lock if acquired
             if (lockAcquired) {
                 lockPort.releaseLock(taskName);
+            }
+        }
+    }
+
+    /**
+     * Logs why the task is not being executed and records the reason in the audit log.
+     * <p>
+     * The log line is the final English text of the message. The audit log stores the key and its
+     * arguments, so each reader sees the text in their own language. An identical reason is
+     * recorded only once until the task runs again, so the periodic scheduler does not flood the
+     * audit table.
+     *
+     * @param taskName   the task name
+     * @param messageKey key of the message in {@code audit/messages}
+     * @param args       message arguments
+     */
+    private void skip(String taskName, String messageKey, Object... args) {
+        String reason = AuditMessages.english(messageKey, args);
+        log.warn("{}", reason);
+        if (auditPort != null && !reason.equals(lastAuditedReason)) {
+            lastAuditedReason = reason;
+            try {
+                auditPort.recordWarning(taskName, messageKey, args);
+            } catch (RuntimeException e) {
+                log.warn("Could not record audit warning for task '{}': {}", taskName, e.getMessage());
             }
         }
     }
@@ -216,6 +262,23 @@ public abstract class AbstractClusterWorker {
          * @param resourceName the name of the resource/task to unlock
          */
         void releaseLock(String resourceName);
+    }
+
+    /**
+     * Port interface for recording worker warnings in the audit log.
+     * Implemented by the cluster module on top of the core AuditService.
+     */
+    public interface ClusterWorkerAuditPort {
+
+        /**
+         * Records a warning explaining why a background task is not being executed. The audit log
+         * stores the message key and its arguments, not the text.
+         *
+         * @param taskName   the task name
+         * @param messageKey key of the message in {@code audit/messages}
+         * @param args       message arguments
+         */
+        void recordWarning(String taskName, String messageKey, Object... args);
     }
 
     // =====================================================================

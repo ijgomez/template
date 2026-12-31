@@ -1,5 +1,7 @@
 package org.myorganization.template.core.service;
 
+import java.util.Locale;
+import org.myorganization.template.core.audit.AuditMessages;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -94,7 +96,7 @@ class SqlEditorServiceTest {
         assertThat(audit.section()).isEqualTo(AuditSection.SYSTEM);
         assertThat(audit.entityName()).isEqualTo("SqlEditor");
         assertThat(audit.entityId()).isEqualTo("7");
-        assertThat(audit.detail()).contains("SUCCESS").contains(sql);
+        assertThat(text(audit)).contains("SUCCESS").contains(sql);
     }
 
     @Test
@@ -111,7 +113,7 @@ class SqlEditorServiceTest {
         verify(historyService).save(eq(USER), eq(sql), eq(SqlExecutionStatus.FAILED), anyLong());
         ArgumentCaptor<AuditLogEntry> captor = ArgumentCaptor.forClass(AuditLogEntry.class);
         verify(auditService).log(captor.capture());
-        assertThat(captor.getValue().detail()).contains("FAILED");
+        assertThat(text(captor.getValue())).contains("FAILED");
     }
 
     @Test
@@ -126,7 +128,7 @@ class SqlEditorServiceTest {
         verify(historyService).save(eq(USER), eq(sql), eq(SqlExecutionStatus.REJECTED), anyLong());
         ArgumentCaptor<AuditLogEntry> captor = ArgumentCaptor.forClass(AuditLogEntry.class);
         verify(auditService).log(captor.capture());
-        assertThat(captor.getValue().detail()).contains("REJECTED");
+        assertThat(text(captor.getValue())).contains("REJECTED");
     }
 
     @Test
@@ -230,6 +232,11 @@ class SqlEditorServiceTest {
 
         ArgumentCaptor<AuditLogEntry> captor = ArgumentCaptor.forClass(AuditLogEntry.class);
         verify(auditService).log(captor.capture());
-        assertThat(captor.getValue().detail()).isEqualTo("[SUCCESS] " + sql);
+        assertThat(text(captor.getValue())).isEqualTo("[SUCCESS] " + sql);
+    }
+
+    /** English text of the detail message of an audit entry. */
+    private static String text(AuditLogEntry entry) {
+        return AuditMessages.resolve(entry.detailKey(), entry.detailArgs(), Locale.ENGLISH);
     }
 }

@@ -83,10 +83,10 @@ public class ClusterHeartbeatService implements HeartbeatClusterService {
                     clusterNodeRepository.save(existingNode);
                     assignNodesTask(existingNode);
                     log.info("Cluster node re-registered: hostname={}", hostname);
-                    auditService.log(new AuditLogEntry(
+                    auditService.log(AuditLogEntry.ofMessage(
                             SYSTEM_USER, OperationType.UPDATE, AuditSection.CLUSTER,
                             existingNode.getId().toString(), CLUSTER_NODE,
-                            "Node re-registered: hostname=" + hostname + ", ip=" + ip));
+                            "audit.cluster.node.reregistered", hostname, ip));
                 },
                 () -> {
                     ClusterNode newNode = new ClusterNode();
@@ -102,10 +102,10 @@ public class ClusterHeartbeatService implements HeartbeatClusterService {
                     ClusterNode saved = clusterNodeRepository.save(newNode);
                     assignNodesTask(saved);
                     log.info("Cluster node registered: hostname={}", hostname);
-                    auditService.log(new AuditLogEntry(
+                    auditService.log(AuditLogEntry.ofMessage(
                             SYSTEM_USER, OperationType.CREATE, AuditSection.CLUSTER,
                             saved.getId().toString(), CLUSTER_NODE,
-                            "Node registered: hostname=" + hostname + ", ip=" + ip));
+                            "audit.cluster.node.registered", hostname, ip));
                 }
         );
     }
@@ -153,10 +153,10 @@ public class ClusterHeartbeatService implements HeartbeatClusterService {
             clusterNodeRepository.save(node);
             deadHostnames.add(node.getHostname());
             log.warn("Cluster node marked as DEAD: hostname={}, id={}", node.getHostname(), node.getId());
-            auditService.log(new AuditLogEntry(
+            auditService.log(AuditLogEntry.ofMessage(
                     SYSTEM_USER, OperationType.UPDATE, AuditSection.CLUSTER,
                     node.getId().toString(), CLUSTER_NODE,
-                    "Node marked as INACTIVE: hostname=" + node.getHostname()));
+                    "audit.cluster.node.inactive", node.getHostname()));
         }
         return deadHostnames;
     }

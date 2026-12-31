@@ -53,19 +53,10 @@ public class AuditAspect {
             String entityId = contextEntityId != null
                     ? contextEntityId
                     : extractEntityId(result, joinPoint.getArgs());
+            AuditDetailContext.Message contextMessage = AuditDetailContext.consumeMessage();
             String contextDetail = AuditDetailContext.consume();
-            String detail = contextDetail != null
-                    ? contextDetail
-                    : buildDetail(auditable.operationType(), joinPoint.getArgs());
-
-            AuditLogEntry entry = new AuditLogEntry(
-                    username,
-                    auditable.operationType(),
-                    auditable.section(),
-                    entityId,
-                    auditable.entityName(),
-                    detail
-            );
+            AuditLogEntry entry = buildEntry(username, auditable, entityId, contextMessage, contextDetail,
+                    joinPoint.getArgs());
 
             auditService.log(entry);
         } catch (Exception e) {
@@ -161,17 +152,25 @@ public class AuditAspect {
     }
 
     /**
-     * Builds a detail string for the audit entry based on the operation type.
-     * For DELETE operations, includes the entity ID from arguments.
-     *
-     * @param operationType the type of operation
-     * @param args          the method arguments
-     * @return a detail string, or null if no meaningful detail can be constructed
+     * Builds the audit entry. The detail comes, in this order, from the localized message set by
+     * the audited method, from its free-text detail, or from the operation type (for DELETE, the
+     * id of the deleted entity taken from the arguments).
      */
-    private String buildDetail(OperationType operationType, Object[] args) {
-        if (operationType == OperationType.DELETE && args != null && args.length > 0) {
-            return "Deleted entity with id: " + args[0];
+    private AuditLogEntry buildEntry(String username, Auditable auditable, String entityId,
+            AuditDetailContext.Message contextMessage, String contextDetail, Object[] args) {
+        if (contextMessage != null) {
+            return new AuditLogEntry(username, auditable.operationType(), auditable.section(), entityId,
+                    auditable.entityName(), null, contextMessage.key(), contextMessage.args());
         }
-        return null;
+        if (contextDetail != null) {
+            return new AuditLogEntry(username, auditable.operationType(), auditable.section(), entityId,
+                    auditable.entityName(), contextDetail);
+        }
+        if (auditable.operationType() == OperationType.DELETE && args != null && args.length > 0) {
+            return AuditLogEntry.ofMessage(username, auditable.operationType(), auditable.section(), entityId,
+                    auditable.entityName(), "audit.entity.deleted", args[0]);
+        }
+        return new AuditLogEntry(username, auditable.operationType(), auditable.section(), entityId,
+                auditable.entityName(), null);
     }
 }

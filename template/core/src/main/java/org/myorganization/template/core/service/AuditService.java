@@ -1,11 +1,14 @@
 package org.myorganization.template.core.service;
 
 import org.myorganization.template.core.helper.csv.CsvColumn;
+import org.myorganization.template.core.helper.csv.CsvContext;
 import java.util.List;
+import java.util.Locale;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 
+import org.myorganization.template.core.audit.AuditMessages;
 import org.myorganization.template.core.helper.LikePatterns;
 import org.myorganization.template.core.repository.AuditLogRepository;
 import org.myorganization.template.domain.criteria.AuditCriteria;
@@ -13,11 +16,13 @@ import org.myorganization.template.domain.dto.AuditLogDTO;
 import org.myorganization.template.domain.dto.AuditLogEntry;
 import org.myorganization.template.domain.entity.AuditLog;
 import org.myorganization.template.domain.entity.AuditLog_;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Service for managing audit log entries (read-only from API).
@@ -34,6 +39,9 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Transactional
 public class AuditService extends AbstractCriteriaService<AuditLog, AuditLogDTO, AuditCriteria> {
+
+    /** Serializes the message arguments of a detail as a JSON array of strings. */
+    private static final JsonMapper ARGS_MAPPER = JsonMapper.builder().build();
 
     private final AuditLogRepository auditLogRepository;
     private final ParameterService parameterService;
@@ -64,8 +72,51 @@ public class AuditService extends AbstractCriteriaService<AuditLog, AuditLogDTO,
         auditLog.setEntityId(entry.entityId());
         auditLog.setEntityName(entry.entityName());
         auditLog.setDetail(entry.detail());
+        if (entry.detailKey() != null) {
+            auditLog.setDetailKey(entry.detailKey());
+            auditLog.setDetailArgs(ARGS_MAPPER.writeValueAsString(entry.detailArgs()));
+        }
 
         auditLogRepository.save(auditLog);
+    }
+
+    /**
+     * Exports the audit log as CSV. The detail messages are written in the export language
+     * ({@code ctx.locale()}), which may differ from the language of the request.
+     */
+    @Override
+    public byte[] exportCsv(AuditCriteria criteria, CsvContext ctx) {
+        Locale previous = LocaleContextHolder.getLocale();
+        LocaleContextHolder.setLocale(ctx.locale());
+        try {
+            return super.exportCsv(criteria, ctx);
+        } finally {
+            LocaleContextHolder.setLocale(previous);
+        }
+    }
+
+    /**
+     * Returns the detail text in the language of the current request. Localized details are
+     * resolved from their key; rows written before localization keep their stored free text.
+     */
+    private String resolveDetail(AuditLog entity) {
+        if (entity.getDetailKey() == null) {
+            return entity.getDetail();
+        }
+        return AuditMessages.resolve(entity.getDetailKey(), readArgs(entity.getDetailArgs()),
+                LocaleContextHolder.getLocale());
+    }
+
+    private static List<String> readArgs(String json) {
+        if (json == null || json.isBlank()) {
+            return List.of();
+        }
+        try {
+            return List.of(ARGS_MAPPER.readValue(json, String[].class));
+        } catch (RuntimeException e) {
+            log.warn("Unreadable audit detail arguments: {}", e.getMessage());
+            return List.of();
+        }
     }
 
     /**
@@ -151,7 +202,7 @@ public class AuditService extends AbstractCriteriaService<AuditLog, AuditLogDTO,
                 entity.getSection(),
                 entity.getEntityId(),
                 entity.getEntityName(),
-                entity.getDetail()
+                resolveDetail(entity)
         );
     }
 }

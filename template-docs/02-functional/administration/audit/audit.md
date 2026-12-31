@@ -21,7 +21,7 @@ Identificadores locales de este documento: `RF-AUD-*` (requisitos funcionales) y
 
 **Criterios de aceptación:**
 
-- AC1.1: El listado muestra fecha/hora, usuario, operación, sección, entidad, identificador de entidad y detalle.
+- AC1.1: El listado muestra fecha/hora, usuario, operación, sección y detalle; la columna de detalle ocupa todo el espacio restante. La entidad y su identificador se consultan en el detalle de la entrada y en el CSV.
 - AC1.2: Las columnas fecha/hora, usuario, operación, sección y entidad permiten ordenación ascendente o descendente.
 - AC1.3: La paginación permite navegar entre páginas y elegir 5, 10, 20 o 50 registros por página.
 
@@ -78,6 +78,7 @@ Identificadores locales de este documento: `RF-AUD-*` (requisitos funcionales) y
 - **RNF-AUD-4 (Aislamiento):** un error al registrar una auditoría se registra técnicamente, pero no revierte la operación de negocio ya completada.
 - **RNF-AUD-5 (Idioma):** los textos de pantalla son traducibles mediante el grupo i18n `audit.*`.
 - **RNF-AUD-6 (Feedback):** las consultas, exportaciones y sus errores muestran notificaciones de progreso, éxito o error.
+- **RNF-AUD-7 (Idioma del detalle):** el detalle de cada entrada se guarda como clave de mensaje y argumentos, no como texto. Se muestra, en pantalla y en el CSV, en el idioma del usuario (cabecera `Accept-Language`, o parámetro `lang` en la exportación) y, si no hay traducción, en inglés. Las entradas anteriores conservan su texto original. Los textos están en `audit/messages*.properties` del módulo `core`; las claves son un contrato estable y no se renombran ni se eliminan.
 
 ---
 
@@ -120,8 +121,8 @@ La estructura visual base se define en [layout.md](../../../03-technical/fronten
 +--------------------------------------------------------------------------------+
 | [Detalle]                                         [Exportar CSV]               |
 +--------------------------------------------------------------------------------+
-| Fecha/Hora | Usuario | Operación | Sección | Entidad | ID | Detalle            |
-|------------|---------|-----------|---------|---------|----|--------------------|
+| Fecha/Hora | Usuario | Operación | Sección | Detalle            |
+|------------|---------|-----------|---------|--------------------------------------|
 | ...                                                                            |
 +--------------------------------------------------------------------------------+
 | < 1 2 3 > | Registros por página: 5 / 10 / 20 / 50                            |
@@ -358,6 +359,8 @@ No hay endpoints `POST`, `PUT`, `PATCH` ni `DELETE` para registros de auditoría
 3. El aspecto crea un `AuditLogEntry` con tipo de operación, sección, entidad, identificador y detalle disponible.
 4. `AuditService.log()` establece la marca temporal UTC y persiste el registro.
 5. Si el registro de auditoría falla, el aspecto registra el error técnico y no lo propaga a la operación de negocio.
+
+Los detalles con texto traducible se guardan como clave (`detail_key`) y argumentos (`detail_args`, array JSON de textos); `AuditService` resuelve el texto al leer, en el idioma de la petición. En los registros de la aplicación (logs) el mismo mensaje se escribe siempre en inglés, nunca como clave. `AuditLogEntry.ofMessage(...)` y `AuditDetailContext.setMessage(...)` son los puntos de entrada; el detalle de texto libre queda para datos sin traducción.
 
 La consulta de la pantalla utiliza el mismo servicio de dominio para filtrar y paginar, pero no interviene en la creación de registros ni permite su mutación.
 

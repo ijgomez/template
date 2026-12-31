@@ -1,5 +1,7 @@
 package org.myorganization.template.core.service.jmx;
 
+import java.util.Locale;
+import org.myorganization.template.core.audit.AuditMessages;
 import java.util.List;
 import java.util.Set;
 
@@ -68,7 +70,7 @@ class JmxViewerServiceTest {
 
         // when / then
         assertThatThrownBy(() -> service.getMBean(NAME, USER)).isInstanceOf(EntityNotFoundException.class);
-        assertThat(lastAudit().detail()).isEqualTo("[GET_MBEAN][NOT_FOUND] " + NAME);
+        assertThat(text(lastAudit())).isEqualTo("[GET_MBEAN][NOT_FOUND] " + NAME);
     }
 
     @Test
@@ -80,7 +82,7 @@ class JmxViewerServiceTest {
 
         // when / then
         assertThatThrownBy(() -> service.getMBean(NAME, USER)).isInstanceOf(EntityNotFoundException.class);
-        assertThat(lastAudit().detail()).contains("NOT_FOUND").contains(NAME);
+        assertThat(text(lastAudit())).contains("NOT_FOUND").contains(NAME);
     }
 
     @Test
@@ -88,14 +90,14 @@ class JmxViewerServiceTest {
         // when / then
         assertThatThrownBy(() -> service.getMBean("not a valid name", USER))
                 .isInstanceOf(ValidationException.class);
-        assertThat(lastAudit().detail()).contains("INVALID").contains("not a valid name");
+        assertThat(text(lastAudit())).contains("INVALID").contains("not a valid name");
     }
 
     @Test
     void should_throwValidation_when_nameIsAPattern() {
         // when / then
         assertThatThrownBy(() -> service.getMBean("test.jmx:*", USER)).isInstanceOf(ValidationException.class);
-        assertThat(lastAudit().detail()).contains("INVALID");
+        assertThat(text(lastAudit())).contains("INVALID");
     }
 
     @Test
@@ -138,7 +140,7 @@ class JmxViewerServiceTest {
         assertThat(entry.operationType()).isEqualTo(OperationType.EXECUTE);
         assertThat(entry.section()).isEqualTo(AuditSection.SYSTEM);
         assertThat(entry.entityName()).isEqualTo(JmxViewerService.ENTITY_NAME);
-        assertThat(entry.detail()).isEqualTo("[GET_MBEAN][SUCCESS] " + NAME);
+        assertThat(text(entry)).isEqualTo("[GET_MBEAN][SUCCESS] " + NAME);
     }
 
     @Test
@@ -165,7 +167,7 @@ class JmxViewerServiceTest {
 
         // when / then
         assertThatThrownBy(() -> service.getMBean(NAME, USER)).isInstanceOf(IllegalStateException.class);
-        assertThat(lastAudit().detail()).isEqualTo("[GET_MBEAN][FAILED] " + NAME);
+        assertThat(text(lastAudit())).isEqualTo("[GET_MBEAN][FAILED] " + NAME);
     }
 
     @Test
@@ -196,7 +198,7 @@ class JmxViewerServiceTest {
         final AuditLogEntry entry = lastAudit();
         assertThat(entry.username()).isEqualTo(USER);
         assertThat(entry.entityName()).isEqualTo(JmxViewerService.ENTITY_NAME);
-        assertThat(entry.detail()).isEqualTo("[LIST_DOMAINS]");
+        assertThat(text(entry)).isEqualTo("[LIST_DOMAINS]");
     }
 
     @Test
@@ -211,7 +213,7 @@ class JmxViewerServiceTest {
         assertThat(result).hasSize(1);
         final AuditLogEntry entry = lastAudit();
         assertThat(entry.username()).isEqualTo(USER);
-        assertThat(entry.detail()).startsWith("[LIST_MBEANS]");
+        assertThat(text(entry)).startsWith("[LIST_MBEANS]");
     }
 
     private void stubSample() throws Exception {
@@ -234,5 +236,10 @@ class JmxViewerServiceTest {
         final ArgumentCaptor<AuditLogEntry> captor = ArgumentCaptor.forClass(AuditLogEntry.class);
         verify(auditService, org.mockito.Mockito.atLeastOnce()).log(captor.capture());
         return captor.getValue();
+    }
+
+    /** English text of the detail message of an audit entry. */
+    private static String text(AuditLogEntry entry) {
+        return AuditMessages.resolve(entry.detailKey(), entry.detailArgs(), Locale.ENGLISH);
     }
 }

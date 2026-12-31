@@ -124,7 +124,9 @@ class ReportDefinitionServiceTest {
         assertThat(saved.getValue().getReport()).isSameAs(report);
         assertThat(saved.getValue().getSchemaVersion()).isEqualTo(1);
         assertThat(saved.getValue().getDefinition()).isEqualTo(JSON);
-        assertThat(AuditDetailContext.consume()).contains("created").contains("sha256=").doesNotContain(JSON);
+        AuditDetailContext.Message message = AuditDetailContext.consumeMessage();
+        assertThat(message.key()).isEqualTo("audit.report.definition.created");
+        assertThat(message.args()).hasSize(2).doesNotContain(JSON);
     }
 
     @Test
@@ -141,7 +143,7 @@ class ReportDefinitionServiceTest {
         // then
         verify(definitionRepository).save(existing);
         assertThat(existing.getDefinition()).isEqualTo(JSON);
-        assertThat(AuditDetailContext.consume()).contains("updated");
+        assertThat(AuditDetailContext.consumeMessage().key()).isEqualTo("audit.report.definition.updated");
     }
 
     @Test
@@ -156,7 +158,9 @@ class ReportDefinitionServiceTest {
         assertThat(result.errors()).containsExactly("bad", "worse");
         assertThat(result.definition()).isNull();
         verify(definitionRepository, never()).save(any());
-        assertThat(AuditDetailContext.consume()).contains("rejected").contains("errors=2").doesNotContain(JSON);
+        AuditDetailContext.Message message = AuditDetailContext.consumeMessage();
+        assertThat(message.key()).isEqualTo("audit.report.definition.rejected");
+        assertThat(message.args()).endsWith("2").doesNotContain(JSON);
     }
 
     @Test

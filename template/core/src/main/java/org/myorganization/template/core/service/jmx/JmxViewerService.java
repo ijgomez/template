@@ -77,7 +77,7 @@ public class JmxViewerService {
         }
         List<JmxDomainDTO> result = new ArrayList<>(counts.size());
         counts.forEach((name, count) -> result.add(new JmxDomainDTO(name, count)));
-        audit(username, "[LIST_DOMAINS]");
+        audit(username, "audit.jmx.listDomains");
         return result;
     }
 
@@ -105,7 +105,7 @@ public class JmxViewerService {
         }
         result.sort(Comparator.comparing(JmxMBeanSummaryDTO::objectName));
         String shownSearch = search == null ? "" : search.substring(0, Math.min(search.length(), MAX_SEARCH_AUDIT_LENGTH));
-        audit(username, "[LIST_MBEANS] domain=" + (domain == null ? "" : domain) + " search=" + shownSearch);
+        audit(username, "audit.jmx.listMBeans", domain, shownSearch);
         return result;
     }
 
@@ -190,13 +190,13 @@ public class JmxViewerService {
     }
 
     private void auditGet(String username, String outcome, String objectName) {
-        audit(username, "[GET_MBEAN][" + outcome + "] " + objectName);
+        audit(username, "audit.jmx.getMBean", outcome, objectName);
     }
 
-    private void audit(String username, String detail) {
+    private void audit(String username, String messageKey, Object... messageArgs) {
         try {
-            auditService.log(new AuditLogEntry(username, OperationType.EXECUTE, AuditSection.SYSTEM,
-                    null, ENTITY_NAME, detail));
+            auditService.log(AuditLogEntry.ofMessage(username, OperationType.EXECUTE, AuditSection.SYSTEM,
+                    null, ENTITY_NAME, messageKey, messageArgs));
         } catch (RuntimeException e) {
             log.error("Could not write JMX viewer audit entry", e);
         }

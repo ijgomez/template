@@ -99,9 +99,8 @@ public class ClusterJobService {
 
         ClusterJob saved = clusterJobRepository.save(job);
 
-        publishAudit(nodeId, taskId,
-                "Assigned task " + taskId + " to node " + nodeId
-                        + " (priority=" + saved.getPriority() + ", enabled=" + saved.getEnabled() + ")");
+        publishAudit(nodeId, taskId, "audit.cluster.job.assigned",
+                taskId, nodeId, saved.getPriority(), saved.getEnabled());
 
         return toDTO(saved);
     }
@@ -139,9 +138,8 @@ public class ClusterJobService {
 
         ClusterJob saved = clusterJobRepository.save(job);
 
-        publishAudit(nodeId, taskId,
-                "Updated job " + nodeId + ":" + taskId
-                        + " (priority=" + saved.getPriority() + ", enabled=" + saved.getEnabled() + ")");
+        publishAudit(nodeId, taskId, "audit.cluster.job.updated",
+                nodeId, taskId, saved.getPriority(), saved.getEnabled());
 
         return toDTO(saved);
     }
@@ -162,7 +160,7 @@ public class ClusterJobService {
 
         clusterJobRepository.delete(job);
 
-        publishAudit(nodeId, taskId, "Deleted job " + nodeId + ":" + taskId);
+        publishAudit(nodeId, taskId, "audit.cluster.job.deleted", nodeId, taskId);
     }
 
     // =====================================================================
@@ -189,9 +187,9 @@ public class ClusterJobService {
         }
     }
 
-    private void publishAudit(Long nodeId, Long taskId, String detail) {
+    private void publishAudit(Long nodeId, Long taskId, String messageKey, Object... messageArgs) {
         AuditDetailContext.setEntityId(nodeId + ":" + taskId);
-        AuditDetailContext.set(detail);
+        AuditDetailContext.setMessage(messageKey, messageArgs);
     }
 
     private ClusterJobDTO toDTO(ClusterJob job) {

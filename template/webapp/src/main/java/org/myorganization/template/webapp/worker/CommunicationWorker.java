@@ -20,7 +20,7 @@ public class CommunicationWorker extends AbstractClusterWorker {
     static final String TASK_NAME = "COMMUNICATIONS";
 
     public CommunicationWorker(ClusterWorkerPortsService ports) {
-        super(ports, ports);
+        super(ports, ports, ports);
     }
 
     @Override

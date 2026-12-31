@@ -56,6 +56,18 @@ public class AuditLog {
     @Column(name = "detail", columnDefinition = "text", updatable = false)
     private String detail;
 
+    /**
+     * Key of the localized detail message. When present, the text is resolved at read time from
+     * this key and {@link #detailArgs}; {@link #detail} is then null. Keys are a stable contract:
+     * never rename or remove one, because stored rows reference it.
+     */
+    @Column(name = "detail_key", length = 100, updatable = false)
+    private String detailKey;
+
+    /** Arguments of the detail message, as a JSON array of strings. */
+    @Column(name = "detail_args", columnDefinition = "text", updatable = false)
+    private String detailArgs;
+
     @PrePersist
     protected void onCreate() {
         if (this.timestamp == null) {

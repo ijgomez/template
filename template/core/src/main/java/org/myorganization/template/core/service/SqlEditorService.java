@@ -95,8 +95,8 @@ public class SqlEditorService {
             log.error("Could not save SQL editor history entry", e);
         }
         try {
-            auditService.log(new AuditLogEntry(username, OperationType.EXECUTE, AuditSection.SYSTEM,
-                    entityId, ENTITY_NAME, "[" + status + "] " + sql));
+            auditService.log(AuditLogEntry.ofMessage(username, OperationType.EXECUTE, AuditSection.SYSTEM,
+                    entityId, ENTITY_NAME, "audit.sqlEditor.execution", status, sql));
         } catch (RuntimeException e) {
             log.error("Could not write SQL editor audit entry", e);
         }

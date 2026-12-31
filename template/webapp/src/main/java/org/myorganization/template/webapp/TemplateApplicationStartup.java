@@ -112,10 +112,10 @@ public class TemplateApplicationStartup {
         ClusterNode node = clusterNodeRepository.findByHostname(hostname).orElse(null);
         String entityId = node != null ? node.getId().toString() : null;
 
-        auditService.log(new AuditLogEntry(
+        auditService.log(AuditLogEntry.ofMessage(
                 "SYSTEM", OperationType.EXECUTE, AuditSection.CLUSTER,
                 entityId, "ClusterNode",
-                "Application started: hostname=" + hostname));
+                "audit.cluster.app.started", hostname));
     }
 
     private String getHostname() {

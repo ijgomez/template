@@ -123,7 +123,7 @@ class AuditServiceImmutabilityPropertyTest {
 
     /**
      * Property: For any valid AuditLogEntry persisted via log(), the service API
-     * only provides read operations (findByCriteria, countByCriteria) and append (log).
+     * only provides read operations (findByCriteria, countByCriteria, exportCsv) and append (log).
      * No returned DTO or method allows altering the persisted record.
      *
      * <p>Verifies the service's public method set is strictly limited to
@@ -135,7 +135,7 @@ class AuditServiceImmutabilityPropertyTest {
 
         // Allowed public method names (read + append-only)
         Set<String> allowedMethods = Set.of(
-                "findByCriteria", "countByCriteria", "log"
+                "findByCriteria", "countByCriteria", "exportCsv", "log"
         );
 
         // Get all public methods declared in AuditService (excluding inherited Object methods)

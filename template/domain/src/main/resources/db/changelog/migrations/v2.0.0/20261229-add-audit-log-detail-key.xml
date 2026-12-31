@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="20261229-add-audit-log-detail-key" author="template" labels="v2.0.0">
+        <comment>
+            Adds detail_key and detail_args to the audit log. The detail text is no longer stored
+            in a fixed language: the key identifies the message and detail_args holds its
+            arguments as a JSON array of strings; the text is resolved when the log is read, in
+            the language of the user. Rows written before this change keep their free text in
+            detail and have a null detail_key.
+        </comment>
+        <addColumn schemaName="${schemaName}" tableName="audit_log">
+            <column name="detail_key" type="VARCHAR(100)"/>
+            <column name="detail_args" type="TEXT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn schemaName="${schemaName}" tableName="audit_log" columnName="detail_args"/>
+            <dropColumn schemaName="${schemaName}" tableName="audit_log" columnName="detail_key"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

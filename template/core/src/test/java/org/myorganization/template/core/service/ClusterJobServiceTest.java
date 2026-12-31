@@ -351,7 +351,7 @@ class ClusterJobServiceTest {
 
     private void assertAudit(String entityId) {
         assertThat(AuditDetailContext.consumeEntityId()).isEqualTo(entityId);
-        assertThat(AuditDetailContext.consume()).isNotBlank();
+        assertThat(AuditDetailContext.consumeMessage()).isNotNull();
     }
 
     private ClusterNode node(Long id) {

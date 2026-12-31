@@ -228,7 +228,8 @@ class SqlEditorServiceIT {
         assertThat(history(USER_A)).hasSize(1);
         assertThat(history(USER_A).get(0).status()).isEqualTo(SqlExecutionStatus.REJECTED);
         assertThat(editorAudit(USER_A)).hasSize(1);
-        assertThat(editorAudit(USER_A).get(0).getDetail()).startsWith("[REJECTED]");
+        assertThat(editorAudit(USER_A).get(0).getDetailKey()).isEqualTo("audit.sqlEditor.execution");
+        assertThat(editorAudit(USER_A).get(0).getDetailArgs()).startsWith("[\"REJECTED\"");
     }
 
     @Test
@@ -241,7 +242,8 @@ class SqlEditorServiceIT {
         AuditLog entry = audit.get(0);
         assertThat(entry.getOperationType()).isEqualTo(OperationType.EXECUTE);
         assertThat(entry.getSection()).isEqualTo(AuditSection.SYSTEM);
-        assertThat(entry.getDetail()).isEqualTo("[SUCCESS] " + sql);
+        assertThat(entry.getDetailKey()).isEqualTo("audit.sqlEditor.execution");
+        assertThat(entry.getDetailArgs()).isEqualTo("[\"SUCCESS\",\"" + sql + "\"]");
         List<SqlHistoryDTO> entries = history(USER_A);
         assertThat(entries).hasSize(1);
         assertThat(entries.get(0).status()).isEqualTo(SqlExecutionStatus.SUCCESS);
@@ -259,7 +261,8 @@ class SqlEditorServiceIT {
         assertThat(history(USER_A)).hasSize(1);
         assertThat(history(USER_A).get(0).status()).isEqualTo(SqlExecutionStatus.FAILED);
         assertThat(editorAudit(USER_A)).hasSize(1);
-        assertThat(editorAudit(USER_A).get(0).getDetail()).startsWith("[FAILED]");
+        assertThat(editorAudit(USER_A).get(0).getDetailKey()).isEqualTo("audit.sqlEditor.execution");
+        assertThat(editorAudit(USER_A).get(0).getDetailArgs()).startsWith("[\"FAILED\"");
     }
 
     @Test

@@ -85,11 +85,10 @@ export class AuditListComponent implements OnInit {
   // Column definitions for tp-data-table
   readonly columns: ColumnDef[] = [
     { key: 'timestamp', header: 'audit.fields.timestamp', sortable: true, resizable: true, reorderable: true, width: '152px', cssClass: 'text-nowrap' },
-    { key: 'username', header: 'audit.fields.username', sortable: true, resizable: true, reorderable: true },
-    { key: 'operationType', header: 'audit.fields.operationType', sortable: true, resizable: true, reorderable: true },
-    { key: 'section', header: 'audit.fields.section', sortable: true, resizable: true, reorderable: true },
-    { key: 'entityName', header: 'audit.fields.entityName', sortable: true, resizable: true, reorderable: true },
-    { key: 'entityId', header: 'audit.fields.entityId' },
+    { key: 'username', header: 'audit.fields.username', sortable: true, resizable: true, reorderable: true, width: '140px' },
+    { key: 'operationType', header: 'audit.fields.operationType', sortable: true, resizable: true, reorderable: true, width: '120px' },
+    { key: 'section', header: 'audit.fields.section', sortable: true, resizable: true, reorderable: true, width: '120px' },
+    // No width: the fixed-layout table gives the remaining space to the detail column.
     { key: 'detail', header: 'audit.fields.detail' },
   ];
 
