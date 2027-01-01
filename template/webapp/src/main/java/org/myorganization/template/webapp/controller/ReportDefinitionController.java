@@ -1,8 +1,6 @@
 package org.myorganization.template.webapp.controller;
 
 import org.myorganization.template.domain.dto.ReportDefinitionDTO;
-import org.myorganization.template.domain.dto.ReportDefinitionSaveResult;
-import org.myorganization.template.domain.dto.ReportDefinitionTestResult;
 import org.myorganization.template.webapp.dto.ReportDefinitionTestRequest;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

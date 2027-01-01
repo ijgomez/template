@@ -129,6 +129,7 @@ class ReportQueryExecutorTest {
     // ---------------------------------------------------------------- sort whitelist (Property 3)
 
     @Test
+    @SuppressWarnings("unchecked")
     void should_throwValidationException_withoutExecuting_when_sortFieldIsUnknown() {
         // given
         PageRequest page = PageRequest.of(0, 10, Sort.by("password"));
@@ -141,6 +142,7 @@ class ReportQueryExecutorTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void should_throwValidationException_when_sortFieldIsNotSortable() {
         PageRequest page = PageRequest.of(0, 10, Sort.by("created_at"));
 
@@ -150,6 +152,7 @@ class ReportQueryExecutorTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void should_rejectSortInjection_and_notExecute() {
         PageRequest page = PageRequest.of(0, 10, Sort.by("login\"; DROP TABLE users; --"));
 
@@ -200,7 +203,6 @@ class ReportQueryExecutorTest {
     // ---------------------------------------------------------------- COUNT and pagination
 
     @Test
-    @SuppressWarnings("unchecked")
     void should_runCountOverTheQuery_and_computeTotals() {
         // given
         givenCount(25L);
@@ -298,6 +300,7 @@ class ReportQueryExecutorTest {
     // ---------------------------------------------------------------- defense in depth
 
     @Test
+    @SuppressWarnings("unchecked")
     void should_rejectNonSelectQuery_without_executing() {
         ReportDefinitionDocument bad = definition("DELETE FROM template.users", column("login", true));
 
@@ -340,7 +343,6 @@ class ReportQueryExecutorTest {
     // ---------------------------------------------------------------- export limit
 
     @Test
-    @SuppressWarnings("unchecked")
     void should_failExport_when_rowsExceedLimit() {
         // given
         properties.setMaxExportRows(2);
@@ -373,6 +375,7 @@ class ReportQueryExecutorTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void should_rejectUnknownSort_inExport_withoutExecuting() {
         assertThatThrownBy(() -> executor.executeForExport(definition(), Map.of("name", "x"), Sort.by("nope")))
                 .isInstanceOf(ValidationException.class);

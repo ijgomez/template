@@ -183,6 +183,7 @@ class ReportServiceDefinitionTest {
 
         // then
         assertThat(actual).isSameAs(expected);
+        @SuppressWarnings("unchecked")
         ArgumentCaptor<Map<String, Object>> params = ArgumentCaptor.forClass(Map.class);
         verify(executor).execute(any(ReportDefinitionDocument.class), params.capture(), any(Pageable.class));
         assertThat(params.getValue()).containsEntry("from", java.time.LocalDate.of(2026, 1, 31))
