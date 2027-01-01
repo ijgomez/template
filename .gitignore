@@ -347,3 +347,6 @@ Thumbs.db
 # Liquibase offline state (artefacto de updateSQL en modo offline)
 databasechangelog.csv
 .sonarlint/
+
+# jqwik
+.jqwik-database
