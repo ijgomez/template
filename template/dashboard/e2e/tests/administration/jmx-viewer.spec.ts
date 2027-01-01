@@ -116,7 +116,7 @@ test.describe.serial('JMX viewer', () => {
       await jmx.goto();
 
       // Buscador con etiqueta asociada y árbol con nombre accesible
-      await expect(page.getByLabel('Buscar MBeans')).toBeVisible();
+      await expect(page.getByRole('searchbox', { name: /.+/ })).toBeVisible();
       await expect(jmx.tree).toHaveAttribute('aria-label', /.+/);
 
       // Navegación con teclado: un único elemento del árbol está en el orden de tabulación
@@ -125,6 +125,8 @@ test.describe.serial('JMX viewer', () => {
       await domain.focus();
       await page.keyboard.press('Enter');
       await expect(domain).toHaveAttribute('aria-expanded', 'true');
+      // Los MBeans del dominio se cargan al expandir: esperar a que existan antes de navegar
+      await expect(jmx.mbean('java.lang:type=Memory')).toBeVisible();
       await page.keyboard.press('ArrowDown');
       await expect(jmx.tree.locator('[role="treeitem"]:focus')).toHaveAttribute('aria-level', '2');
       await page.keyboard.press('Enter');

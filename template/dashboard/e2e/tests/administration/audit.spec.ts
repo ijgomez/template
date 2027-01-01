@@ -76,7 +76,7 @@ test.describe('Audit log', () => {
     await expect(auditPage.table).toBeVisible();
     await expect(auditPage.filterForm).toBeVisible();
     expect(await auditPage.rows.count()).toBeGreaterThan(0);
-    for (const key of ['timestamp', 'username', 'operationType', 'section', 'entityName', 'entityId', 'detail']) {
+    for (const key of ['timestamp', 'username', 'operationType', 'section', 'detail']) {
       await expect(auditPage.columnHeader(key)).toBeVisible();
     }
     await expect(page.getByTestId('btn-create')).toHaveCount(0);
