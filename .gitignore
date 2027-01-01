@@ -340,6 +340,10 @@ Thumbs.db
 .serena/logs/**/*.log
 .playwright-mcp/*.log
 .playwright-mcp/*.yml
+.env
+.env.*
+!.env.example
 
 # Liquibase offline state (artefacto de updateSQL en modo offline)
 databasechangelog.csv
+.sonarlint/
