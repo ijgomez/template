@@ -31,7 +31,7 @@ public class JmxViewerConfig {
      * @return the platform MBean server
      */
     @Bean
-    public MBeanServer jmxViewerMBeanServer() {
+    public MBeanServer mbeanServer() {
         return ManagementFactory.getPlatformMBeanServer();
     }
 }

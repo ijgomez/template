@@ -45,8 +45,7 @@ public class ReportProperties {
     private String csvSeparator = ",";
 
     /** Read-only datasources by name. */
-    @Valid
-    private Map<String, DataSource> datasources = new LinkedHashMap<>();
+    private Map<String, @Valid DataSource> datasources = new LinkedHashMap<>();
 
     /** Connection settings of a report datasource. The password is excluded from {@code toString}. */
     @Getter

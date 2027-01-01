@@ -10,6 +10,11 @@ spring:
   main:
     # Sin banner de Spring Boot en el log de WildFly
     banner-mode: off
+  jmx:
+    # El MBeanServer de WildFly se comparte entre todos los WAR desplegados.
+    # Dominio propio para que los MBeans de Spring no choquen con los de otras
+    # aplicaciones Spring del mismo servidor.
+    default-domain: ${spring.application.name}
   datasource:
     # DataSource gestionado por WildFly (standalone.xml). Sustituye a url/username/password.
     jndi-name: java:jboss/datasources/TemplateDS
