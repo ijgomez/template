@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -153,8 +154,10 @@ class ReportReadOnlyDatasourceIntegrationTest {
 
     @Test
     void update_throughReportDatasource_isRejectedAndDataIsUnchanged() {
-        assertThatThrownBy(() -> registry.getTemplate(ReportDataSourceRegistry.DEFAULT)
-                .update("UPDATE template.report_ro_sample SET amount = 0", Map.of()))
+        NamedParameterJdbcTemplate template = registry.getTemplate(ReportDataSourceRegistry.DEFAULT);
+        Map<String, Object> noParams = Map.of();
+
+        assertThatThrownBy(() -> template.update("UPDATE template.report_ro_sample SET amount = 0", noParams))
                 .isInstanceOf(DataAccessException.class);
 
         Integer zeroes = registry.getTemplate(ReportDataSourceRegistry.DEFAULT).queryForObject(

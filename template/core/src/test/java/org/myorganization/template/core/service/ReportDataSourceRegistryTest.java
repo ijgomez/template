@@ -54,16 +54,22 @@ class ReportDataSourceRegistryTest {
 
     @Test
     void should_failToStart_whenDefaultIsMissing_outsideLocalAndTest() {
-        assertThatThrownBy(() -> new ReportDataSourceRegistry(new ReportProperties(),
-                mainDataSource(mock(DataSource.class)), profile("pro")))
+        ReportProperties properties = new ReportProperties();
+        ObjectProvider<DataSource> main = mainDataSource(mock(DataSource.class));
+        MockEnvironment env = profile("pro");
+
+        assertThatThrownBy(() -> new ReportDataSourceRegistry(properties, main, env))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("default");
     }
 
     @Test
     void should_failToStart_whenNoMainDataSourceInLocal() {
-        assertThatThrownBy(() -> new ReportDataSourceRegistry(new ReportProperties(), mainDataSource(null),
-                profile("local")))
+        ReportProperties properties = new ReportProperties();
+        ObjectProvider<DataSource> main = mainDataSource(null);
+        MockEnvironment env = profile("local");
+
+        assertThatThrownBy(() -> new ReportDataSourceRegistry(properties, main, env))
                 .isInstanceOf(IllegalStateException.class);
     }
 
@@ -72,8 +78,10 @@ class ReportDataSourceRegistryTest {
         ReportProperties properties = new ReportProperties();
         properties.setStatementTimeout(Duration.ZERO);
 
-        assertThatThrownBy(() -> new ReportDataSourceRegistry(properties, mainDataSource(mock(DataSource.class)),
-                profile("local")))
+        ObjectProvider<DataSource> main = mainDataSource(mock(DataSource.class));
+        MockEnvironment env = profile("local");
+
+        assertThatThrownBy(() -> new ReportDataSourceRegistry(properties, main, env))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("statement-timeout");
     }
@@ -83,7 +91,10 @@ class ReportDataSourceRegistryTest {
         ReportProperties properties = new ReportProperties();
         properties.getDatasources().put("bad name;", config("jdbc:postgresql://localhost:1/db"));
 
-        assertThatThrownBy(() -> new ReportDataSourceRegistry(properties, mainDataSource(null), profile("local")))
+        ObjectProvider<DataSource> main = mainDataSource(null);
+        MockEnvironment env = profile("local");
+
+        assertThatThrownBy(() -> new ReportDataSourceRegistry(properties, main, env))
                 .isInstanceOf(IllegalStateException.class)
                 .satisfies(e -> assertThat(e.getMessage()).doesNotContain("pwd"));
     }
@@ -93,7 +104,10 @@ class ReportDataSourceRegistryTest {
         ReportProperties properties = new ReportProperties();
         properties.getDatasources().put("default", config(" "));
 
-        assertThatThrownBy(() -> new ReportDataSourceRegistry(properties, mainDataSource(null), profile("pro")))
+        ObjectProvider<DataSource> main = mainDataSource(null);
+        MockEnvironment env = profile("pro");
+
+        assertThatThrownBy(() -> new ReportDataSourceRegistry(properties, main, env))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("url");
     }

@@ -61,12 +61,12 @@ public class SqlEditorService {
         try {
             validated = prepare(sql);
         } catch (ValidationException e) {
-            record(username, sql, SqlExecutionStatus.REJECTED, elapsedMs(start));
+            recordExecution(username, sql, SqlExecutionStatus.REJECTED, elapsedMs(start));
             throw e;
         }
         SqlExecutionResponseDTO response = runner.run(validated);
         long duration = elapsedMs(start);
-        record(username, sql, response.status(), duration);
+        recordExecution(username, sql, response.status(), duration);
         return response;
     }
 
@@ -86,7 +86,7 @@ public class SqlEditorService {
         return result;
     }
 
-    private void record(String username, String sql, SqlExecutionStatus status, long durationMs) {
+    private void recordExecution(String username, String sql, SqlExecutionStatus status, long durationMs) {
         String entityId = null;
         try {
             SqlHistoryDTO entry = historyService.save(username, sql, status, durationMs);

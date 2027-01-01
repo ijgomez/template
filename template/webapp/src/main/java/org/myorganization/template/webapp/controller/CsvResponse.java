@@ -1,6 +1,7 @@
 package org.myorganization.template.webapp.controller;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -22,7 +23,7 @@ final class CsvResponse {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(TEXT_CSV_UTF8);
         headers.setContentDisposition(ContentDisposition.attachment()
-                .filename(baseName + "_" + LocalDate.now() + ".csv")
+                .filename(baseName + "_" + LocalDate.now(ZoneId.systemDefault()) + ".csv")
                 .build());
         return ResponseEntity.ok().headers(headers).body(content);
     }

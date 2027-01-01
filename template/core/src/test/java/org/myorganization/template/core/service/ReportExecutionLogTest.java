@@ -1,6 +1,7 @@
 package org.myorganization.template.core.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.util.HashMap;
 import java.util.List;
@@ -47,8 +48,8 @@ class ReportExecutionLogTest {
         Map<String, String> masked = ReportExecutionLog.maskParameters(params, defs);
 
         // then
-        assertThat(masked.get("name")).isEqualTo("a".repeat(ReportExecutionLog.MAX_TEXT_LENGTH) + "...");
-        assertThat(masked.get("amount")).isEqualTo(longText);
+        assertThat(masked).containsEntry("name", "a".repeat(ReportExecutionLog.MAX_TEXT_LENGTH) + "...")
+                .containsEntry("amount", longText);
     }
 
     @Test
@@ -76,7 +77,9 @@ class ReportExecutionLogTest {
     void should_notThrow_whenLoggingSuccessAndFailure() {
         long start = System.nanoTime();
 
-        ReportExecutionLog.log("EXECUTE", 1L, 2L, Map.of("a", "b"), List.of(), start, null);
-        ReportExecutionLog.log("EXPORT", 1L, 2L, null, null, start, new IllegalStateException("boom"));
+        assertThatCode(() -> {
+            ReportExecutionLog.log("EXECUTE", 1L, 2L, Map.of("a", "b"), List.of(), start, null);
+            ReportExecutionLog.log("EXPORT", 1L, 2L, null, null, start, new IllegalStateException("boom"));
+        }).doesNotThrowAnyException();
     }
 }

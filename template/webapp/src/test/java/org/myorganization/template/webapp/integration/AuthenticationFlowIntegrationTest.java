@@ -127,8 +127,8 @@ class AuthenticationFlowIntegrationTest {
 
                 // Refresh token should be in a Set-Cookie header, not in the body
                 refreshTokenCookie = result.getResponse().getCookie("refresh-token");
-                assert refreshTokenCookie != null : "refresh-token cookie should be set";
-                assert refreshTokenCookie.isHttpOnly() : "cookie should be HttpOnly";
+                assertThat(refreshTokenCookie).as("refresh-token cookie should be set").isNotNull();
+                assertThat(refreshTokenCookie.isHttpOnly()).as("cookie should be HttpOnly").isTrue();
         }
 
         @Test
@@ -160,7 +160,7 @@ class AuthenticationFlowIntegrationTest {
 
                 // A rotated cookie should be set
                 refreshTokenCookie = result.getResponse().getCookie("refresh-token");
-                assert refreshTokenCookie != null : "rotated refresh-token cookie should be set";
+                assertThat(refreshTokenCookie).as("rotated refresh-token cookie should be set").isNotNull();
         }
 
         @Test

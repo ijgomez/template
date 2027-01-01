@@ -22,6 +22,7 @@ import org.myorganization.template.domain.enums.ParameterType;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property-based test verifying API date format compliance.
@@ -36,7 +37,7 @@ import static org.mockito.Mockito.when;
  */
 class ApiDateFormatPropertyTest {
 
-    private final ParameterRepository parameterRepository = Mockito.mock(ParameterRepository.class);
+    private final ParameterRepository parameterRepository = mock(ParameterRepository.class);
     private final ParameterService parameterService = new ParameterService(parameterRepository);
 
     private final ObjectMapper objectMapper = createObjectMapper();

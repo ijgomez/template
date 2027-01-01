@@ -126,24 +126,36 @@ public class SqlQueryValidator implements ReportDefinitionCheck {
     private List<String> lexicalErrors(List<Token> tokens) {
         Set<String> errors = new LinkedHashSet<>();
         for (int i = 0; i < tokens.size(); i++) {
-            Token token = tokens.get(i);
             Token next = i + 1 < tokens.size() ? tokens.get(i + 1) : null;
             Token previous = i > 0 ? tokens.get(i - 1) : null;
-            if (token.kind() == Kind.UNTERMINATED_COMMENT) {
-                errors.add("The query has an unterminated comment");
-            } else if (token.kind() == Kind.SYMBOL && ";".equals(token.text())) {
-                errors.add("The query must not contain ';'");
-            } else if (token.kind() == Kind.WORD && "into".equalsIgnoreCase(token.text())) {
-                errors.add("SELECT ... INTO is not allowed");
-            } else if (token.kind() != Kind.SYMBOL && next != null && next.isSymbol('(')
-                    && dialect.isForbiddenFunction(token.text())) {
-                errors.add("The function " + token.text().toLowerCase(Locale.ROOT) + " is not allowed");
-            } else if (token.kind() == Kind.WORD && previous != null && previous.isSymbol('(')
-                    && DML_KEYWORDS.contains(token.text().toLowerCase(Locale.ROOT))) {
-                errors.add("Data-modifying statements are not allowed");
+            String error = lexicalError(tokens.get(i), previous, next);
+            if (error != null) {
+                errors.add(error);
             }
         }
         return new ArrayList<>(errors);
+    }
+
+    /** Returns the lexical violation of a token given its neighbours, or {@code null} if none. */
+    private String lexicalError(Token token, Token previous, Token next) {
+        if (token.kind() == Kind.UNTERMINATED_COMMENT) {
+            return "The query has an unterminated comment";
+        }
+        if (token.kind() == Kind.SYMBOL && ";".equals(token.text())) {
+            return "The query must not contain ';'";
+        }
+        if (token.kind() == Kind.WORD && "into".equalsIgnoreCase(token.text())) {
+            return "SELECT ... INTO is not allowed";
+        }
+        if (token.kind() != Kind.SYMBOL && next != null && next.isSymbol('(')
+                && dialect.isForbiddenFunction(token.text())) {
+            return "The function " + token.text().toLowerCase(Locale.ROOT) + " is not allowed";
+        }
+        if (token.kind() == Kind.WORD && previous != null && previous.isSymbol('(')
+                && DML_KEYWORDS.contains(token.text().toLowerCase(Locale.ROOT))) {
+            return "Data-modifying statements are not allowed";
+        }
+        return null;
     }
 
     /** Splits the text into words, quoted identifiers and symbols, dropping literals and comments. */
@@ -155,36 +167,57 @@ public class SqlQueryValidator implements ReportDefinitionCheck {
             char c = sql.charAt(i);
             if (Character.isWhitespace(c)) {
                 i++;
-            } else if (c == '-' && i + 1 < n && sql.charAt(i + 1) == '-') {
+            } else if (startsWith(sql, i, '-', '-')) {
                 int end = sql.indexOf('\n', i);
                 i = end < 0 ? n : end + 1;
-            } else if (c == '/' && i + 1 < n && sql.charAt(i + 1) == '*') {
-                int end = sql.indexOf("*/", i + 2);
-                if (end < 0) {
-                    tokens.add(new Token("/*", Kind.UNTERMINATED_COMMENT));
-                }
-                i = end < 0 ? n : end + 2;
+            } else if (startsWith(sql, i, '/', '*')) {
+                i = skipBlockComment(sql, i, tokens);
             } else if (c == '\'') {
                 i = skipQuoted(sql, i, '\'');
             } else if (c == '"') {
-                int end = skipQuoted(sql, i, '"');
-                String body = sql.substring(i + 1, Math.max(i + 1, end - 1));
-                tokens.add(new Token(body.replace("\"\"", "\""), Kind.QUOTED));
-                i = end;
-            } else if (Character.isLetterOrDigit(c) || c == '_' || c == '$') {
-                int j = i + 1;
-                while (j < n && (Character.isLetterOrDigit(sql.charAt(j))
-                        || sql.charAt(j) == '_' || sql.charAt(j) == '$')) {
-                    j++;
-                }
-                tokens.add(new Token(sql.substring(i, j), Kind.WORD));
-                i = j;
+                i = readQuotedIdentifier(sql, i, tokens);
+            } else if (isWordPart(c)) {
+                i = readWord(sql, i, tokens);
             } else {
                 tokens.add(new Token(String.valueOf(c), Kind.SYMBOL));
                 i++;
             }
         }
         return tokens;
+    }
+
+    private static boolean startsWith(String sql, int i, char first, char second) {
+        return i + 1 < sql.length() && sql.charAt(i) == first && sql.charAt(i + 1) == second;
+    }
+
+    private static boolean isWordPart(char c) {
+        return Character.isLetterOrDigit(c) || c == '_' || c == '$';
+    }
+
+    /** Skips a block comment, recording a marker token if it is not closed; returns the next index. */
+    private static int skipBlockComment(String sql, int i, List<Token> tokens) {
+        int end = sql.indexOf("*/", i + 2);
+        if (end < 0) {
+            tokens.add(new Token("/*", Kind.UNTERMINATED_COMMENT));
+            return sql.length();
+        }
+        return end + 2;
+    }
+
+    private static int readQuotedIdentifier(String sql, int i, List<Token> tokens) {
+        int end = skipQuoted(sql, i, '"');
+        String body = sql.substring(i + 1, Math.max(i + 1, end - 1));
+        tokens.add(new Token(body.replace("\"\"", "\""), Kind.QUOTED));
+        return end;
+    }
+
+    private static int readWord(String sql, int i, List<Token> tokens) {
+        int j = i + 1;
+        while (j < sql.length() && isWordPart(sql.charAt(j))) {
+            j++;
+        }
+        tokens.add(new Token(sql.substring(i, j), Kind.WORD));
+        return j;
     }
 
     /** Returns the index after the closing quote (doubled quotes escape); the length if unterminated. */

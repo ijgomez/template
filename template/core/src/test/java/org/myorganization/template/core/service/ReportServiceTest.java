@@ -34,6 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 @ExtendWith(MockitoExtension.class)
 class ReportServiceTest {
@@ -54,9 +55,9 @@ class ReportServiceTest {
     @BeforeEach
     void setUp() {
         reportService = new ReportService(reportRepository, profile2ReportRepository, userRepository,
-                org.mockito.Mockito.mock(ReportDefinitionLoader.class),
-                org.mockito.Mockito.mock(ReportParameterConverter.class),
-                org.mockito.Mockito.mock(ReportQueryExecutor.class),
+                mock(ReportDefinitionLoader.class),
+                mock(ReportParameterConverter.class),
+                mock(ReportQueryExecutor.class),
                 new org.myorganization.template.core.config.ReportProperties());
     }
 
@@ -405,8 +406,8 @@ class ReportServiceTest {
 
         String csv = new String(reportService.export(reportId, userId, new HashMap<>(), ExportFormat.CSV));
 
-        assertThat(csv).contains(",'=cmd|' /C calc'!A0,'@SUM(1+1)");
-        assertThat(csv).doesNotContain(",=cmd").doesNotContain(",@SUM");
+        assertThat(csv).contains(",'=cmd|' /C calc'!A0,'@SUM(1+1)")
+                .doesNotContain(",=cmd").doesNotContain(",@SUM");
     }
 
     @Test

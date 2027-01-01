@@ -108,25 +108,33 @@ public class SqlEditorValidator {
     }
 
     private ValidatedStatement validateUpdate(String statement, int position) {
-        Statement parsed;
-        try {
-            Statements statements = CCJSqlParserUtil.parseStatements(statement);
-            if (statements.size() != 1) {
-                throw reject(position, "The statement must be a single statement");
-            }
-            parsed = statements.get(0);
-        } catch (ValidationException e) {
-            throw e;
-        } catch (Exception | StackOverflowError e) {
-            log.debug("SQL editor statement {} rejected by the parser: {}", position, e.getMessage());
-            throw reject(position, "The statement is not valid or cannot be analyzed");
-        }
+        Statement parsed = parseSingleStatement(statement, position);
         if (!(parsed instanceof Insert || parsed instanceof Update || parsed instanceof Delete)) {
             throw reject(position, "Only SELECT, INSERT, UPDATE and DELETE statements are allowed");
         }
         if (hasReturning(parsed)) {
             throw reject(position, "RETURNING is not allowed");
         }
+        checkNoForbiddenFunction(parsed, position);
+        return new ValidatedStatement(position, statement, SqlStatementType.UPDATE);
+    }
+
+    private Statement parseSingleStatement(String statement, int position) {
+        try {
+            Statements statements = CCJSqlParserUtil.parseStatements(statement);
+            if (statements.size() != 1) {
+                throw reject(position, "The statement must be a single statement");
+            }
+            return statements.get(0);
+        } catch (ValidationException e) {
+            throw e;
+        } catch (Exception | StackOverflowError e) {
+            log.debug("SQL editor statement {} rejected by the parser: {}", position, e.getMessage());
+            throw reject(position, "The statement is not valid or cannot be analyzed");
+        }
+    }
+
+    private void checkNoForbiddenFunction(Statement parsed, int position) {
         try {
             ForbiddenFunctionFinder finder = new ForbiddenFunctionFinder();
             finder.getTables(parsed);
@@ -139,7 +147,6 @@ public class SqlEditorValidator {
             log.debug("SQL editor statement {} rejected while analyzing its syntax tree", position, e);
             throw reject(position, "The statement uses unsupported syntax");
         }
-        return new ValidatedStatement(position, statement, SqlStatementType.UPDATE);
     }
 
     private static boolean hasReturning(Statement statement) {
@@ -167,23 +174,31 @@ public class SqlEditorValidator {
             char c = sql.charAt(i);
             if (Character.isWhitespace(c)) {
                 i++;
-            } else if (c == '-' && i + 1 < n && sql.charAt(i + 1) == '-') {
+            } else if (startsWith(sql, i, '-', '-')) {
                 int end = sql.indexOf('\n', i);
                 i = end < 0 ? n : end + 1;
-            } else if (c == '/' && i + 1 < n && sql.charAt(i + 1) == '*') {
+            } else if (startsWith(sql, i, '/', '*')) {
                 int end = sql.indexOf("*/", i + 2);
                 i = end < 0 ? n : end + 2;
             } else if (Character.isLetter(c) || c == '_') {
-                int j = i + 1;
-                while (j < n && (Character.isLetterOrDigit(sql.charAt(j)) || sql.charAt(j) == '_')) {
-                    j++;
-                }
-                return sql.substring(i, j).toLowerCase(Locale.ROOT);
+                return sql.substring(i, wordEnd(sql, i)).toLowerCase(Locale.ROOT);
             } else {
                 return "";
             }
         }
         return "";
+    }
+
+    private static boolean startsWith(String sql, int i, char first, char second) {
+        return i + 1 < sql.length() && sql.charAt(i) == first && sql.charAt(i + 1) == second;
+    }
+
+    private static int wordEnd(String sql, int start) {
+        int j = start + 1;
+        while (j < sql.length() && (Character.isLetterOrDigit(sql.charAt(j)) || sql.charAt(j) == '_')) {
+            j++;
+        }
+        return j;
     }
 
     /** Walks the whole syntax tree (subqueries, expressions) looking for forbidden functions. */

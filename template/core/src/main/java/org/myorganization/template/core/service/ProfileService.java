@@ -332,7 +332,7 @@ public class ProfileService extends AbstractCriteriaService<Profile, ProfileDTO,
     @Override
     protected List<CsvColumn<ProfileDTO>> csvColumns() {
         java.util.Map<Long, String> actionCodes = actionRepository.findAll().stream()
-                .collect(Collectors.toMap(a -> a.getId(), a -> a.getCode(), (a, b) -> a));
+                .collect(Collectors.toMap(Action::getId, Action::getCode, (a, b) -> a));
         return List.of(
                 CsvColumn.of("profiles.name", ProfileDTO::name),
                 CsvColumn.of("profiles.description", ProfileDTO::description),

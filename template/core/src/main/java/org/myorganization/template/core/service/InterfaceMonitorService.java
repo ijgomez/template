@@ -150,7 +150,7 @@ public class InterfaceMonitorService {
      */
     @Transactional(readOnly = true)
     public byte[] exportLogsCsv(InterfaceLogCriteria criteria, CsvContext ctx) {
-        CsvExporter.checkSize(countLogsByCriteria(criteria), ctx);
+        CsvExporter.checkSize(interfaceLogRepository.count(buildSpecification(criteria)), ctx);
         Sort sort = criteria.getPageable() != null ? criteria.getPageable().getSort() : Sort.unsorted();
         List<InterfaceLogDTO> rows = interfaceLogRepository.findAll(buildSpecification(criteria), sort).stream()
                 .map(this::toDTO)

@@ -17,7 +17,6 @@ import javax.management.MBeanServerFactory;
 import javax.management.ObjectName;
 import javax.management.ReflectionException;
 
-import org.mockito.Mockito;
 import org.myorganization.template.core.config.JmxViewerProperties;
 import org.myorganization.template.core.service.AuditService;
 import org.myorganization.template.domain.dto.JmxAttributeDTO;
@@ -28,6 +27,7 @@ import net.jqwik.api.Property;
 import net.jqwik.api.constraints.Size;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property 6: Un atributo que falla no afecta a los demás.
@@ -49,7 +49,7 @@ class JmxViewerServiceAttributeFailurePropertyTest {
             final JmxValueConverter converter =
                     new JmxValueConverter(properties, new SensitiveValueMasker(List.of("password")));
             final JmxViewerService service =
-                    new JmxViewerService(server, converter, Mockito.mock(AuditService.class));
+                    new JmxViewerService(server, converter, mock(AuditService.class));
 
             // when
             final JmxMBeanDetailDTO detail = service.getMBean(OBJECT_NAME, "tester");

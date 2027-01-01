@@ -12,7 +12,6 @@ import net.jqwik.api.Combinators;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
-import org.mockito.Mockito;
 import org.myorganization.template.core.repository.ActionRepository;
 import org.myorganization.template.core.repository.Profile2ActionRepository;
 import org.myorganization.template.core.repository.Profile2ReportRepository;
@@ -29,6 +28,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property-based test verifying that updating a profile's reports twice with the same
@@ -51,11 +51,11 @@ class ProfileServiceReportsUpdateIdempotencePropertyTest {
         // given: in-memory fake of profile2report seeded with the initial associations
         Set<Long> store = new TreeSet<>(initialIds);
 
-        ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
-        Profile2ActionRepository profile2ActionRepository = Mockito.mock(Profile2ActionRepository.class);
-        ActionRepository actionRepository = Mockito.mock(ActionRepository.class);
-        Profile2ReportRepository profile2ReportRepository = Mockito.mock(Profile2ReportRepository.class);
-        ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
+        ProfileRepository profileRepository = mock(ProfileRepository.class);
+        Profile2ActionRepository profile2ActionRepository = mock(Profile2ActionRepository.class);
+        ActionRepository actionRepository = mock(ActionRepository.class);
+        Profile2ReportRepository profile2ReportRepository = mock(Profile2ReportRepository.class);
+        ReportRepository reportRepository = mock(ReportRepository.class);
 
         ProfileService service = new ProfileService(profileRepository, profile2ActionRepository,
                 actionRepository, profile2ReportRepository, reportRepository);

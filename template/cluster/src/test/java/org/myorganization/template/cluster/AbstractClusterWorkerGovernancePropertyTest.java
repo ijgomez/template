@@ -8,7 +8,6 @@ import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.constraints.IntRange;
 import org.mockito.InOrder;
-import org.mockito.Mockito;
 import org.myorganization.template.cluster.AbstractClusterWorker.CandidateInfo;
 import org.myorganization.template.cluster.AbstractClusterWorker.ClusterWorkerLockPort;
 import org.myorganization.template.cluster.AbstractClusterWorker.ClusterWorkerTaskPort;
@@ -20,6 +19,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property-based tests for {@link AbstractClusterWorker} execution governance.
@@ -52,8 +52,8 @@ class AbstractClusterWorkerGovernancePropertyTest {
 
         Assume.that(aliveCount < minNodes);
 
-        ClusterWorkerTaskPort taskPort = Mockito.mock(ClusterWorkerTaskPort.class);
-        ClusterWorkerLockPort lockPort = Mockito.mock(ClusterWorkerLockPort.class);
+        ClusterWorkerTaskPort taskPort = mock(ClusterWorkerTaskPort.class);
+        ClusterWorkerLockPort lockPort = mock(ClusterWorkerLockPort.class);
 
         Long currentNodeId = 100L;
 
@@ -89,8 +89,8 @@ class AbstractClusterWorkerGovernancePropertyTest {
 
         Assume.that(totalCandidates > taskNodes);
 
-        ClusterWorkerTaskPort taskPort = Mockito.mock(ClusterWorkerTaskPort.class);
-        ClusterWorkerLockPort lockPort = Mockito.mock(ClusterWorkerLockPort.class);
+        ClusterWorkerTaskPort taskPort = mock(ClusterWorkerTaskPort.class);
+        ClusterWorkerLockPort lockPort = mock(ClusterWorkerLockPort.class);
 
         Long currentNodeId = 999L;
 
@@ -143,8 +143,8 @@ class AbstractClusterWorkerGovernancePropertyTest {
         Assume.that(currentNodePosition < totalCandidates);
         long aliveCount = Math.max(minNodes, totalCandidates);
 
-        ClusterWorkerTaskPort taskPort = Mockito.mock(ClusterWorkerTaskPort.class);
-        ClusterWorkerLockPort lockPort = Mockito.mock(ClusterWorkerLockPort.class);
+        ClusterWorkerTaskPort taskPort = mock(ClusterWorkerTaskPort.class);
+        ClusterWorkerLockPort lockPort = mock(ClusterWorkerLockPort.class);
 
         Long currentNodeId = 999L;
 
@@ -187,8 +187,8 @@ class AbstractClusterWorkerGovernancePropertyTest {
 
         Assume.that(totalCandidates >= taskNodes);
 
-        ClusterWorkerTaskPort taskPort = Mockito.mock(ClusterWorkerTaskPort.class);
-        ClusterWorkerLockPort lockPort = Mockito.mock(ClusterWorkerLockPort.class);
+        ClusterWorkerTaskPort taskPort = mock(ClusterWorkerTaskPort.class);
+        ClusterWorkerLockPort lockPort = mock(ClusterWorkerLockPort.class);
 
         Long currentNodeId = 999L;
 

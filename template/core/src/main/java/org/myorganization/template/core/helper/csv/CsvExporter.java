@@ -88,7 +88,7 @@ public final class CsvExporter {
             return "";
         }
         if (value instanceof Boolean flag) {
-            return ctx.text(flag ? "common.yes" : "common.no");
+            return ctx.text(Boolean.TRUE.equals(flag) ? "common.yes" : "common.no");
         }
         if (value instanceof Number) {
             return value.toString();

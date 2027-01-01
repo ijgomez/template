@@ -18,6 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property-based test for uniqueness constraint enforcement on User creation.
@@ -34,10 +35,10 @@ class UserServiceUniquenessPropertyTest {
             @ForAll("validUsernames") String username) {
 
         // Arrange: fresh mocks per trial
-        UserRepository userRepository = Mockito.mock(UserRepository.class);
-        ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
-        RefreshTokenRepository refreshTokenRepository = Mockito.mock(RefreshTokenRepository.class);
-        PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
+        UserRepository userRepository = mock(UserRepository.class);
+        ProfileRepository profileRepository = mock(ProfileRepository.class);
+        RefreshTokenRepository refreshTokenRepository = mock(RefreshTokenRepository.class);
+        PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
 
         UserService userService = new UserService(
                 userRepository, profileRepository,

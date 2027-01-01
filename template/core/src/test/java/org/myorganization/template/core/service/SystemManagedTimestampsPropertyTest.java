@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property-based test verifying that system-managed timestamps are read-only.
@@ -37,10 +38,10 @@ import static org.mockito.Mockito.when;
  */
 class SystemManagedTimestampsPropertyTest {
 
-    private final UserRepository userRepository = Mockito.mock(UserRepository.class);
-    private final ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
-    private final RefreshTokenRepository refreshTokenRepository = Mockito.mock(RefreshTokenRepository.class);
-    private final PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
+    private final UserRepository userRepository = mock(UserRepository.class);
+    private final ProfileRepository profileRepository = mock(ProfileRepository.class);
+    private final RefreshTokenRepository refreshTokenRepository = mock(RefreshTokenRepository.class);
+    private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
 
     private final UserService userService = new UserService(
             userRepository, profileRepository,
@@ -121,8 +122,7 @@ class SystemManagedTimestampsPropertyTest {
 
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         when(userRepository.save(userCaptor.capture())).thenAnswer(invocation -> {
-            User user = invocation.getArgument(0);
-            return user;
+            return invocation.getArgument(0);
         });
 
         // Act

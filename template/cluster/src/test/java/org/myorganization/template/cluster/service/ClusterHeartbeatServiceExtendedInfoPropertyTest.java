@@ -33,6 +33,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property-based tests for the extended node information persisted by
@@ -48,22 +49,22 @@ class ClusterHeartbeatServiceExtendedInfoPropertyTest {
     };
 
     private static final class Fixture {
-        final ClusterNodeRepository repository = Mockito.mock(ClusterNodeRepository.class);
-        final AuditService auditService = Mockito.mock(AuditService.class);
-        final NodeEnvironmentProbe probe = Mockito.mock(NodeEnvironmentProbe.class);
+        final ClusterNodeRepository repository = mock(ClusterNodeRepository.class);
+        final AuditService auditService = mock(AuditService.class);
+        final NodeEnvironmentProbe probe = mock(NodeEnvironmentProbe.class);
         final org.myorganization.template.core.repository.ClusterTaskRepository taskRepository =
-                Mockito.mock(org.myorganization.template.core.repository.ClusterTaskRepository.class);
+                mock(org.myorganization.template.core.repository.ClusterTaskRepository.class);
         final ClusterHeartbeatService service = new ClusterHeartbeatService(repository, taskRepository,
-                Mockito.mock(org.myorganization.template.core.repository.ClusterJobRepository.class), auditService, probe);
+                mock(org.myorganization.template.core.repository.ClusterJobRepository.class), auditService, probe);
         {
-            Mockito.when(taskRepository.save(Mockito.any(org.myorganization.template.domain.entity.ClusterTask.class)))
+            when(taskRepository.save(Mockito.any(org.myorganization.template.domain.entity.ClusterTask.class)))
                     .thenAnswer(inv -> {
                         org.myorganization.template.domain.entity.ClusterTask t = inv.getArgument(0);
                         t.setId(1L);
                         return t;
                     });
         }
-        final ClusterNodeService nodeService = new ClusterNodeService(repository, Mockito.mock(ClusterBlockRepository.class));
+        final ClusterNodeService nodeService = new ClusterNodeService(repository, mock(ClusterBlockRepository.class));
     }
 
     /** Builds a map with plain entries and sensitive entries whose values are unique. */

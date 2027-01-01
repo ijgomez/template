@@ -78,8 +78,8 @@ class WebServicesInterfaceLogIntegrationTest {
         // then
         assertThat(response.statusCode()).isEqualTo(200);
         Map<String, Object> log = lastLog("REST Greeting");
-        assertThat(log.get("operation_type")).isEqualTo("GET");
-        assertThat(log.get("status")).isEqualTo("SUCCESS");
+        assertThat(log).containsEntry("operation_type", "GET")
+                .containsEntry("status", "SUCCESS");
         assertThat((String) log.get("request_payload")).contains("Ana");
         assertThat((String) log.get("response_payload")).contains("Hello, Ana!");
     }
@@ -101,8 +101,8 @@ class WebServicesInterfaceLogIntegrationTest {
         // then
         assertThat(response.statusCode()).isEqualTo(200);
         Map<String, Object> log = lastLog("SOAP Greeting");
-        assertThat(log.get("operation_type")).isEqualTo("POST");
-        assertThat(log.get("status")).isEqualTo("SUCCESS");
+        assertThat(log).containsEntry("operation_type", "POST")
+                .containsEntry("status", "SUCCESS");
         assertThat((String) log.get("request_payload")).contains("Luis");
         assertThat((String) log.get("response_payload")).contains("Hello, Luis!");
     }
@@ -124,7 +124,7 @@ class WebServicesInterfaceLogIntegrationTest {
         // then
         assertThat(response.statusCode()).isEqualTo(500);
         Map<String, Object> log = lastLog("SOAP Greeting");
-        assertThat(log.get("status")).isEqualTo("ERROR");
+        assertThat(log).containsEntry("status", "ERROR");
         assertThat((String) log.get("response_payload")).isNotBlank();
     }
 

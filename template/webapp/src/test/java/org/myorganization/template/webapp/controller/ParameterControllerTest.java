@@ -84,7 +84,7 @@ class ParameterControllerTest {
             ResponseEntity<byte[]> response = parameterController.export("APP", null, null, PageRequest.of(0, 10), ctx);
 
             assertThat(response.getBody()).isEqualTo(csv);
-            assertThat(response.getHeaders().getContentType().toString()).isEqualTo("text/csv;charset=UTF-8");
+            assertThat(response.getHeaders().getContentType()).hasToString("text/csv;charset=UTF-8");
             assertThat(response.getHeaders().getContentDisposition().getFilename())
                     .matches("parameters_\\d{4}-\\d{2}-\\d{2}\\.csv");
             verify(parameterService).exportCsv(

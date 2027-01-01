@@ -16,12 +16,12 @@ import net.jqwik.api.constraints.CharRange;
 import net.jqwik.api.constraints.NumericChars;
 import net.jqwik.api.constraints.Size;
 import net.jqwik.api.constraints.StringLength;
-import org.mockito.Mockito;
 import org.myorganization.template.core.config.JmxViewerProperties;
 import org.myorganization.template.core.service.AuditService;
 import org.myorganization.template.domain.dto.JmxMBeanSummaryDTO;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property 2: La búsqueda filtra por subcadena sin distinguir mayúsculas.
@@ -63,7 +63,7 @@ class JmxViewerServiceSearchPropertyTest {
             }
             final JmxViewerService service = new JmxViewerService(server,
                     new JmxValueConverter(new JmxViewerProperties(), new SensitiveValueMasker(List.of("password"))),
-                    Mockito.mock(AuditService.class));
+                    mock(AuditService.class));
             final String needle = search.toLowerCase(Locale.ROOT);
             // the server also holds the JMImplementation delegate, so the universe is what it reports
             final List<String> expected = server.queryNames(null, null).stream()

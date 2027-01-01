@@ -72,7 +72,7 @@ class AbstractClusterWorkerAuditTest {
         worker.execute();
 
         // then
-        verify(auditPort, times(1)).recordWarning(eq(TASK_NAME), eq("audit.cluster.worker.taskNotFound"), eq(TASK_NAME));
+        verify(auditPort, times(1)).recordWarning(TASK_NAME, "audit.cluster.worker.taskNotFound", TASK_NAME);
     }
 
     @Test

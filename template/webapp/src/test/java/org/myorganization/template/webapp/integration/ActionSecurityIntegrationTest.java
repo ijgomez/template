@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.myorganization.template.core.repository.ActionRepository;
+import org.myorganization.template.domain.entity.BaseEntity;
 import org.myorganization.template.webapp.security.JwtTokenProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -87,7 +88,7 @@ class ActionSecurityIntegrationTest {
     private Long actionId() {
         return actionRepository.findAll().stream()
                 .filter(action -> ACTION_CODE.equals(action.getCode()))
-                .map(action -> action.getId())
+                .map(BaseEntity::getId)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Seeded action not found: " + ACTION_CODE));
     }

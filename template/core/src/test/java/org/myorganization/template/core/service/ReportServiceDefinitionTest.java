@@ -197,7 +197,10 @@ class ReportServiceDefinitionTest {
         givenStoredDefinition(DEFINITION);
 
         // when / then
-        assertThatThrownBy(() -> service.execute(REPORT_ID, USER_ID, Map.of("from", "2026-01-31"), PageRequest.of(0, 10)))
+        Map<String, Object> values = Map.of("from", "2026-01-31");
+        PageRequest page = PageRequest.of(0, 10);
+
+        assertThatThrownBy(() -> service.execute(REPORT_ID, USER_ID, values, page))
                 .isInstanceOf(AccessDeniedException.class);
         verifyNoInteractions(executor);
     }
@@ -209,7 +212,10 @@ class ReportServiceDefinitionTest {
         givenStoredDefinition(DEFINITION);
 
         // when / then
-        assertThatThrownBy(() -> service.execute(REPORT_ID, USER_ID, new HashMap<>(), PageRequest.of(0, 10)))
+        Map<String, Object> values = new HashMap<>();
+        PageRequest page = PageRequest.of(0, 10);
+
+        assertThatThrownBy(() -> service.execute(REPORT_ID, USER_ID, values, page))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("from");
         verifyNoInteractions(executor);
@@ -220,8 +226,10 @@ class ReportServiceDefinitionTest {
         givenAccess(true);
         givenStoredDefinition(DEFINITION);
 
-        assertThatThrownBy(() -> service.execute(REPORT_ID, USER_ID,
-                Map.of("from", "2026-01-31", "status", "DELETED"), PageRequest.of(0, 10)))
+        Map<String, Object> values = Map.of("from", "2026-01-31", "status", "DELETED");
+        PageRequest page = PageRequest.of(0, 10);
+
+        assertThatThrownBy(() -> service.execute(REPORT_ID, USER_ID, values, page))
                 .isInstanceOf(ValidationException.class);
         verifyNoInteractions(executor);
     }
@@ -231,7 +239,10 @@ class ReportServiceDefinitionTest {
         givenAccess(true);
         givenStoredDefinition("{\"schemaVersion\":1}");
 
-        assertThatThrownBy(() -> service.execute(REPORT_ID, USER_ID, Map.of(), PageRequest.of(0, 10)))
+        Map<String, Object> values = Map.of();
+        PageRequest page = PageRequest.of(0, 10);
+
+        assertThatThrownBy(() -> service.execute(REPORT_ID, USER_ID, values, page))
                 .isInstanceOf(IllegalStateException.class);
         verifyNoInteractions(executor);
     }
@@ -254,9 +265,11 @@ class ReportServiceDefinitionTest {
                 StandardCharsets.UTF_8);
 
         // then
-        assertThat(csv).isEqualTo("\uFEFF\"Name, full\",Note,Qty\r\n"
-                + "\"Doe, John\",\"say \"\"hi\"\"\",-5\r\n"
-                + ",\"line1\nline2\",3\r\n");
+        assertThat(csv).isEqualTo("""
+                \uFEFF"Name, full",Note,Qty\r
+                "Doe, John","say \"\"hi\"\"\",-5\r
+                ,"line1\nline2",3\r
+                """);
     }
 
     @Test
@@ -308,10 +321,12 @@ class ReportServiceDefinitionTest {
         givenAccess(true);
 
         // when / then
-        assertThatThrownBy(() -> service.export(REPORT_ID, USER_ID, Map.of(), ExportFormat.CSV))
+        Map<String, Object> noValues = Map.of();
+        Map<String, Object> values = Map.of("from", "2026-01-31");
+        assertThatThrownBy(() -> service.export(REPORT_ID, USER_ID, noValues, ExportFormat.CSV))
                 .isInstanceOf(ValidationException.class);
         givenAccess(false);
-        assertThatThrownBy(() -> service.export(REPORT_ID, USER_ID, Map.of("from", "2026-01-31"), ExportFormat.CSV))
+        assertThatThrownBy(() -> service.export(REPORT_ID, USER_ID, values, ExportFormat.CSV))
                 .isInstanceOf(AccessDeniedException.class);
         verifyNoInteractions(executor);
     }
@@ -323,7 +338,9 @@ class ReportServiceDefinitionTest {
         when(executor.executeForExport(any(), any(), any(Sort.class)))
                 .thenThrow(new ValidationException("The export exceeds the maximum of 2 rows; refine the filters"));
 
-        assertThatThrownBy(() -> service.export(REPORT_ID, USER_ID, Map.of("from", "2026-01-31"), ExportFormat.CSV))
+        Map<String, Object> values = Map.of("from", "2026-01-31");
+
+        assertThatThrownBy(() -> service.export(REPORT_ID, USER_ID, values, ExportFormat.CSV))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("maximum");
     }
@@ -333,8 +350,9 @@ class ReportServiceDefinitionTest {
         givenAccess(true);
         givenStoredDefinition(DEFINITION);
 
+        Map<String, Object> values = Map.of("from", "2026-01-31");
         for (ExportFormat format : List.of(ExportFormat.TXT, ExportFormat.PDF, ExportFormat.XLSX)) {
-            assertThatThrownBy(() -> service.export(REPORT_ID, USER_ID, Map.of("from", "2026-01-31"), format))
+            assertThatThrownBy(() -> service.export(REPORT_ID, USER_ID, values, format))
                     .isInstanceOf(ReportExportException.class);
         }
         verifyNoInteractions(executor);

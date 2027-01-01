@@ -38,7 +38,7 @@ public interface ReportDefinitionController {
      *         body ({@code errors}) if the definition is invalid; 404 if the report does not exist
      */
     @PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<?> save(@PathVariable Long id, @RequestBody String json);
+    ResponseEntity<Object> save(@PathVariable Long id, @RequestBody String json);
 
     /**
      * Validates a definition and runs it with a low row limit, without saving it.
@@ -49,5 +49,5 @@ public interface ReportDefinitionController {
      *         ({@code errors}); 404 if the report does not exist
      */
     @PostMapping(path = "/test", consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<?> test(@PathVariable Long id, @RequestBody ReportDefinitionTestRequest request);
+    ResponseEntity<Object> test(@PathVariable Long id, @RequestBody ReportDefinitionTestRequest request);
 }

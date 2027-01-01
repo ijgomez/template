@@ -38,28 +38,43 @@ public final class SqlScriptSplitter {
                 start = i + 1;
                 hasCode = false;
                 i++;
-            } else if (c == '-' && i + 1 < n && script.charAt(i + 1) == '-') {
-                i = skipLineComment(script, i);
-            } else if (c == '/' && i + 1 < n && script.charAt(i + 1) == '*') {
-                i = skipBlockComment(script, i);
-            } else if (c == '\'') {
-                hasCode = true;
-                i = skipQuoted(script, i, '\'', isEscapeString(script, i));
-            } else if (c == '"') {
-                hasCode = true;
-                i = skipQuoted(script, i, '"', false);
-            } else if (c == '$') {
-                hasCode = true;
-                i = skipDollarQuoted(script, i);
-            } else {
-                if (!Character.isWhitespace(c)) {
-                    hasCode = true;
-                }
-                i++;
+                continue;
             }
+            if (!isCommentStart(script, i) && !Character.isWhitespace(c)) {
+                hasCode = true;
+            }
+            i = skipToken(script, i, c);
         }
         add(statements, script, start, n, hasCode);
         return statements;
+    }
+
+    private static boolean isLineCommentStart(String s, int i) {
+        return i + 1 < s.length() && s.charAt(i) == '-' && s.charAt(i + 1) == '-';
+    }
+
+    private static boolean isBlockCommentStart(String s, int i) {
+        return i + 1 < s.length() && s.charAt(i) == '/' && s.charAt(i + 1) == '*';
+    }
+
+    private static boolean isCommentStart(String s, int i) {
+        return isLineCommentStart(s, i) || isBlockCommentStart(s, i);
+    }
+
+    /** Returns the index after the comment, literal or quoted section starting at {@code i}, or {@code i + 1}. */
+    private static int skipToken(String s, int i, char c) {
+        if (isLineCommentStart(s, i)) {
+            return skipLineComment(s, i);
+        }
+        if (isBlockCommentStart(s, i)) {
+            return skipBlockComment(s, i);
+        }
+        return switch (c) {
+            case '\'' -> skipQuoted(s, i, '\'', isEscapeString(s, i));
+            case '"' -> skipQuoted(s, i, '"', false);
+            case '$' -> skipDollarQuoted(s, i);
+            default -> i + 1;
+        };
     }
 
     private static void add(List<String> out, String script, int from, int to, boolean hasCode) {

@@ -55,6 +55,8 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class ReportService {
 
+    private static final String DESCRIPTION = "description";
+
     private final ReportRepository reportRepository;
     private final Profile2ReportRepository profile2ReportRepository;
     private final UserRepository userRepository;
@@ -272,7 +274,7 @@ public class ReportService {
         List<ReportColumnDTO> columns = List.of(
                 new ReportColumnDTO("id", "id", ReportColumnType.NUMBER, false, false, null),
                 new ReportColumnDTO("name", "name", ReportColumnType.STRING, false, false, null),
-                new ReportColumnDTO("description", "description", ReportColumnType.STRING, false, false, null));
+                new ReportColumnDTO(DESCRIPTION, DESCRIPTION, ReportColumnType.STRING, false, false, null));
         List<Map<String, Object>> rows = generatePlaceholderData(report);
         int size = pageable != null && pageable.isPaged() ? pageable.getPageSize() : rows.size();
         int number = pageable != null && pageable.isPaged() ? pageable.getPageNumber() : 0;
@@ -329,7 +331,7 @@ public class ReportService {
         Map<String, Object> row = new HashMap<>();
         row.put("id", report.getId());
         row.put("name", report.getName());
-        row.put("description", report.getDescription());
+        row.put(DESCRIPTION, report.getDescription());
         data.add(row);
         return data;
     }

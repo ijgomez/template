@@ -15,6 +15,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property-based test for uniqueness constraint enforcement on Parameter creation.
@@ -31,7 +32,7 @@ class ParameterServiceUniquenessPropertyTest {
             @ForAll("validParameterCodes") String code) {
 
         // Arrange: fresh mocks per trial
-        ParameterRepository parameterRepository = Mockito.mock(ParameterRepository.class);
+        ParameterRepository parameterRepository = mock(ParameterRepository.class);
 
         ParameterService parameterService = new ParameterService(parameterRepository);
 

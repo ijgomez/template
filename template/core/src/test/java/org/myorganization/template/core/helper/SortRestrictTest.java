@@ -63,7 +63,8 @@ class SortRestrictTest {
     @DisplayName("restrict: a raw entity path that is not allowed cannot be reached through an alias")
     void alias_doesNotWidenAllowlist() {
         Pageable pageable = PageRequest.of(0, 10, Sort.by("profile.users.password"));
-        assertThatThrownBy(() -> SortWhitelist.restrict(pageable, ALLOWED, Map.of("profileName", "profile.name")))
+        Map<String, String> aliases = Map.of("profileName", "profile.name");
+        assertThatThrownBy(() -> SortWhitelist.restrict(pageable, ALLOWED, aliases))
                 .isInstanceOf(ValidationException.class);
     }
 }

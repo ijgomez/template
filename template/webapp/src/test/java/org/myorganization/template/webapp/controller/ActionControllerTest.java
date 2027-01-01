@@ -73,8 +73,8 @@ class ActionControllerTest {
 
     @Test
     void findAll_withInvalidSort_shouldThrowValidationException() {
-        assertThatThrownBy(() -> actionController.findBy(null, null, null,
-                PageRequest.of(0, 10, Sort.by("campoInexistente"))))
+        Pageable pageable = PageRequest.of(0, 10, Sort.by("campoInexistente"));
+        assertThatThrownBy(() -> actionController.findBy(null, null, null, pageable))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("campoInexistente");
         verify(actionService, never()).findByCriteria(any(ActionCriteria.class));

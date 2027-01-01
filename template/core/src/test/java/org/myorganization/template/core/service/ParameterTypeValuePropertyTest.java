@@ -17,6 +17,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property-based test for parameter type-value validation.
@@ -28,7 +29,7 @@ import static org.mockito.Mockito.when;
  */
 class ParameterTypeValuePropertyTest {
 
-    private final ParameterRepository parameterRepository = Mockito.mock(ParameterRepository.class);
+    private final ParameterRepository parameterRepository = mock(ParameterRepository.class);
     private final ParameterService parameterService = new ParameterService(parameterRepository);
 
     @Property(tries = 100)

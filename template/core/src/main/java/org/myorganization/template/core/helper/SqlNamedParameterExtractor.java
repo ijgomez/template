@@ -33,29 +33,43 @@ public final class SqlNamedParameterExtractor {
             char c = sql.charAt(i);
             if (c == '\'' || c == '"') {
                 i = skipQuoted(sql, i, c);
-            } else if (c == '-' && i + 1 < n && sql.charAt(i + 1) == '-') {
+            } else if (startsWith(sql, i, '-', '-')) {
                 i = skipLineComment(sql, i);
-            } else if (c == '/' && i + 1 < n && sql.charAt(i + 1) == '*') {
+            } else if (startsWith(sql, i, '/', '*')) {
                 int end = sql.indexOf("*/", i + 2);
                 i = end < 0 ? n : end + 2;
             } else if (c == ':') {
-                if (i + 1 < n && sql.charAt(i + 1) == ':') {
-                    i += 2;
-                } else if (i + 1 < n && isStart(sql.charAt(i + 1))) {
-                    int j = i + 2;
-                    while (j < n && isPart(sql.charAt(j))) {
-                        j++;
-                    }
-                    names.add(sql.substring(i + 1, j));
-                    i = j;
-                } else {
-                    i++;
-                }
+                i = readParameter(sql, i, names);
             } else {
                 i++;
             }
         }
         return names;
+    }
+
+    private static boolean startsWith(String sql, int i, char first, char second) {
+        return i + 1 < sql.length() && sql.charAt(i) == first && sql.charAt(i + 1) == second;
+    }
+
+    /** Handles a {@code :} at {@code i}: records the parameter name, if any, and returns the next index. */
+    private static int readParameter(String sql, int i, Set<String> names) {
+        int n = sql.length();
+        if (i + 1 >= n) {
+            return i + 1;
+        }
+        char next = sql.charAt(i + 1);
+        if (next == ':') {
+            return i + 2;
+        }
+        if (!isStart(next)) {
+            return i + 1;
+        }
+        int j = i + 2;
+        while (j < n && isPart(sql.charAt(j))) {
+            j++;
+        }
+        names.add(sql.substring(i + 1, j));
+        return j;
     }
 
     private static int skipQuoted(String sql, int start, char quote) {

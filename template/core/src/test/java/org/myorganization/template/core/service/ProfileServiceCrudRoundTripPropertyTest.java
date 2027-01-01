@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property-based test verifying CRUD round-trip preserves entity data for Profiles.
@@ -37,11 +38,11 @@ import static org.mockito.Mockito.when;
  */
 class ProfileServiceCrudRoundTripPropertyTest {
 
-    private final ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
-    private final Profile2ActionRepository profile2ActionRepository = Mockito.mock(Profile2ActionRepository.class);
-    private final ActionRepository actionRepository = Mockito.mock(ActionRepository.class);
-    private final Profile2ReportRepository profile2ReportRepository = Mockito.mock(Profile2ReportRepository.class);
-    private final ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
+    private final ProfileRepository profileRepository = mock(ProfileRepository.class);
+    private final Profile2ActionRepository profile2ActionRepository = mock(Profile2ActionRepository.class);
+    private final ActionRepository actionRepository = mock(ActionRepository.class);
+    private final Profile2ReportRepository profile2ReportRepository = mock(Profile2ReportRepository.class);
+    private final ReportRepository reportRepository = mock(ReportRepository.class);
 
     private final ProfileService profileService = new ProfileService(
             profileRepository, profile2ActionRepository, actionRepository,

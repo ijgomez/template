@@ -60,7 +60,8 @@ class ReportQueryExecutorTest {
         template = mock(NamedParameterJdbcTemplate.class);
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
         DataSource dataSource = mock(DataSource.class);
-        when(dataSource.getConnection()).thenReturn(mock(Connection.class));
+        Connection connection = mock(Connection.class);
+        when(dataSource.getConnection()).thenReturn(connection);
         when(jdbc.getDataSource()).thenReturn(dataSource);
         when(template.getJdbcTemplate()).thenReturn(jdbc);
         registry = mock(ReportDataSourceRegistry.class);
@@ -134,8 +135,11 @@ class ReportQueryExecutorTest {
         // given
         PageRequest page = PageRequest.of(0, 10, Sort.by("password"));
 
+        ReportDefinitionDocument definition = definition();
+        Map<String, Object> values = Map.of("name", "x");
+
         // when / then
-        assertThatThrownBy(() -> executor.execute(definition(), Map.of("name", "x"), page))
+        assertThatThrownBy(() -> executor.execute(definition, values, page))
                 .isInstanceOf(ValidationException.class);
         verify(template, never()).queryForObject(anyString(), anyMap(), eq(Long.class));
         verify(template, never()).query(anyString(), anyMap(), any(ResultSetExtractor.class));
@@ -145,8 +149,10 @@ class ReportQueryExecutorTest {
     @SuppressWarnings("unchecked")
     void should_throwValidationException_when_sortFieldIsNotSortable() {
         PageRequest page = PageRequest.of(0, 10, Sort.by("created_at"));
+        ReportDefinitionDocument definition = definition();
+        Map<String, Object> values = Map.of("name", "x");
 
-        assertThatThrownBy(() -> executor.execute(definition(), Map.of("name", "x"), page))
+        assertThatThrownBy(() -> executor.execute(definition, values, page))
                 .isInstanceOf(ValidationException.class);
         verify(template, never()).query(anyString(), anyMap(), any(ResultSetExtractor.class));
     }
@@ -155,8 +161,10 @@ class ReportQueryExecutorTest {
     @SuppressWarnings("unchecked")
     void should_rejectSortInjection_and_notExecute() {
         PageRequest page = PageRequest.of(0, 10, Sort.by("login\"; DROP TABLE users; --"));
+        ReportDefinitionDocument definition = definition();
+        Map<String, Object> values = Map.of("name", "x");
 
-        assertThatThrownBy(() -> executor.execute(definition(), Map.of("name", "x"), page))
+        assertThatThrownBy(() -> executor.execute(definition, values, page))
                 .isInstanceOf(ValidationException.class);
         verify(template, never()).query(anyString(), anyMap(), any(ResultSetExtractor.class));
     }
@@ -190,8 +198,8 @@ class ReportQueryExecutorTest {
 
         // then
         String pageSql = capturePageSql(page);
-        assertThat(pageSql).doesNotContain(hostile).doesNotContain("DROP TABLE");
-        assertThat(pageSql).isEqualTo(SqlDialect.POSTGRESQL.wrapPage(QUERY + "\n", null));
+        assertThat(pageSql).doesNotContain(hostile).doesNotContain("DROP TABLE")
+                .isEqualTo(SqlDialect.POSTGRESQL.wrapPage(QUERY + "\n", null));
         assertThat(page[0]).containsEntry("name", hostile);
         ArgumentCaptor<String> countSql = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<Map<String, Object>> countParams = ArgumentCaptor.forClass(Map.class);
@@ -245,7 +253,11 @@ class ReportQueryExecutorTest {
 
     @Test
     void should_requirePagedRequest() {
-        assertThatThrownBy(() -> executor.execute(definition(), Map.of(), org.springframework.data.domain.Pageable.unpaged()))
+        ReportDefinitionDocument definition = definition();
+        Map<String, Object> values = Map.of();
+        org.springframework.data.domain.Pageable unpaged = org.springframework.data.domain.Pageable.unpaged();
+
+        assertThatThrownBy(() -> executor.execute(definition, values, unpaged))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -304,7 +316,10 @@ class ReportQueryExecutorTest {
     void should_rejectNonSelectQuery_without_executing() {
         ReportDefinitionDocument bad = definition("DELETE FROM template.users", column("login", true));
 
-        assertThatThrownBy(() -> executor.execute(bad, Map.of(), PageRequest.of(0, 10)))
+        Map<String, Object> values = Map.of();
+        PageRequest page = PageRequest.of(0, 10);
+
+        assertThatThrownBy(() -> executor.execute(bad, values, page))
                 .isInstanceOf(ValidationException.class)
                 .satisfies(e -> assertThat(e.getMessage()).doesNotContain("DELETE"));
         verify(template, never()).query(anyString(), anyMap(), any(ResultSetExtractor.class));
@@ -315,9 +330,13 @@ class ReportQueryExecutorTest {
         ReportDefinitionDocument hql = new ReportDefinitionDocument(1, List.of(),
                 new QueryDef(ReportQueryLanguage.HQL, "default", "select 1"), List.of());
 
-        assertThatThrownBy(() -> executor.execute(hql, Map.of(), PageRequest.of(0, 10)))
+        ReportDefinitionDocument blank = definition(" ");
+        Map<String, Object> values = Map.of();
+        PageRequest page = PageRequest.of(0, 10);
+
+        assertThatThrownBy(() -> executor.execute(hql, values, page))
                 .isInstanceOf(ValidationException.class);
-        assertThatThrownBy(() -> executor.execute(definition(" "), Map.of(), PageRequest.of(0, 10)))
+        assertThatThrownBy(() -> executor.execute(blank, values, page))
                 .isInstanceOf(ValidationException.class);
     }
 
@@ -326,7 +345,10 @@ class ReportQueryExecutorTest {
         ReportDefinitionDocument other = new ReportDefinitionDocument(1, List.of(),
                 new QueryDef(ReportQueryLanguage.SQL, "other", "SELECT 1 AS a"), List.of(column("a", false)));
 
-        assertThatThrownBy(() -> executor.execute(other, Map.of(), PageRequest.of(0, 10)))
+        Map<String, Object> values = Map.of();
+        PageRequest page = PageRequest.of(0, 10);
+
+        assertThatThrownBy(() -> executor.execute(other, values, page))
                 .isInstanceOf(ValidationException.class);
     }
 
@@ -349,8 +371,12 @@ class ReportQueryExecutorTest {
         givenRows(List.of("login", "created_at"), List.<List<Object>>of(
                 List.of("a", "1"), List.of("b", "2"), List.of("c", "3")));
 
+        ReportDefinitionDocument definition = definition();
+        Map<String, Object> values = Map.of("name", "x");
+        Sort sort = Sort.unsorted();
+
         // when / then
-        assertThatThrownBy(() -> executor.executeForExport(definition(), Map.of("name", "x"), Sort.unsorted()))
+        assertThatThrownBy(() -> executor.executeForExport(definition, values, sort))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("maximum of 2");
     }
@@ -377,7 +403,11 @@ class ReportQueryExecutorTest {
     @Test
     @SuppressWarnings("unchecked")
     void should_rejectUnknownSort_inExport_withoutExecuting() {
-        assertThatThrownBy(() -> executor.executeForExport(definition(), Map.of("name", "x"), Sort.by("nope")))
+        ReportDefinitionDocument definition = definition();
+        Map<String, Object> values = Map.of("name", "x");
+        Sort sort = Sort.by("nope");
+
+        assertThatThrownBy(() -> executor.executeForExport(definition, values, sort))
                 .isInstanceOf(ValidationException.class);
         verify(template, never()).query(anyString(), anyMap(), any(ResultSetExtractor.class));
     }

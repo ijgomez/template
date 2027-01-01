@@ -142,6 +142,8 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                // CSRF is safe to disable: the API is stateless (no HttpSession) and authenticates every
+                // request with a JWT in the Authorization header, which browsers never attach automatically.
                 .csrf(csrf -> csrf.disable())
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp.policyDirectives(contentSecurityPolicy))
@@ -156,7 +158,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints
                         .requestMatchers(AUTH_PATH).permitAll()
-                        // Actuator: only health (no details) is public, for health checks;
+                        // Actuator: only health (no details) is public, for health checks -
                         // any other actuator endpoint is denied.
                         .requestMatchers(ACTUATOR_HEALTH_PATH, ACTUATOR_HEALTH_ALL_PATH).permitAll()
                         .requestMatchers(ACTUATOR_ALL_PATH).denyAll()

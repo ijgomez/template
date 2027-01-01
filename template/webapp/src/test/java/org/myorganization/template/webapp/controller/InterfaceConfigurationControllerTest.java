@@ -23,7 +23,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -57,13 +56,13 @@ class InterfaceConfigurationControllerTest {
         assertThat(response.getBody().getContent()).hasSize(1);
         InterfaceCriteria expected = new InterfaceCriteria("rest", null, InterfaceStatus.ACTIVE);
         expected.setPageable(pageable);
-        verify(interfaceConfigurationService).findByCriteria(eq(expected));
+        verify(interfaceConfigurationService).findByCriteria(expected);
     }
 
     @Test
     void findByCriteria_withInvalidSort_shouldThrowValidationException() {
-        assertThatThrownBy(() -> controller.findBy(null, null, null,
-                PageRequest.of(0, 5, Sort.by("campoInexistente"))))
+        Pageable pageable = PageRequest.of(0, 5, Sort.by("campoInexistente"));
+        assertThatThrownBy(() -> controller.findBy(null, null, null, pageable))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("campoInexistente");
         verify(interfaceConfigurationService, never()).findByCriteria(any(InterfaceCriteria.class));

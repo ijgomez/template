@@ -44,23 +44,7 @@ public class ReportParameterConverter {
         List<String> missing = new ArrayList<>();
         List<String> invalid = new ArrayList<>();
         for (FilterDef filter : filters) {
-            Object raw = values == null ? null : values.get(filter.name());
-            String text = asText(raw);
-            if (text == null) {
-                text = blankToNull(filter.defaultValue());
-            }
-            if (text == null) {
-                if (filter.required()) {
-                    missing.add(filter.name());
-                }
-                result.put(filter.name(), null);
-                continue;
-            }
-            try {
-                result.put(filter.name(), convertValue(filter, text));
-            } catch (IllegalArgumentException | DateTimeParseException e) {
-                invalid.add(filter.name());
-            }
+            convertFilter(filter, values, result, missing, invalid);
         }
         if (!missing.isEmpty()) {
             throw new ValidationException("Missing mandatory filters: " + String.join(", ", missing));
@@ -69,6 +53,26 @@ public class ReportParameterConverter {
             throw new ValidationException("Invalid filter values: " + String.join(", ", invalid));
         }
         return result;
+    }
+
+    private void convertFilter(FilterDef filter, Map<String, Object> values, Map<String, Object> result,
+            List<String> missing, List<String> invalid) {
+        String text = asText(values == null ? null : values.get(filter.name()));
+        if (text == null) {
+            text = blankToNull(filter.defaultValue());
+        }
+        if (text == null) {
+            if (filter.required()) {
+                missing.add(filter.name());
+            }
+            result.put(filter.name(), null);
+            return;
+        }
+        try {
+            result.put(filter.name(), convertValue(filter, text));
+        } catch (IllegalArgumentException | DateTimeParseException e) {
+            invalid.add(filter.name());
+        }
     }
 
     private Object convertValue(FilterDef filter, String text) {

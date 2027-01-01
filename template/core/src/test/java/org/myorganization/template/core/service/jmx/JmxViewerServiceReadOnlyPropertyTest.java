@@ -16,7 +16,6 @@ import javax.management.MBeanServer;
 import javax.management.MBeanServerFactory;
 import javax.management.ObjectName;
 
-import org.mockito.Mockito;
 import org.myorganization.template.core.config.JmxViewerProperties;
 import org.myorganization.template.core.service.AuditService;
 
@@ -29,6 +28,7 @@ import net.jqwik.api.Provide;
 import net.jqwik.api.constraints.Size;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property 10: El servicio nunca modifica ni invoca.
@@ -58,7 +58,7 @@ class JmxViewerServiceReadOnlyPropertyTest {
         real.registerMBean(new WritableMBean(), new ObjectName(OBJECT_NAME));
         final JmxValueConverter converter = new JmxValueConverter(new JmxViewerProperties(),
                 new SensitiveValueMasker(List.of("password")));
-        final JmxViewerService service = new JmxViewerService(spy, converter, Mockito.mock(AuditService.class));
+        final JmxViewerService service = new JmxViewerService(spy, converter, mock(AuditService.class));
 
         // when
         for (Call call : calls) {

@@ -31,6 +31,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property-based test verifying that replacing the reports of a profile is exact.
@@ -53,11 +54,11 @@ class ProfileServiceReportsCrudRoundTripPropertyTest {
             @ForAll("validProfileDTOs") ProfileDTO createDto,
             @ForAll("reportIdLists") List<Long> updateReportIds) {
         // given: in-memory fake of profile2report plus mocked collaborators
-        ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
-        Profile2ActionRepository profile2ActionRepository = Mockito.mock(Profile2ActionRepository.class);
-        ActionRepository actionRepository = Mockito.mock(ActionRepository.class);
-        Profile2ReportRepository profile2ReportRepository = Mockito.mock(Profile2ReportRepository.class);
-        ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
+        ProfileRepository profileRepository = mock(ProfileRepository.class);
+        Profile2ActionRepository profile2ActionRepository = mock(Profile2ActionRepository.class);
+        ActionRepository actionRepository = mock(ActionRepository.class);
+        Profile2ReportRepository profile2ReportRepository = mock(Profile2ReportRepository.class);
+        ReportRepository reportRepository = mock(ReportRepository.class);
 
         Map<Long, Set<Long>> store = new HashMap<>();
         Profile[] persisted = new Profile[1];

@@ -17,6 +17,7 @@ import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property 9: Un nombre inválido se rechaza con 400.
@@ -29,10 +30,10 @@ class JmxViewerServiceInvalidNamePropertyTest {
     void invalidOrPatternNamesAreRejectedWithoutReadingTheServer(
             @ForAll("invalidNames") String name) {
         // given
-        final MBeanServer server = Mockito.mock(MBeanServer.class);
+        final MBeanServer server = mock(MBeanServer.class);
         final JmxViewerService service = new JmxViewerService(server,
                 new JmxValueConverter(new JmxViewerProperties(), new SensitiveValueMasker(List.of("password"))),
-                Mockito.mock(AuditService.class));
+                mock(AuditService.class));
 
         // when / then
         assertThatThrownBy(() -> service.getMBean(name, "tester"))

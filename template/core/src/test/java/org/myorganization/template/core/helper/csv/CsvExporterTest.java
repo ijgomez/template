@@ -39,8 +39,10 @@ class CsvExporterTest {
         byte[] bytes = CsvExporter.write(rows, COLUMNS, ctx);
 
         assertThat(bytes).startsWith((byte) 0xEF, (byte) 0xBB, (byte) 0xBF);
-        assertThat(text(bytes)).isEqualTo("\uFEFFUsuario;Bloqueada;\u00DAltimo acceso;Valor\r\n"
-                + "A\u00F1o \u20AC;S\u00ED;2026-07-01 12:00:00;-5\r\n");
+        assertThat(text(bytes)).isEqualTo("""
+                \uFEFFUsuario;Bloqueada;\u00DAltimo acceso;Valor\r
+                A\u00F1o \u20AC;S\u00ED;2026-07-01 12:00:00;-5\r
+                """);
     }
 
     @Test
@@ -52,9 +54,11 @@ class CsvExporterTest {
 
         String csv = text(CsvExporter.write(rows, COLUMNS, ctx));
 
-        assertThat(csv).isEqualTo("\uFEFFUsername,Locked,Last Access,Value\r\n"
-                + "\"a,b\",No,,\r\n"
-                + "'=SUM(A1),,,3\r\n");
+        assertThat(csv).isEqualTo("""
+                \uFEFFUsername,Locked,Last Access,Value\r
+                "a,b",No,,\r
+                '=SUM(A1),,,3\r
+                """);
     }
 
     @Test

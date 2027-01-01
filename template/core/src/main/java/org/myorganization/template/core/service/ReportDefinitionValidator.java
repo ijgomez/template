@@ -40,7 +40,7 @@ import lombok.extern.slf4j.Slf4j;
 public class ReportDefinitionValidator {
 
     private static final String SCHEMA_RESOURCE = "/report-definition/report-definition.schema.json";
-    private static final Pattern FILTER_NAME = Pattern.compile("^[A-Za-z_][A-Za-z0-9_]*$");
+    private static final Pattern FILTER_NAME = Pattern.compile("^[A-Za-z_]\\w*$");
     private static final Pattern COLUMN_FIELD = Pattern.compile("^[a-z_][a-z0-9_]*$");
 
     private final ObjectMapper mapper = new ObjectMapper()

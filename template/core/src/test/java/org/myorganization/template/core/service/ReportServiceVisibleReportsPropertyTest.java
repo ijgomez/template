@@ -10,7 +10,6 @@ import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
-import org.mockito.Mockito;
 import org.myorganization.template.core.repository.Profile2ReportRepository;
 import org.myorganization.template.core.repository.ReportRepository;
 import org.myorganization.template.core.repository.UserRepository;
@@ -21,6 +20,8 @@ import org.myorganization.template.domain.entity.Report;
 import org.myorganization.template.domain.entity.User;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Feature: profile-reports-association, Property 1
@@ -46,22 +47,22 @@ class ReportServiceVisibleReportsPropertyTest {
             @ForAll("reportIdSets") Set<Long> reportIds) {
         // given: two users sharing the same profile
         Profile profile = profile();
-        ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
-        Profile2ReportRepository p2rRepository = Mockito.mock(Profile2ReportRepository.class);
-        UserRepository userRepository = Mockito.mock(UserRepository.class);
+        ReportRepository reportRepository = mock(ReportRepository.class);
+        Profile2ReportRepository p2rRepository = mock(Profile2ReportRepository.class);
+        UserRepository userRepository = mock(UserRepository.class);
 
         List<Profile2Report> associations = new ArrayList<>();
         for (Long reportId : reportIds) {
             associations.add(new Profile2Report(profile, report(reportId)));
         }
-        Mockito.when(p2rRepository.findByIdProfileId(PROFILE_ID)).thenReturn(associations);
-        Mockito.when(userRepository.findById(USER_A)).thenReturn(Optional.of(user(USER_A, profile)));
-        Mockito.when(userRepository.findById(USER_B)).thenReturn(Optional.of(user(USER_B, profile)));
+        when(p2rRepository.findByIdProfileId(PROFILE_ID)).thenReturn(associations);
+        when(userRepository.findById(USER_A)).thenReturn(Optional.of(user(USER_A, profile)));
+        when(userRepository.findById(USER_B)).thenReturn(Optional.of(user(USER_B, profile)));
 
         ReportService service = new ReportService(reportRepository, p2rRepository, userRepository,
-                org.mockito.Mockito.mock(ReportDefinitionLoader.class),
-                org.mockito.Mockito.mock(ReportParameterConverter.class),
-                org.mockito.Mockito.mock(ReportQueryExecutor.class),
+                mock(ReportDefinitionLoader.class),
+                mock(ReportParameterConverter.class),
+                mock(ReportQueryExecutor.class),
                 new org.myorganization.template.core.config.ReportProperties());
 
         // when
@@ -82,21 +83,21 @@ class ReportServiceVisibleReportsPropertyTest {
     void userWithoutProfile_seesNoReports(@ForAll("reportIdSets") Set<Long> reportIds) {
         // given: some associations exist, but the user has no profile
         Profile otherProfile = profile();
-        ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
-        Profile2ReportRepository p2rRepository = Mockito.mock(Profile2ReportRepository.class);
-        UserRepository userRepository = Mockito.mock(UserRepository.class);
+        ReportRepository reportRepository = mock(ReportRepository.class);
+        Profile2ReportRepository p2rRepository = mock(Profile2ReportRepository.class);
+        UserRepository userRepository = mock(UserRepository.class);
 
         List<Profile2Report> associations = new ArrayList<>();
         for (Long reportId : reportIds) {
             associations.add(new Profile2Report(otherProfile, report(reportId)));
         }
-        Mockito.when(p2rRepository.findByIdProfileId(PROFILE_ID)).thenReturn(associations);
-        Mockito.when(userRepository.findById(USER_A)).thenReturn(Optional.of(user(USER_A, null)));
+        when(p2rRepository.findByIdProfileId(PROFILE_ID)).thenReturn(associations);
+        when(userRepository.findById(USER_A)).thenReturn(Optional.of(user(USER_A, null)));
 
         ReportService service = new ReportService(reportRepository, p2rRepository, userRepository,
-                org.mockito.Mockito.mock(ReportDefinitionLoader.class),
-                org.mockito.Mockito.mock(ReportParameterConverter.class),
-                org.mockito.Mockito.mock(ReportQueryExecutor.class),
+                mock(ReportDefinitionLoader.class),
+                mock(ReportParameterConverter.class),
+                mock(ReportQueryExecutor.class),
                 new org.myorganization.template.core.config.ReportProperties());
 
         // when / then (4.2)

@@ -29,7 +29,7 @@ public class ReportDefinitionControllerImpl implements ReportDefinitionControlle
     }
 
     @Override
-    public ResponseEntity<?> save(Long id, String json) {
+    public ResponseEntity<Object> save(Long id, String json) {
         ReportDefinitionSaveResult result = reportDefinitionService.save(id, json);
         if (!result.saved()) {
             return ResponseEntity.badRequest().body(result);
@@ -38,7 +38,7 @@ public class ReportDefinitionControllerImpl implements ReportDefinitionControlle
     }
 
     @Override
-    public ResponseEntity<?> test(Long id, ReportDefinitionTestRequest request) {
+    public ResponseEntity<Object> test(Long id, ReportDefinitionTestRequest request) {
         String json = request.definition() == null ? null : request.definition().toString();
         ReportDefinitionTestResult result =
                 reportDefinitionService.test(id, json, request.filterValues());

@@ -67,6 +67,10 @@ public abstract class AbstractCriteriaService<E, D, C extends AbstractCriteria> 
      */
     @Transactional(readOnly = true)
     public Page<D> findByCriteria(C criteria) {
+        return searchPage(criteria);
+    }
+
+    private Page<D> searchPage(C criteria) {
         Pageable pageable = criteria != null && criteria.getPageable() != null
                 ? criteria.getPageable()
                 : Pageable.unpaged();
@@ -81,6 +85,10 @@ public abstract class AbstractCriteriaService<E, D, C extends AbstractCriteria> 
      */
     @Transactional(readOnly = true)
     public long countByCriteria(C criteria) {
+        return countMatching(criteria);
+    }
+
+    private long countMatching(C criteria) {
         return specificationExecutor.count(buildSpecification(criteria));
     }
 
@@ -105,9 +113,9 @@ public abstract class AbstractCriteriaService<E, D, C extends AbstractCriteria> 
      */
     @Transactional(readOnly = true)
     public byte[] exportCsv(C criteria, CsvContext ctx) {
-        CsvExporter.checkSize(countByCriteria(criteria), ctx);
+        CsvExporter.checkSize(countMatching(criteria), ctx);
         Sort sort = criteria.getPageable() != null ? criteria.getPageable().getSort() : Sort.unsorted();
         criteria.setPageable(Pageable.unpaged(sort));
-        return CsvExporter.write(findByCriteria(criteria).getContent(), csvColumns(), ctx);
+        return CsvExporter.write(searchPage(criteria).getContent(), csvColumns(), ctx);
     }
 }

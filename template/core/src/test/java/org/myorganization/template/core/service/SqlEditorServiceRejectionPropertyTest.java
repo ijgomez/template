@@ -66,7 +66,8 @@ class SqlEditorServiceRejectionPropertyTest {
                 new SqlEditorValidator(SqlDialect.POSTGRESQL, null), runner, auditService, historyService);
 
         // when / then it is rejected with the position of the first forbidden statement
-        assertThatThrownBy(() -> service.execute(script.text(), "user"))
+        String text = script.text();
+        assertThatThrownBy(() -> service.execute(text, "user"))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("Statement " + script.firstForbidden() + " rejected:");
 

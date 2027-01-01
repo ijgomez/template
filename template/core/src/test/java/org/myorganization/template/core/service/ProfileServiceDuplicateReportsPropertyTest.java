@@ -9,7 +9,6 @@ import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
-import org.mockito.Mockito;
 import org.myorganization.template.core.repository.ActionRepository;
 import org.myorganization.template.core.repository.Profile2ActionRepository;
 import org.myorganization.template.core.repository.Profile2ReportRepository;
@@ -20,6 +19,7 @@ import org.myorganization.template.domain.exception.ValidationException;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property-based test: duplicate report IDs in a profile are always rejected.
@@ -54,11 +54,11 @@ class ProfileServiceDuplicateReportsPropertyTest {
     void create_withDuplicateReports_alwaysThrowsValidationException(
             @ForAll("reportIdsWithDuplicates") List<Long> duplicateReportIds) {
 
-        ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
-        Profile2ActionRepository profile2ActionRepository = Mockito.mock(Profile2ActionRepository.class);
-        ActionRepository actionRepository = Mockito.mock(ActionRepository.class);
-        Profile2ReportRepository profile2ReportRepository = Mockito.mock(Profile2ReportRepository.class);
-        ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
+        ProfileRepository profileRepository = mock(ProfileRepository.class);
+        Profile2ActionRepository profile2ActionRepository = mock(Profile2ActionRepository.class);
+        ActionRepository actionRepository = mock(ActionRepository.class);
+        Profile2ReportRepository profile2ReportRepository = mock(Profile2ReportRepository.class);
+        ReportRepository reportRepository = mock(ReportRepository.class);
 
         ProfileService profileService = new ProfileService(profileRepository,
                 profile2ActionRepository, actionRepository,
@@ -80,11 +80,11 @@ class ProfileServiceDuplicateReportsPropertyTest {
     void update_withDuplicateReports_alwaysThrowsValidationException(
             @ForAll("reportIdsWithDuplicates") List<Long> duplicateReportIds) {
 
-        ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
-        Profile2ActionRepository profile2ActionRepository = Mockito.mock(Profile2ActionRepository.class);
-        ActionRepository actionRepository = Mockito.mock(ActionRepository.class);
-        Profile2ReportRepository profile2ReportRepository = Mockito.mock(Profile2ReportRepository.class);
-        ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
+        ProfileRepository profileRepository = mock(ProfileRepository.class);
+        Profile2ActionRepository profile2ActionRepository = mock(Profile2ActionRepository.class);
+        ActionRepository actionRepository = mock(ActionRepository.class);
+        Profile2ReportRepository profile2ReportRepository = mock(Profile2ReportRepository.class);
+        ReportRepository reportRepository = mock(ReportRepository.class);
 
         ProfileService profileService = new ProfileService(profileRepository,
                 profile2ActionRepository, actionRepository,

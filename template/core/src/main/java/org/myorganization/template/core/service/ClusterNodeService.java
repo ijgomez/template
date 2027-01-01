@@ -57,6 +57,10 @@ public class ClusterNodeService {
      */
     @Transactional(readOnly = true)
     public List<ClusterNodeDTO> findAllNodes() {
+        return loadNodeSummaries();
+    }
+
+    private List<ClusterNodeDTO> loadNodeSummaries() {
         return clusterNodeRepository.findAll().stream()
                 .map(this::toNodeSummaryDTO)
                 .toList();
@@ -75,7 +79,7 @@ public class ClusterNodeService {
         String hostname = criteria.getHostname() == null ? "" : criteria.getHostname().trim().toLowerCase();
         Comparator<ClusterNodeDTO> order = nodeComparator(
                 criteria.getPageable() != null ? criteria.getPageable().getSort() : Sort.unsorted());
-        List<ClusterNodeDTO> rows = findAllNodes().stream()
+        List<ClusterNodeDTO> rows = loadNodeSummaries().stream()
                 .filter(n -> hostname.isEmpty() || n.hostname().toLowerCase().contains(hostname))
                 .filter(n -> criteria.getStatus() == null || criteria.getStatus() == n.status())
                 .filter(n -> criteria.getMaster() == null || criteria.getMaster().equals(n.master()))

@@ -13,7 +13,6 @@ import org.myorganization.template.webapp.exceptions.GlobalExceptionHandler;
 import org.myorganization.template.webapp.security.JwtAuthenticationFilter;
 import org.myorganization.template.webapp.security.JwtTokenProvider;
 import org.myorganization.template.webapp.security.SecurityConfig;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,12 +35,12 @@ import jakarta.servlet.Filter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.Mockito.mock;
 
 /**
  * Tests of {@link JmxViewerControllerImpl} through the real {@link SecurityConfig} filter chain:
@@ -82,7 +81,7 @@ class JmxViewerControllerSecurityTest {
 
         @Bean
         JmxViewerService jmxViewerService() {
-            return Mockito.mock(JmxViewerService.class);
+            return mock(JmxViewerService.class);
         }
 
         @Bean
@@ -115,7 +114,7 @@ class JmxViewerControllerSecurityTest {
     @Test
     void should_return200_when_userHasJmxViewerRead() throws Exception {
         // given
-        when(jmxViewerService.listDomains(eq("jmx-user"))).thenReturn(List.of(new JmxDomainDTO("java.lang", 22)));
+        when(jmxViewerService.listDomains("jmx-user")).thenReturn(List.of(new JmxDomainDTO("java.lang", 22)));
 
         // when / then
         mockMvc.perform(MockMvcRequestBuilders.get(DOMAINS).header("Authorization", bearer("JMX_VIEWER_READ")))

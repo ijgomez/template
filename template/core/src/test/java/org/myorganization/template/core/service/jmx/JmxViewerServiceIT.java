@@ -1,6 +1,7 @@
 package org.myorganization.template.core.service.jmx;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 import java.lang.management.ManagementFactory;
 import java.util.List;
@@ -11,7 +12,6 @@ import javax.management.ObjectName;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.myorganization.template.core.config.JmxViewerProperties;
 import org.myorganization.template.core.service.AuditService;
 import org.myorganization.template.domain.dto.JmxAttributeDTO;
@@ -56,7 +56,7 @@ class JmxViewerServiceIT {
         final JmxViewerProperties properties = new JmxViewerProperties();
         final JmxValueConverter converter = new JmxValueConverter(properties,
                 new SensitiveValueMasker(properties.getSensitivePatterns()));
-        service = new JmxViewerService(server, converter, Mockito.mock(AuditService.class));
+        service = new JmxViewerService(server, converter, mock(AuditService.class));
         if (!server.isRegistered(testName)) {
             server.registerMBean(new Credentials(), testName);
         }

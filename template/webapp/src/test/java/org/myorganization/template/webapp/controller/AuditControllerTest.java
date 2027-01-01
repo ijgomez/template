@@ -20,7 +20,6 @@ import org.springframework.http.ResponseEntity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -74,7 +73,7 @@ class AuditControllerTest {
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         AuditCriteria expected = new AuditCriteria(from, to, "admin", OperationType.CREATE, AuditSection.SECURITY);
         expected.setPageable(pageable);
-        verify(auditService).findByCriteria(eq(expected));
+        verify(auditService).findByCriteria(expected);
     }
 
     @Test
@@ -102,7 +101,7 @@ class AuditControllerTest {
         // then
         assertThat(response.getBody()).isEqualTo(2L);
         verify(auditService).countByCriteria(
-                eq(new AuditCriteria(null, null, "admin", OperationType.DELETE, AuditSection.REPORTS)));
+                new AuditCriteria(null, null, "admin", OperationType.DELETE, AuditSection.REPORTS));
     }
 
     private AuditLogDTO sampleLog(Long id) {

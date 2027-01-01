@@ -44,9 +44,9 @@ class SensitivePropertyMaskerPropertyTest {
         assertThat(input).isEqualTo(snapshot);
         for (Map.Entry<String, String> entry : input.entrySet()) {
             if (containsSensitiveFragment(entry.getKey())) {
-                assertThat(masked.get(entry.getKey())).isEqualTo(SensitivePropertyMasker.MASKED_VALUE);
+                assertThat(masked).containsEntry(entry.getKey(), SensitivePropertyMasker.MASKED_VALUE);
             } else {
-                assertThat(masked.get(entry.getKey())).isEqualTo(entry.getValue());
+                assertThat(masked).containsEntry(entry.getKey(), entry.getValue());
             }
         }
     }

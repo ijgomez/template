@@ -126,7 +126,7 @@ class ReportControllerTest {
         setAuthenticatedUser("testuser");
         mockUserLookup("testuser", 1L);
 
-        when(reportService.getFilters(eq(5L), eq(1L)))
+        when(reportService.getFilters(5L, 1L))
                 .thenThrow(new AccessDeniedException("User does not have access to report with id: 5"));
 
         assertThatThrownBy(() -> reportController.getFilters(5L))
@@ -248,7 +248,7 @@ class ReportControllerTest {
         setAuthenticatedUser("testuser");
         mockUserLookup("testuser", 1L);
 
-        byte[] pdfContent = new byte[]{0x25, 0x50, 0x44, 0x46}; // %PDF
+        byte[] pdfContent = {0x25, 0x50, 0x44, 0x46}; // %PDF
         when(reportService.export(1L, 1L, Map.of(), ExportFormat.PDF)).thenReturn(pdfContent);
 
         ResponseEntity<byte[]> response = reportController.export(1L, ExportFormat.PDF, Map.of());
@@ -265,7 +265,7 @@ class ReportControllerTest {
         setAuthenticatedUser("testuser");
         mockUserLookup("testuser", 1L);
 
-        byte[] xlsxContent = new byte[]{0x50, 0x4B, 0x03, 0x04}; // PK zip header
+        byte[] xlsxContent = {0x50, 0x4B, 0x03, 0x04}; // PK zip header
         when(reportService.export(1L, 1L, Map.of(), ExportFormat.XLSX)).thenReturn(xlsxContent);
 
         ResponseEntity<byte[]> response = reportController.export(1L, ExportFormat.XLSX, Map.of());

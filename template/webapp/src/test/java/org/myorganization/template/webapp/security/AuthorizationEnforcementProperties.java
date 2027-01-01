@@ -306,7 +306,7 @@ class AuthorizationEnforcementProperties {
             if (path.startsWith("/api/v1/reports")) {
                 // SEC-08: reading the module/catalog uses REPORT_READ, whereas
                 // executing/exporting (POST) uses REPORT_EXECUTE.
-                return "GET".equals(method) ? Set.of("REPORT_READ") : Set.of("REPORT_EXECUTE");
+                return Set.of("GET".equals(method) ? "REPORT_READ" : "REPORT_EXECUTE");
             }
             for (Map.Entry<String, Set<String>> entry : PATH_TO_REQUIRED_ACTIONS.entrySet()) {
                 if (path.equals(entry.getKey()) || path.startsWith(entry.getKey() + "/")) {

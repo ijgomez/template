@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property-based test for uniqueness constraint enforcement on Profile creation.
@@ -36,11 +37,11 @@ class ProfileServiceUniquenessPropertyTest {
             @ForAll("validProfileNames") String profileName) {
 
         // Arrange: fresh mocks per trial
-        ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
-        Profile2ActionRepository profile2ActionRepository = Mockito.mock(Profile2ActionRepository.class);
-        ActionRepository actionRepository = Mockito.mock(ActionRepository.class);
-        Profile2ReportRepository profile2ReportRepository = Mockito.mock(Profile2ReportRepository.class);
-        ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
+        ProfileRepository profileRepository = mock(ProfileRepository.class);
+        Profile2ActionRepository profile2ActionRepository = mock(Profile2ActionRepository.class);
+        ActionRepository actionRepository = mock(ActionRepository.class);
+        Profile2ReportRepository profile2ReportRepository = mock(Profile2ReportRepository.class);
+        ReportRepository reportRepository = mock(ReportRepository.class);
 
         ProfileService profileService = new ProfileService(
                 profileRepository, profile2ActionRepository, actionRepository,

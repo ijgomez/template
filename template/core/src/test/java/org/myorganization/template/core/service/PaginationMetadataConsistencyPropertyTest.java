@@ -26,6 +26,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 /**
  * Property-based test verifying pagination metadata consistency via UserService.findByCriteria.
@@ -40,10 +41,10 @@ import static org.mockito.Mockito.when;
  */
 class PaginationMetadataConsistencyPropertyTest {
 
-    private final UserRepository userRepository = Mockito.mock(UserRepository.class);
-    private final ProfileRepository profileRepository = Mockito.mock(ProfileRepository.class);
-    private final RefreshTokenRepository refreshTokenRepository = Mockito.mock(RefreshTokenRepository.class);
-    private final PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
+    private final UserRepository userRepository = mock(UserRepository.class);
+    private final ProfileRepository profileRepository = mock(ProfileRepository.class);
+    private final RefreshTokenRepository refreshTokenRepository = mock(RefreshTokenRepository.class);
+    private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
 
     private final UserService userService = new UserService(
             userRepository, profileRepository,

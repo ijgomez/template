@@ -95,13 +95,11 @@ public class JmxViewerService {
         List<JmxMBeanSummaryDTO> result = new ArrayList<>();
         for (ObjectName name : mBeanServer.queryNames(null, null)) {
             String text = name.toString();
-            if (byDomain && !name.getDomain().equals(domain)) {
-                continue;
+            boolean domainMatches = !byDomain || name.getDomain().equals(domain);
+            boolean needleMatches = needle == null || text.toLowerCase(Locale.ROOT).contains(needle);
+            if (domainMatches && needleMatches) {
+                result.add(new JmxMBeanSummaryDTO(text, name.getDomain()));
             }
-            if (needle != null && !text.toLowerCase(Locale.ROOT).contains(needle)) {
-                continue;
-            }
-            result.add(new JmxMBeanSummaryDTO(text, name.getDomain()));
         }
         result.sort(Comparator.comparing(JmxMBeanSummaryDTO::objectName));
         String shownSearch = search == null ? "" : search.substring(0, Math.min(search.length(), MAX_SEARCH_AUDIT_LENGTH));

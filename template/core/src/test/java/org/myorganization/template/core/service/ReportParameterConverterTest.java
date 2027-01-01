@@ -84,7 +84,8 @@ class ReportParameterConverterTest {
         Map<String, Object> values = Map.of("f", raw);
 
         // when / then
-        assertThatThrownBy(() -> converter.convert(List.of(filter), values))
+        List<FilterDef> filters = List.of(filter);
+        assertThatThrownBy(() -> converter.convert(filters, values))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("Invalid filter values")
                 .hasMessageContaining("f")
@@ -98,7 +99,8 @@ class ReportParameterConverterTest {
                 filter("name", ReportFilterType.TEXT, true), filter("opt", ReportFilterType.TEXT, false));
 
         // when / then
-        assertThatThrownBy(() -> converter.convert(filters, Map.of()))
+        Map<String, Object> values = Map.of();
+        assertThatThrownBy(() -> converter.convert(filters, values))
                 .isInstanceOf(ValidationException.class)
                 .hasMessage("Missing mandatory filters: from, name");
     }
@@ -110,7 +112,8 @@ class ReportParameterConverterTest {
         values.put("name", "   ");
 
         // when / then
-        assertThatThrownBy(() -> converter.convert(List.of(filter("name", ReportFilterType.TEXT, true)), values))
+        List<FilterDef> filters = List.of(filter("name", ReportFilterType.TEXT, true));
+        assertThatThrownBy(() -> converter.convert(filters, values))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("name");
     }
@@ -177,7 +180,9 @@ class ReportParameterConverterTest {
 
         // when / then
         assertThat(converter.convert(List.of(status), Map.of("status", "ACTIVE"))).containsEntry("status", "ACTIVE");
-        assertThatThrownBy(() -> converter.convert(List.of(status), Map.of("status", "UNKNOWN")))
+        List<FilterDef> filters = List.of(status);
+        Map<String, Object> values = Map.of("status", "UNKNOWN");
+        assertThatThrownBy(() -> converter.convert(filters, values))
                 .isInstanceOf(ValidationException.class)
                 .satisfies(e -> assertThat(e.getMessage()).doesNotContain("UNKNOWN"));
     }
@@ -189,7 +194,8 @@ class ReportParameterConverterTest {
                 filter("d", ReportFilterType.DATE, false));
 
         // when / then
-        assertThatThrownBy(() -> converter.convert(filters, Map.of("n", "x", "d", "y")))
+        Map<String, Object> values = Map.of("n", "x", "d", "y");
+        assertThatThrownBy(() -> converter.convert(filters, values))
                 .isInstanceOf(ValidationException.class)
                 .hasMessage("Invalid filter values: n, d");
     }
