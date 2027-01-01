@@ -293,3 +293,46 @@ export const AdvancedInteractions: Story = {
     await userEvent.click(canvas.getByTestId('pagination-prev'));
   },
 };
+/**
+ * Menú de columnas: ocultar/mostrar, auto-refresh, cierre por Escape y anchos mixtos (px, %, sin ancho).
+ */
+export const ColumnMenu: Story = {
+  args: {
+    columns: [
+      { key: 'name', header: 'Name', sortable: true, width: '120px' },
+      { key: 'email', header: 'Email', width: '30%' },
+      { key: 'role', header: 'Role' },
+    ],
+    data,
+    loading: false,
+    currentPage: 0,
+    pageSize: 10,
+    totalElements: 3,
+    autoRefreshEnabled: true,
+    ariaLabel: 'Column menu table',
+    testId: 'menu-table',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // Abrir el menú, activar y desactivar el auto-refresh
+    await userEvent.click(canvas.getByTestId('menu-table-column-menu-btn'));
+    await expect(canvas.getByTestId('menu-table-column-menu')).toBeVisible();
+    await userEvent.selectOptions(canvas.getByTestId('menu-table-auto-refresh'), '1: 5');
+    await userEvent.selectOptions(canvas.getByTestId('menu-table-auto-refresh'), '0: 0');
+    // Ocultar dos columnas; la última visible queda deshabilitada
+    await userEvent.click(canvas.getByTestId('column-toggle-email'));
+    await userEvent.click(canvas.getByTestId('column-toggle-role'));
+    await expect(canvas.queryByTestId('menu-table-th-email')).toBeNull();
+    await expect(canvas.getByTestId('column-toggle-name')).toBeDisabled();
+    // Volver a mostrar una columna
+    await userEvent.click(canvas.getByTestId('column-toggle-email'));
+    await expect(canvas.getByTestId('menu-table-th-email')).toBeInTheDocument();
+    // Escape cierra el menú
+    await userEvent.keyboard('{Escape}');
+    await expect(canvas.queryByTestId('menu-table-column-menu')).toBeNull();
+    // Reabrir y cerrar pulsando de nuevo el botón
+    await userEvent.click(canvas.getByTestId('menu-table-column-menu-btn'));
+    await userEvent.click(canvas.getByTestId('menu-table-column-menu-btn'));
+    await expect(canvas.queryByTestId('menu-table-column-menu')).toBeNull();
+  },
+};

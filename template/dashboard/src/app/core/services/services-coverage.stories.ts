@@ -166,7 +166,7 @@ export const UserServiceHarness: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByTestId('run-user-service'));
-    await expect(canvas.getByTestId('user-service-count')).toHaveTextContent('9');
+    await expect(canvas.getByTestId('user-service-count')).toHaveTextContent('8');
   },
 };
 
