@@ -21,7 +21,7 @@ public class JmxViewerConfig {
      * @return the masker
      */
     @Bean
-    public SensitiveValueMasker sensitiveValueMasker(JmxViewerProperties jmxViewerProperties) {
+    SensitiveValueMasker sensitiveValueMasker(JmxViewerProperties jmxViewerProperties) {
         return new SensitiveValueMasker(jmxViewerProperties.getSensitivePatterns());
     }
 
@@ -31,7 +31,7 @@ public class JmxViewerConfig {
      * @return the platform MBean server
      */
     @Bean
-    public MBeanServer mbeanServer() {
+    MBeanServer mbeanServer() {
         return ManagementFactory.getPlatformMBeanServer();
     }
 }

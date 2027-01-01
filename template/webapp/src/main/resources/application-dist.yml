@@ -37,8 +37,7 @@ spring:
       ddl-auto: validate
     show-sql: false
     properties:
-      hibernate:
-        format_sql: false
+      "[hibernate.format_sql]": false
 template:
 
   # JWT configuration (externalized - secrets MUST be provided)

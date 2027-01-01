@@ -27,8 +27,7 @@ spring:
   jpa:
     show-sql: false
     properties:
-      hibernate:
-        format_sql: true
+      "[hibernate.format_sql]": true
 
 # Server configuration (local)
 server:
@@ -68,8 +67,8 @@ template:
 logging:
   level:
     root: INFO
-    org.myorganization.template: DEBUG
-    org.springframework.security: DEBUG
-    org.springframework.web: DEBUG
-    org.hibernate.SQL: INFO
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    "[org.myorganization.template]": DEBUG
+    "[org.springframework.security]": DEBUG
+    "[org.springframework.web]": DEBUG
+    "[org.hibernate.SQL]": INFO
+    "[org.hibernate.type.descriptor.sql.BasicBinder]": TRACE

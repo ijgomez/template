@@ -1,0 +1,18 @@
+{
+  "properties": [
+    { "name": "template.jwt.secret", "type": "java.lang.String", "description": "Secret used to sign JWT tokens (at least 32 bytes). Provide it through JWT_SECRET." },
+    { "name": "template.jwt.access-token-expiration", "type": "java.lang.Long", "description": "Access token lifetime in milliseconds.", "defaultValue": 900000 },
+    { "name": "template.jwt.refresh-token-expiration", "type": "java.lang.Long", "description": "Refresh token lifetime in milliseconds.", "defaultValue": 604800000 },
+    { "name": "template.auth.cookie.name", "type": "java.lang.String", "description": "Name of the refresh token cookie.", "defaultValue": "refresh-token" },
+    { "name": "template.auth.cookie.path", "type": "java.lang.String", "description": "Path of the refresh token cookie.", "defaultValue": "/template/api/v1/auth" },
+    { "name": "template.auth.cookie.max-age-seconds", "type": "java.lang.Long", "description": "Max age of the refresh token cookie in seconds.", "defaultValue": 604800 },
+    { "name": "template.auth.cookie.secure", "type": "java.lang.Boolean", "description": "Whether the refresh token cookie is sent only over HTTPS.", "defaultValue": true },
+    { "name": "template.auth.cookie.same-site", "type": "java.lang.String", "description": "SameSite attribute of the refresh token cookie.", "defaultValue": "Strict" },
+    { "name": "template.auth.login-attempts.max-attempts", "type": "java.lang.Integer", "description": "Consecutive failed logins before the account is locked.", "defaultValue": 5 },
+    { "name": "template.auth.login-attempts.lockout-minutes", "type": "java.lang.Long", "description": "Account lockout duration in minutes.", "defaultValue": 15 },
+    { "name": "template.cors.allowed-origins", "type": "java.lang.String", "description": "Comma-separated origins allowed by CORS.", "defaultValue": "http://localhost:4200" },
+    { "name": "template.cluster.heartbeat-interval", "type": "java.lang.Long", "description": "Cluster heartbeat interval in milliseconds.", "defaultValue": 30000 },
+    { "name": "template.cluster.dead-node-timeout", "type": "java.lang.Long", "description": "Time without heartbeat after which a node is considered dead, in milliseconds.", "defaultValue": 300000 },
+    { "name": "template.cluster.workers.interval", "type": "java.lang.Long", "description": "Interval of the cluster workers in milliseconds.", "defaultValue": 60000 }
+  ]
+}

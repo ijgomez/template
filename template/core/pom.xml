@@ -31,6 +31,12 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- Metadatos de @ConfigurationProperties; en el classpath solo para que STS/Eclipse no avise (el procesador ya corre en annotationProcessorPaths) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
         <!-- Spring Data JPA -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

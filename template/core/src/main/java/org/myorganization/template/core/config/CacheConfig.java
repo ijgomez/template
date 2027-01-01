@@ -76,7 +76,7 @@ public class CacheConfig {
             .build();
 
     @Bean
-    public CacheManager cacheManager(CacheProperties properties, Environment environment,
+    CacheManager cacheManager(CacheProperties properties, Environment environment,
             ObjectProvider<RedisConnectionFactory> redisConnectionFactory) {
         if (!properties.isEnabled()) {
             log.info("Caches are disabled (template.cache.enabled=false): all reads hit the database");
@@ -99,7 +99,7 @@ public class CacheConfig {
      * until the command timeout, so a Redis outage does not slow every request.
      */
     @Bean
-    public LettuceClientOptionsBuilderCustomizer redisFailFastCustomizer() {
+    LettuceClientOptionsBuilderCustomizer redisFailFastCustomizer() {
         return builder -> builder.disconnectedBehavior(ClientOptions.DisconnectedBehavior.REJECT_COMMANDS);
     }
 

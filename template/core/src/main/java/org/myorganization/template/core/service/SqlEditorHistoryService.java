@@ -5,6 +5,7 @@ import java.util.Set;
 import org.myorganization.template.core.helper.SortWhitelist;
 import org.myorganization.template.core.repository.SqlHistoryRepository;
 import org.myorganization.template.domain.dto.SqlHistoryDTO;
+import org.myorganization.template.domain.entity.BaseEntity_;
 import org.myorganization.template.domain.entity.SqlHistory;
 import org.myorganization.template.domain.enums.SqlExecutionStatus;
 import org.myorganization.template.domain.exception.EntityNotFoundException;
@@ -63,10 +64,10 @@ public class SqlEditorHistoryService {
     public Page<SqlHistoryDTO> findByUser(String username, Pageable pageable) {
         Pageable restricted = SortWhitelist.restrict(pageable, SORTABLE);
         if (restricted.isUnpaged()) {
-            restricted = PageRequest.of(0, Integer.MAX_VALUE, Sort.by(Sort.Direction.DESC, "createdAt"));
+            restricted = PageRequest.of(0, Integer.MAX_VALUE, Sort.by(Sort.Direction.DESC, BaseEntity_.CREATED_AT));
         } else if (restricted.getSort().isUnsorted()) {
             restricted = PageRequest.of(restricted.getPageNumber(), restricted.getPageSize(),
-                    Sort.by(Sort.Direction.DESC, "createdAt"));
+                    Sort.by(Sort.Direction.DESC, BaseEntity_.CREATED_AT));
         }
         return sqlHistoryRepository.findByUsername(username, restricted).map(SqlEditorHistoryService::toDTO);
     }

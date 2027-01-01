@@ -8,6 +8,7 @@ import org.myorganization.template.core.service.SqlEditorService;
 import org.myorganization.template.domain.dto.SqlExecutionRequest;
 import org.myorganization.template.domain.dto.SqlExecutionResponseDTO;
 import org.myorganization.template.domain.dto.SqlHistoryDTO;
+import org.myorganization.template.domain.entity.BaseEntity_;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -42,7 +43,7 @@ public class SqlEditorControllerImpl implements SqlEditorController {
         Pageable restricted = SortWhitelist.restrict(pageable, ALLOWED_SORT_FIELDS);
         if (restricted.isPaged() && restricted.getSort().isUnsorted()) {
             restricted = PageRequest.of(restricted.getPageNumber(), restricted.getPageSize(),
-                    Sort.by(Sort.Direction.DESC, "createdAt"));
+                    Sort.by(Sort.Direction.DESC, BaseEntity_.CREATED_AT));
         }
         return ResponseEntity.ok(sqlEditorHistoryService.findByUser(getAuthenticatedUsername(), restricted));
     }
